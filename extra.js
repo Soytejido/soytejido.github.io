@@ -1,0 +1,226 @@
+/* Soy Tejido · funciones extra (se carga antes del guion principal).
+   Ayuda en crisis, bloqueo con PIN o huella, bienvenida. Usa window.ST, que el guion principal publica. */
+window.XV = window.XV || {};
+(function () {
+  const LOCKK = 'soytejido-lock';          // fuera del prefijo de la copia de seguridad: el PIN no viaja en las copias
+  const $ = id => document.getElementById(id);
+  const S = () => window.ST;
+  const lsGet = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
+  const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} };
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
+  const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild };
+  const gc = (path, title) => { try { window.goatcounter && goatcounter.count && goatcounter.count({ path, title, event: true }) } catch (e) {} };
+
+  /* ---------- 1. Ayuda en crisis ---------- */
+  const HELP = `
+   <div class="callrow">
+    <a class="call" href="tel:106"><b>106</b><span>Línea de salud mental. Escucha y orientación gratis, 24 horas, en Colombia.</span></a>
+    <a class="call" href="tel:123"><b>123</b><span>Emergencias en Colombia. Si estás en peligro ahora.</span></a>
+    <a class="call alt" href="#respirar"><b aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg></b><span>Respirar conmigo un minuto</span></a>
+   </div>
+   <p class="note">Fuera de Colombia, llama al número de emergencias de tu país o ve a urgencias. También puedes llamar a alguien de confianza y decirle: «no estoy bien, ¿puedes acompañarme?».</p>`;
+  XV.ayuda = () => S().head('Estamos contigo', 'Si estás en crisis', '<span class="chip">Pedir ayuda es un acto de cuidado</span>', 'var(--d2)', '#ff7a9c', 13) +
+    `<div class="body" style="--col:var(--c2)"><div class="card"><p>Si piensas en hacerte daño o sientes que ya no puedes sostenerte, no tienes que pasar por esto a solas. Hay personas preparadas para escucharte ahora mismo.</p>${HELP}</div>
+    <div class="card"><h4>Mientras tanto</h4><ol class="steps"><li>Aléjate de cualquier cosa con la que puedas hacerte daño.</li><li>Busca un lugar donde haya otra persona.</li><li>Respira despacio: inhala por la nariz y suelta el aire más lento de lo que entró.</li><li>Recuerda: lo que sientes ahora es muy intenso, y también puede cambiar.</li></ol></div>
+    <p class="note">Soy Tejido es una bitácora de acompañamiento. No reemplaza la atención de un profesional de la salud mental.</p></div>`;
+
+  const RISK = ['no quiero vivir', 'no quiero seguir viviendo', 'quiero morir', 'quisiera morir', 'me quiero morir', 'quiero morirme', 'deseo morir', 'matarme', 'me voy a matar', 'suicid',
+    'quitarme la vida', 'acabar con mi vida', 'terminar con mi vida', 'acabar con todo', 'no vale la pena vivir', 'mejor estar muert', 'mejor muert', 'ojala no despertar', 'no despertar nunca',
+    'desaparecer para siempre', 'ya no quiero estar aqui', 'ya no quiero existir', 'si no existiera', 'hacerme dano', 'lastimarme', 'cortarme', 'autolesion', 'no le encuentro sentido a vivir', 'no aguanto mas la vida',
+    'kill myself', 'suicide', 'want to die', 'end my life', 'hurt myself', 'dont want to live', "don't want to live", 'better off dead'];
+  const risky = t => { const n = norm(t); return RISK.some(r => n.includes(r)) };
+  let crisisT = null;
+  function crisisSheet() {
+    const last = +(sessionStorage.getItem('st-crisis') || 0);
+    if (Date.now() - last < 20 * 60 * 1000 || $('crisis')) return;
+    try { sessionStorage.setItem('st-crisis', Date.now()) } catch (e) {}
+    const o = el(`<div class="ov" id="crisis" role="dialog" aria-modal="true" aria-labelledby="crT"><div class="pane">
+      <h3 id="crT">Gracias por escribirlo</h3>
+      <p>Lo que acabas de escribir importa. Si estás pensando en hacerte daño o en no seguir, mereces que alguien te escuche ahora, no solo esta página.</p>${HELP}
+      <div class="xrow"><button class="xb pri" type="button" data-crclose>Seguir escribiendo</button></div></div></div>`);
+    document.body.appendChild(o);
+    o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-crclose]') || e.target.closest('a[href^="#"]')) o.remove() });
+    o.querySelector('[data-crclose]').focus();
+  }
+  document.addEventListener('input', e => {
+    const t = e.target; if (!t || !(t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text'))) return;
+    clearTimeout(crisisT); crisisT = setTimeout(() => { if (risky(t.value)) crisisSheet() }, 1200);
+  }, true);
+
+  /* ---------- 3. Bloqueo con PIN o huella ---------- */
+  const lockCfg = () => { try { return JSON.parse(lsGet(LOCKK) || 'null') } catch (e) { return null } };
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+  async function hash(pin, salt) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin)); return b64(d) }
+  const bioOK = async () => { try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) } catch (e) { return false } };
+  async function bioCreate() {
+    const c = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Soy Tejido' }, user: { id: rnd(16), name: 'soytejido', displayName: 'Soy Tejido' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000, attestation: 'none' } });
+    return b64(c.rawId);
+  }
+  async function bioCheck(id) {
+    const a = await navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: 'public-key', id: unb64(id) }], userVerification: 'required', timeout: 60000 } });
+    return !!a;
+  }
+  let entry = '', mode = 'unlock', first = '', hiddenAt = 0;
+  function lockUI() {
+    if ($('lock')) return $('lock');
+    const o = el(`<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lkT" hidden>
+      <svg width="44" height="44" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l12 12-12 12L1 13z" fill="#93a3ff"/><path d="M13 7l6 6-6 6-6-6z" fill="#ff7a9c"/><circle cx="13" cy="13" r="2.4" fill="#f0c24a"/></svg>
+      <h3 id="lkT">Tu bitácora está protegida</h3><p id="lkP">Escribe tu PIN de 4 números</p>
+      <div class="pins" id="pins" aria-live="polite"><i></i><i></i><i></i><i></i></div>
+      <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" class="ghost" id="lkBio" aria-label="Usar huella o rostro">Huella</button><button type="button" data-k="0">0</button><button type="button" class="ghost" data-k="del" aria-label="Borrar">Borrar</button></div>
+      <button type="button" class="lklink" id="lkForgot">Olvidé mi PIN</button><button type="button" class="lklink" id="lkCancel" hidden>Cancelar</button></div>`);
+    document.body.appendChild(o);
+    o.addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) press(k.dataset.k) });
+    $('lkBio').addEventListener('click', tryBio);
+    $('lkForgot').addEventListener('click', forgot);
+    $('lkCancel').addEventListener('click', () => { o.hidden = true; document.body.style.overflow = '' });
+    addEventListener('keydown', e => { if (o.hidden) return; if (/^[0-9]$/.test(e.key)) press(e.key); if (e.key === 'Backspace') press('del') });
+    return o;
+  }
+  function dots() { $('pins').querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < entry.length)) }
+  function bad(msg) { const p = $('pins'); p.classList.remove('bad'); void p.offsetWidth; p.classList.add('bad'); S() && S().buzz([30, 40, 30]); entry = ''; dots(); if (msg) $('lkP').textContent = msg }
+  async function press(k) {
+    if (k === 'del') { entry = entry.slice(0, -1); dots(); return }
+    if (entry.length >= 4) return; entry += k; dots(); if (entry.length < 4) return;
+    const pin = entry;
+    if (mode === 'unlock') { const c = lockCfg(); if (c && await hash(pin, c.salt) === c.hash) unlock(); else bad('PIN incorrecto. Intenta de nuevo.'); return }
+    if (mode === 'set1') { first = pin; entry = ''; mode = 'set2'; setTimeout(() => { dots(); $('lkP').textContent = 'Escríbelo otra vez para confirmar' }, 150); return }
+    if (mode === 'set2') {
+      if (pin !== first) { mode = 'set1'; bad('No coinciden. Escribe un PIN nuevo de 4 números.'); return }
+      const salt = b64(rnd(16)); lsSet(LOCKK, JSON.stringify({ salt, hash: await hash(pin, salt) }));
+      unlock(); S().toast('Bloqueo activado', '#c6a2f2'); syncSettings();
+      if (await bioOK()) setTimeout(() => offerBio(), 400);
+    }
+  }
+  function unlock() { const o = $('lock'); o.hidden = true; entry = ''; document.body.style.overflow = ''; hiddenAt = 0 }
+  function showLock(m) {
+    const o = lockUI(); mode = m; entry = ''; dots(); o.hidden = false; document.body.style.overflow = 'hidden';
+    const c = lockCfg();
+    $('lkT').textContent = m === 'unlock' ? 'Tu bitácora está protegida' : 'Crea tu PIN';
+    $('lkP').textContent = m === 'unlock' ? 'Escribe tu PIN de 4 números' : 'Elige 4 números que recuerdes';
+    $('lkBio').style.visibility = m === 'unlock' && c && c.bio ? 'visible' : 'hidden';
+    $('lkForgot').hidden = m !== 'unlock'; $('lkCancel').hidden = m === 'unlock';
+    if (m === 'unlock' && c && c.bio) setTimeout(tryBio, 300);
+  }
+  async function tryBio() { const c = lockCfg(); if (!c || !c.bio) return; try { if (await bioCheck(c.bio)) unlock() } catch (e) {} }
+  async function offerBio() {
+    const o = el(`<div class="ov" role="dialog" aria-modal="true"><div class="pane"><h3>¿Usar también tu huella o tu rostro?</h3><p>Así abres la bitácora sin escribir el PIN. El PIN sigue sirviendo si la huella falla.</p>
+      <div class="xrow"><button class="xb pri" type="button" data-y>Sí, activar</button><button class="xb" type="button" data-n>Ahora no</button></div></div></div>`);
+    document.body.appendChild(o);
+    o.querySelector('[data-n]').onclick = () => o.remove();
+    o.querySelector('[data-y]').onclick = async () => { try { const id = await bioCreate(); const c = lockCfg(); c.bio = id; lsSet(LOCKK, JSON.stringify(c)); S().toast('Huella activada', '#c6a2f2') } catch (e) { S().toast('No se pudo activar. Sigue con tu PIN.', '#ff7a9c') } o.remove(); syncSettings() };
+  }
+  function forgot() {
+    const o = el(`<div class="ov" style="z-index:70" role="dialog" aria-modal="true"><div class="pane"><h3>¿Olvidaste tu PIN?</h3>
+      <p>Por tu privacidad, nadie puede ver ni recuperar tu PIN, ni siquiera nosotros. La única salida es borrar la bitácora de este teléfono y empezar de nuevo. Si tienes una copia de seguridad, podrás restaurarla después.</p>
+      <div class="xrow"><button class="xb" type="button" data-n>Volver a intentar</button><button class="xb" type="button" data-y style="color:#c4234f">Borrar todo y empezar</button></div></div></div>`);
+    document.body.appendChild(o);
+    o.querySelector('[data-n]').onclick = () => o.remove();
+    const y = o.querySelector('[data-y]');
+    y.onclick = () => {
+      if (!y.dataset.sure) { y.dataset.sure = 1; y.textContent = 'Toca otra vez: se borrará todo'; return }
+      try { Object.keys(localStorage).filter(k => k.startsWith('soytejido')).forEach(k => localStorage.removeItem(k)) } catch (e) {}
+      location.hash = ''; location.reload();
+    };
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!lockCfg()) return;
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 60 * 1000 && (!$('lock') || $('lock').hidden)) showLock('unlock');
+  });
+
+  /* ---------- Ajustes en la hoja de la app ---------- */
+  function syncSettings() {
+    const c = lockCfg(), t = $('setLock'); if (!t) return;
+    t.checked = !!c; $('setBioRow').hidden = !c || $('setBioRow').classList.contains('nobio'); $('setBio').checked = !!(c && c.bio);
+  }
+  async function addSettings() {
+    const sh = $('sheet'); if (!sh || $('setLock')) return;
+    const box = sh.firstElementChild, close = $('shClose').closest('.row');
+    const sec = el(`<div><h4>Privacidad</h4>
+      <label class="sw" for="setLock"><span>Bloquear con PIN</span><input type="checkbox" id="setLock" role="switch"></label>
+      <label class="sw" for="setBio" id="setBioRow" hidden><span>Abrir con huella o rostro</span><input type="checkbox" id="setBio" role="switch"></label>
+      <p class="note">El bloqueo evita que otra persona abra tu bitácora en este teléfono. Si olvidas el PIN no se puede recuperar.</p>
+      <h4>Ayuda</h4><div class="xrow" style="margin-top:4px"><button class="xb" type="button" id="setOnb">Ver la bienvenida</button><a class="xb" href="#ayuda" style="display:inline-flex;align-items:center;text-decoration:none" id="setHelp">Si estás en crisis</a></div></div>`);
+    box.insertBefore(sec, close);
+    $('setLock').addEventListener('change', e => {
+      if (e.target.checked) { e.target.checked = false; sh.hidden = true; showLock('set1') }
+      else { lsSet(LOCKK, null); S().toast('Bloqueo desactivado'); syncSettings() }
+    });
+    $('setBio').addEventListener('change', async e => {
+      const c = lockCfg(); if (!c) return;
+      if (e.target.checked) { try { c.bio = await bioCreate(); lsSet(LOCKK, JSON.stringify(c)) } catch (err) { S().toast('No se pudo activar la huella', '#ff7a9c') } }
+      else { delete c.bio; lsSet(LOCKK, JSON.stringify(c)) }
+      syncSettings();
+    });
+    $('setOnb').addEventListener('click', () => { sh.hidden = true; onboarding(true) });
+    $('setHelp').addEventListener('click', () => { sh.hidden = true });
+    if (!(await bioOK())) $('setBioRow').classList.add('nobio');
+    syncSettings();
+  }
+
+  /* ---------- 5. Bienvenida de 3 pantallas ---------- */
+  const MOT = [
+    ['conocerme', 'Conocerme mejor', 'presentacion', 'Empieza por el principio: qué es esta bitácora'],
+    ['ansiedad', 'Calmar la ansiedad o el estrés', 'respirar', 'Un minuto de respiración guiada'],
+    ['perdida', 'Atravesar una pérdida', 'hoy-te-recuerdo', 'Una lectura para quien extraña: Hoy te recuerdo'],
+    ['relaciones', 'Entender cómo reacciono', 'comportamiento', 'Identifica tu comportamiento emocional'],
+    ['historia', 'Sanar mi historia', 'de-donde-vengo', 'Biografía emocional: de dónde vengo yo'],
+    ['terapia', 'Acompañar mi terapia', 'guia', 'Crea tu guía emocional para llevar a sesión']];
+  const motives = () => { try { return JSON.parse(lsGet('soytejido:motivo') || '[]') } catch (e) { return [] } };
+  const ART = [
+    `<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<rect x="${i * 30 + 6}" y="0" width="14" height="170" rx="7" fill="${['#93a3ff', '#ff7a9c', '#f0c24a', '#c6a2f2'][i % 4]}" opacity="${i % 3 ? .35 : .9}"/>`).join('')}<path d="M200 40l45 45-45 45-45-45z" fill="#93a3ff"/><path d="M200 62l23 23-23 23-23-23z" fill="#ff7a9c"/><circle cx="200" cy="85" r="8" fill="#f0c24a"/></svg>`,
+    `<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="110" cy="85" r="44" fill="#d9467c"/><circle cx="200" cy="85" r="44" fill="#1f9e8f"/><circle cx="290" cy="85" r="44" fill="#f0c24a"/><text x="110" y="92" text-anchor="middle" fill="#fff" font-size="22" font-family="Gelasio,serif">1</text><text x="200" y="92" text-anchor="middle" fill="#fff" font-size="22" font-family="Gelasio,serif">2</text><text x="290" y="92" text-anchor="middle" fill="#221a3d" font-size="22" font-family="Gelasio,serif">3</text></svg>`,
+    `<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<path d="M0 ${20 + i * 17}C120 ${i * 17} 280 ${40 + i * 17} 400 ${20 + i * 17}" stroke="${['#93a3ff', '#ff7a9c', '#f0c24a'][i % 3]}" stroke-width="5" fill="none" opacity=".75"/>`).join('')}</svg>`];
+  function onboarding(force) {
+    if ($('onb')) return;
+    let step = 0;
+    const o = el(`<div class="ov" id="onb" role="dialog" aria-modal="true" aria-labelledby="onbT"><div class="pane"><div class="onbart" id="onbArt"></div><div class="onbtx" id="onbTx"></div></div></div>`);
+    document.body.appendChild(o);
+    const render = () => {
+      $('onbArt').innerHTML = ART[step];
+      const dots = `<div class="dots" aria-label="Paso ${step + 1} de 3">${[0, 1, 2].map(i => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div>`;
+      const nav = (next, label) => `<div class="xrow">${step ? '<button class="xb" type="button" data-b>Atrás</button>' : ''}<button class="xb pri" type="button" ${next}>${label}</button></div>`;
+      if (step === 0) $('onbTx').innerHTML = dots + `<h3 id="onbT">Te damos la bienvenida a Soy Tejido</h3><p>Una bitácora emocional para conocerte, sentir sin juzgarte y escribir tu propia historia.</p><p class="note">Cada ejercicio que haces es un hilo. Con el tiempo, tus hilos forman un tejido: el tuyo.</p>` + nav('data-n', 'Siguiente');
+      if (step === 1) $('onbTx').innerHTML = dots + `<h3 id="onbT">Cómo se usa</h3><ol class="steps"><li><b>Día a Día:</b> hábitos y las cinco habilidades emocionales.</li><li><b>Sentir:</b> obstáculos y permiso para sentir.</li><li><b>Biografía Emocional:</b> tus orígenes, heridas y fortalezas.</li></ol><p class="note">Además: la rueda para registrar cómo te sientes, la respiración guiada y el examen nocturno. Lo que escribes se guarda solo en este teléfono.</p>` + nav('data-n', 'Siguiente');
+      if (step === 2) $('onbTx').innerHTML = dots + `<h3 id="onbT">¿Qué te trae por aquí?</h3><p class="note">Elige lo que quieras. Solo sirve para sugerirte por dónde empezar y no sale de tu teléfono.</p>
+        <div class="mot">${MOT.map(([k, l]) => `<label><input type="checkbox" value="${k}" ${motives().includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
+        <p class="note" style="margin-top:12px">Soy Tejido acompaña, pero no reemplaza la ayuda de un profesional. Si estás en crisis, toca <a href="#ayuda" data-x>aquí</a>.</p>
+        <div class="xrow">${lockCfg() ? '' : '<button class="xb" type="button" data-pin>Proteger con PIN</button>'}<button class="xb pri" type="button" data-go>Empezar</button></div>`;
+      const f = o.querySelector('[data-n],[data-go]'); f && f.focus();
+    };
+    const save = () => { const v = [...o.querySelectorAll('.mot input:checked')].map(i => i.value); lsSet('soytejido:motivo', JSON.stringify(v)); lsSet('soytejido:bienvenida', '1'); return v };
+    o.addEventListener('click', e => {
+      const t = e.target;
+      if (t.closest('[data-n]')) { step++; render() }
+      else if (t.closest('[data-b]')) { step--; render() }
+      else if (t.closest('[data-x]')) { save(); o.remove() }
+      else if (t.closest('[data-pin]')) { save(); o.remove(); showLock('set1') }
+      else if (t.closest('[data-go]')) { const v = save(); o.remove(); gc('bienvenida-completa', 'Completó la bienvenida'); const m = MOT.find(x => x[0] === v[0]); location.hash = m ? m[2] : 'inicio'; S().show() }
+    });
+    render();
+  }
+
+  /* ---------- Inicio: sugerencia y accesos ---------- */
+  document.addEventListener('st:view', e => {
+    if (e.detail !== 'inicio') return;
+    const h = document.querySelector('#main .homeg'); if (!h || h.querySelector('.foryou')) return;
+    const m = MOT.find(x => x[0] === motives()[0]);
+    if (m) { const a = (S().A.find(x => x.id === m[2]) || {}); h.querySelector('.tiles').insertAdjacentElement('beforebegin', el(`<a class="foryou" href="#${m[2]}"><i aria-hidden="true"></i><span><small>Para ti · ${m[1].toLowerCase()}</small><b>${S().esc(m[3])}</b></span></a>`)) }
+    const links = (window.XHOME || []).map(([href, label, c]) => `<a href="#${href}" style="--hc:${c}"><i aria-hidden="true"></i>${label}</a>`).join('');
+    if (links) h.appendChild(el(`<div class="homelinks">${links}</div>`));
+    h.appendChild(el(`<a class="helpl" href="#ayuda">¿Necesitas ayuda ahora? Líneas 106 y 123</a>`));
+  });
+
+  document.addEventListener('st:ready', () => {
+    addSettings();
+    if (lockCfg()) showLock('unlock');
+    const any = S().A.some(a => S().done(a)) || S().checks().length;
+    if (!lsGet('soytejido:bienvenida') && !any && !location.hash.slice(1)) setTimeout(() => onboarding(), 300);
+    else if (!lsGet('soytejido:bienvenida')) lsSet('soytejido:bienvenida', '1');
+  });
+  window.XT = { onboarding, showLock, lockCfg, MOT, motives, gc, el, norm };
+})();

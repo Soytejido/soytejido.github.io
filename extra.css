@@ -1,0 +1,53 @@
+/* Soy Tejido · funciones extra: ayuda en crisis, bloqueo, bienvenida, semana, retos, PDF */
+.ov{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px max(20px,env(safe-area-inset-left));background:rgba(16,10,30,.6)}
+.ov[hidden]{display:none}
+.ov>.pane{background:var(--bg);color:var(--ink);width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:22px;padding:24px 22px;box-shadow:0 20px 50px rgba(10,5,25,.35)}
+.ov h3{font:600 26px/1.15 Gelasio,Georgia,serif;margin:0 0 10px}
+.ov p{margin:0 0 12px}
+.callrow{display:grid;gap:10px;margin:16px 0}
+.call{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 16px;border-radius:16px;background:var(--night);color:#fff;text-decoration:none}
+.call b{font-size:26px;font-weight:800;min-width:2.4em}
+.call span{font-size:15px;line-height:1.3}
+.call.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.xb{min-height:44px;border-radius:22px;padding:0 18px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.xb.pri{background:var(--night);color:#fff;border-color:var(--night)}
+.xrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.helpl{display:inline-flex;align-items:center;gap:8px;margin:18px 0 4px;color:var(--soft);font-size:15px;font-weight:700;text-decoration:none;border-bottom:1px dashed currentColor}
+/* bloqueo */
+#lock{position:fixed;inset:0;z-index:60;background:var(--night);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+#lock[hidden]{display:none}
+#lock h3{font:600 26px/1.2 Gelasio,Georgia,serif;margin:0;text-align:center}
+#lock p{margin:0;color:#d9d1f0;text-align:center;max-width:30ch}
+.pins{display:flex;gap:14px;margin:6px 0}
+.pins i{width:16px;height:16px;border-radius:50%;border:2px solid #cfc6ea}
+.pins i.on{background:#f0c24a;border-color:#f0c24a}
+.pins.bad{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.keys{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.keys button{height:72px;border-radius:50%;border:0;background:var(--night2);color:#fff;font:600 26px/1 "Nunito Sans",system-ui,sans-serif}
+.keys button:focus-visible,.xb:focus-visible,.call:focus-visible{outline:3px solid #f0c24a;outline-offset:2px}
+.keys .ghost{background:transparent;font-size:15px}
+.lklink{background:none;border:0;color:#cfc6ea;text-decoration:underline;font-size:15px;min-height:44px}
+/* bienvenida */
+#onb .pane{padding:0;overflow:hidden}
+.onbart{background:var(--night);height:170px;position:relative;overflow:hidden}
+.onbart svg{position:absolute;inset:0;width:100%;height:100%}
+.onbtx{padding:22px 22px 24px}
+.onbtx .dots{display:flex;gap:6px;margin-bottom:12px}
+.onbtx .dots i{width:22px;height:5px;border-radius:3px;background:var(--line)}
+.onbtx .dots i.on{background:var(--c0)}
+.mot{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.mot label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:22px;background:var(--card);cursor:pointer;font-size:15px}
+.mot input{accent-color:var(--c0);width:18px;height:18px}
+.mot label:has(input:checked){border-color:var(--c0);background:color-mix(in srgb,var(--c0) 14%,var(--card))}
+.foryou{display:flex;align-items:center;gap:14px;margin:14px 0 0;padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.foryou small{display:block;color:var(--soft);font-weight:700}
+.foryou b{font:600 19px/1.2 Gelasio,Georgia,serif}
+.foryou i{flex:none;width:14px;height:14px;transform:rotate(45deg);border-radius:3px;background:var(--c0)}
+/* ajustes en la hoja de la app */
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.sw input{width:48px;height:28px;accent-color:var(--c0)}
+.homelinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.homelinks a{flex:1 1 150px;display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.homelinks a i{flex:none;width:12px;height:12px;transform:rotate(45deg);border-radius:2px;background:var(--hc,var(--c0))}
+@media (prefers-reduced-motion:reduce){.pins.bad{animation:none}}
