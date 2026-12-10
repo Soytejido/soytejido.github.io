@@ -1,0 +1,5 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {"namespace": "android_app", "package_name": "io.github.soytejido.twa",
+    "sha256_cert_fingerprints": ["EE:A5:D8:9D:AB:42:3E:7E:C7:38:B9:C6:5C:8A:C4:CA:E8:9B:31:84:27:5A:B7:A6:D8:20:07:F8:15:37:F5:34"]}
+}]

@@ -1,0 +1,31 @@
+name: Construir APK de prueba
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: apk, cancel-in-progress: true }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Compilar
+        run: gradle -p android assembleRelease --no-daemon
+      - name: Renombrar
+        run: cp android/app/build/outputs/apk/release/app-release.apk soy-tejido.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: soy-tejido-apk, path: soy-tejido.apk }
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-prueba
+          name: Soy Tejido · APK de prueba
+          body: "APK de prueba para Android. Descárgalo desde el celular y ábrelo para instalarlo."
+          files: soy-tejido.apk
+          make_latest: true
