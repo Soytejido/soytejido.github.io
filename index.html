@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soy Tejido</title>
+<meta name="description" content="Bitácora emocional interactiva: lecturas, ejercicios, rueda de emociones, respiración guiada y examen nocturno.">
+<meta name="theme-color" content="#221a3d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Soy Tejido">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* VOICE tender, calm but alive: a hand-woven workbook held in the hand
+   IDEA a woven textile: every exercise is one thread; writing dyes it in its apartado's colour
+   PICTURE the night loom band at the top; each page opens on a coloured field of woven shapes (diamonds, knots, threads)
+   COLOUR deep plum night for the loom; indigo for Día a Día, cochineal for Sentir, saffron for Biografía; tinted fields per apartado
+   TYPE Gelasio for titles and readings, Nunito Sans for interface and writing
+   LAYOUT phone first: loom hero, coloured apartado panels with thread cards, one activity at a time with a coloured header; above 900px a sticky index on the left */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdfb,#15121d);--ink:light-dark(#22192e,#efeaf6);--soft:light-dark(#5f566f,#b2abc3);
+--line:light-dark(#e9e2ef,#302a3d);--card:light-dark(#ffffff,#1e1a29);
+--night:#221a3d;--night2:#2f2553;
+--c1:light-dark(#3346a8,#93a3ff);--c2:light-dark(#c4234f,#ff7a9c);--c3:light-dark(#b07800,#f0c24a);--c0:light-dark(#6b3fa0,#c6a2f2);
+--d1:#3346a8;--d2:#b81f4b;--d3:#8c5c00;--d0:#5b3590}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:6;background:var(--night);color:#fff;padding:8px max(16px,env(safe-area-inset-left)) 8px;padding-top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+.top .home{padding:6px 4px;min-height:44px;display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.top .home svg{width:26px;height:26px;flex:none}
+.top h1{font:600 20px/1.1 Gelasio,Georgia,serif;margin:0}
+.save{margin-left:auto;font-size:13px;color:#cfc6ea;white-space:nowrap}
+.hero{background:var(--night);color:#fff;padding:6px max(16px,5vw) 22px;position:relative;overflow:hidden}
+.hero h2{font:600 clamp(34px,8vw,52px)/1.05 Gelasio,Georgia,serif;letter-spacing:-.02em;margin:10px 0 4px}
+.hero p{margin:0 0 14px;color:#d9d1f0;max-width:46ch}
+.hero[hidden]{display:none}
+.fig{position:relative;height:clamp(130px,26vw,200px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#d9d1f0;padding:10px 0 0}
+.legend b{display:inline-block;width:12px;height:12px;transform:rotate(45deg);margin-right:8px;vertical-align:-1px}
+#count{font-weight:700;color:#fff}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav.idx{padding:16px max(16px,4vw) 48px;display:grid;gap:18px}
+.apb{border-radius:24px;padding:18px 14px 14px;background:color-mix(in srgb,var(--col) 11%,var(--bg));position:relative;overflow:hidden}
+.apb>svg.deco{position:absolute;right:-20px;top:-20px;width:150px;height:150px;opacity:.9;pointer-events:none}
+.aph{display:flex;align-items:center;gap:14px;margin:0 0 8px;padding-right:90px;position:relative}
+.num{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--dk);color:#fff;font:600 26px Gelasio,Georgia,serif}
+.aph b{display:block;font:600 23px/1.1 Gelasio,Georgia,serif}
+.aph small{display:block;font-size:14px;color:var(--soft);line-height:1.35;margin-top:3px}
+.et{font-size:14px;font-weight:700;color:var(--col);margin:14px 4px 6px;position:relative}
+.it{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 12px;margin:6px 0;border-radius:16px;text-decoration:none;background:var(--card);box-shadow:0 1px 0 var(--line);position:relative}
+.it:hover{transform:translateX(3px)}
+.it.on{outline:2px solid var(--col)}
+.it .sh{flex:none;width:30px;height:30px}
+.it span{flex:1;font-weight:600}
+.it em{font-style:normal;font-size:13px;color:var(--soft)}
+.it.done em{color:var(--col);font-weight:700}
+main{padding:0 0 130px}
+main[hidden],nav[hidden]{display:none}
+.ahead{background:var(--dk);color:#fff;padding:22px max(16px,5vw) 26px;position:relative;overflow:hidden;min-height:170px}
+.ahead svg.deco{position:absolute;right:0;top:0;height:100%;width:min(60%,420px);pointer-events:none}
+.ahead .kick{position:relative;font-size:14px;font-weight:700;margin:0;opacity:.9;max-width:70%}
+.ahead h2{position:relative;font:600 clamp(30px,7vw,44px)/1.07 Gelasio,Georgia,serif;letter-spacing:-.02em;margin:8px 0 12px;text-wrap:balance;max-width:min(80%,17ch)}
+.chip{position:relative;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border-radius:20px;padding:4px 12px 4px 6px;font-size:14px;font-weight:700}
+.chip svg{width:20px;height:20px}
+.body{padding:8px max(16px,5vw) 0;background:linear-gradient(color-mix(in srgb,var(--col) 7%,var(--bg)),var(--bg) 420px)}
+main h3{font:600 21px/1.25 Gelasio,Georgia,serif;margin:30px 0 10px;display:flex;align-items:center;gap:10px;color:var(--col)}
+main h3::before{content:"";flex:none;width:12px;height:12px;background:var(--col);transform:rotate(45deg);border-radius:2px}
+.txt{max-width:66ch}
+.txt p{margin:14px 0}
+.poem{font:500 18px/1.7 Gelasio,Georgia,serif;white-space:pre-line;background:var(--card);border-radius:22px;padding:22px 22px 22px 26px;margin:18px 0 24px;max-width:62ch;position:relative;box-shadow:inset 6px 0 0 var(--col)}
+.quote{font:italic 500 19px/1.5 Gelasio,Georgia,serif;margin:20px 0 22px;max-width:60ch;padding:18px 20px;border-radius:22px 22px 22px 4px;background:color-mix(in srgb,var(--col) 14%,var(--bg))}
+.quote cite{display:block;font:700 14px "Nunito Sans",sans-serif;color:var(--col);margin-top:8px;font-style:normal}
+ol.steps{max-width:66ch;padding:0;margin:8px 0 20px;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:6px 0 6px 46px;min-height:38px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:4px;width:32px;height:32px;border-radius:50%;background:var(--col);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:15px}
+ul.lst{max-width:66ch;padding:0;margin:0 0 18px;list-style:none}
+ul.lst li{padding:8px 14px;margin:8px 0;border-radius:14px;background:var(--card);box-shadow:inset 4px 0 0 var(--col)}
+.dl p{background:var(--card);border-radius:16px;padding:12px 16px;margin:10px 0}
+.dl b{color:var(--col)}
+.card{background:var(--card);border-radius:22px;padding:18px;margin:18px 0;max-width:720px;box-shadow:0 2px 0 color-mix(in srgb,var(--col) 25%,transparent),0 0 0 1px color-mix(in srgb,var(--col) 14%,transparent)}
+.card h4{margin:0 0 8px;font:600 19px Gelasio,Georgia,serif;color:var(--col)}
+label.q,.ql{display:block;font-weight:700;margin:14px 0 8px}
+.card>label.q:first-child,.card>.ql:first-child{margin-top:0}
+textarea,input[type=text],input[type=date],select{width:100%;font:16px/1.5 "Nunito Sans",sans-serif;color:var(--ink);background:color-mix(in srgb,var(--col) 5%,var(--bg));border:1.5px solid color-mix(in srgb,var(--col) 25%,var(--line));border-radius:14px;padding:11px 13px}
+textarea{min-height:100px;resize:vertical}
+textarea:focus,input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--col,var(--c1));outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1.5px solid color-mix(in srgb,var(--col) 30%,var(--line));border-radius:22px;background:var(--bg);font-size:15px}
+.chips input{accent-color:var(--col);width:18px;height:18px;margin:0}
+.chips label:has(input:checked){background:var(--col);border-color:var(--col);color:var(--bg);font-weight:700}
+.btn{min-height:44px;padding:8px 18px;border-radius:22px;border:2px solid var(--col);background:transparent;font-weight:700;color:var(--col)}
+.btn.fill{background:var(--col);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.entry{border-top:2px dotted color-mix(in srgb,var(--col) 30%,var(--line));padding-top:12px;margin-top:16px}
+.entry:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.ehead{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.ehead strong{font-size:14px;color:var(--col)}
+.del{border:0;background:none;color:var(--soft);font-size:14px;min-height:44px;padding:0 8px;text-decoration:underline}
+.help{padding:14px 16px;background:color-mix(in srgb,var(--c2) 10%,var(--bg));border-radius:18px;max-width:66ch;font-size:15px;margin:20px 0;box-shadow:inset 5px 0 0 var(--c2)}
+.pager{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;justify-content:space-between;padding:10px max(16px,5vw);padding-bottom:max(10px,env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -1px 0 var(--line)}
+.pager a{flex:1;max-width:48%;min-height:50px;display:flex;flex-direction:column;justify-content:center;padding:4px 14px;border-radius:16px;background:color-mix(in srgb,var(--col) 12%,var(--bg));text-decoration:none;font-size:14px;line-height:1.25;font-weight:600}
+.pager a small{color:var(--col);font-size:13px;font-weight:700}
+.pager a.nx{text-align:right;margin-left:auto;background:var(--col);color:var(--bg)}
+.pager a.nx small{color:inherit;opacity:.85}
+.pager a[hidden]{display:none}
+.burn textarea{min-height:180px;color:transparent;text-shadow:0 0 9px var(--soft);caret-color:var(--ink)}
+.ash{transition:opacity 1.6s,filter 1.6s,transform 1.6s}
+.ash.go{opacity:0;filter:blur(6px) sepia(1);transform:translateY(-30px) scale(.97)}
+.note{font-size:14px;color:var(--soft);max-width:66ch;margin:0}
+.toast{color:var(--col);font-weight:700}
+@media(min-width:900px){
+.wrap{grid-template-columns:320px minmax(0,1fr)}
+.hero[hidden]{display:block}
+nav.idx{position:sticky;top:60px;align-self:start;max-height:calc(100vh - 60px);overflow:auto;padding:16px 14px 40px max(16px,2vw)}
+nav.idx[hidden]{display:grid}
+main{padding:16px 0 80px 24px}
+.ahead{border-radius:28px}
+.body{padding:8px 24px 0;background:none}
+.pager{position:static;box-shadow:none;padding:28px 24px 0;background:none;max-width:770px}
+}
+@media(prefers-reduced-motion:reduce){.ash{transition:none}.it:hover{transform:none}}
+.tabs{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:30px;background:var(--night);box-shadow:0 8px 24px rgba(20,10,40,.28);width:min(calc(100% - 32px),420px)}
+.tabs[hidden]{display:none}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;border-radius:24px;color:#cfc6ea;text-decoration:none;font-size:13px;font-weight:700;transition:background .25s,color .25s}
+.tabs a svg{width:22px;height:22px}
+.tabs a.on{background:#fff;color:var(--night)}
+.toast2{position:fixed;z-index:30;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:var(--night);color:#fff;padding:10px 18px 10px 12px;border-radius:24px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(20,10,40,.3);transition:opacity .3s,transform .4s cubic-bezier(.2,1.4,.4,1);max-width:calc(100% - 32px)}
+.mbtn{flex:none;min-height:40px;min-width:40px;border:1px solid #4a3f75;background:var(--night2);color:#fff;border-radius:20px;padding:0 12px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.save{margin-left:auto}@media(max-width:400px){.save{display:none}.mbtn{margin-left:auto}}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(16,10,30,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet>div{background:var(--bg);color:var(--ink);width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px max(20px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom))}
+.sheet h3{font:600 24px/1.15 Gelasio,Georgia,serif;margin:0 0 8px}
+.sheet h4{margin:18px 0 6px;font-size:16px}
+.sheet ol{margin:0;padding-left:22px}.sheet li{margin:4px 0}
+.sheet .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.sheet .b{min-height:44px;border-radius:22px;padding:0 18px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.sheet .b.pri{background:var(--night);color:#fff;border-color:var(--night)}
+.sheet .note{color:var(--soft);font-size:14px}
+.toast2.show{opacity:1;transform:translate(-50%,0)}
+.toast2 i{flex:none;width:18px;height:18px;transform:rotate(45deg);border-radius:3px;background:var(--tc,#f0c24a)}
+main.enter{animation:enter .35s cubic-bezier(.2,.8,.2,1)}
+main.enter.l{animation-name:enterL}
+@keyframes enter{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes enterL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.homeg{padding:18px max(16px,4vw) 0}
+.greet{font:600 26px/1.15 Gelasio,Georgia,serif;margin:0}
+.greet+p{margin:4px 0 14px;color:var(--soft)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;gap:8px;justify-content:space-between;min-height:118px;padding:14px;border-radius:22px;text-decoration:none;color:#fff;background:var(--tb);position:relative;overflow:hidden;font-weight:700;line-height:1.2;transition:transform .2s}
+.tile:active{transform:scale(.96)}
+.tile svg{width:34px;height:34px}
+.tile small{font-weight:600;opacity:.85;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0}
+.stat{background:var(--card);border-radius:18px;padding:10px 12px;box-shadow:0 0 0 1px var(--line)}
+.stat b{display:block;font:600 clamp(24px,6vw,30px)/1.1 Gelasio,Georgia,serif;color:var(--c0)}
+.stat span{font-size:13px;color:var(--soft)}
+.wheelbox{display:grid;place-items:center}
+.wheel{width:min(100%,340px);aspect-ratio:1;touch-action:manipulation}
+.wheel path{cursor:pointer;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .3s}
+.wheel text{font:700 13px "Nunito Sans",sans-serif;fill:#fff;pointer-events:none}
+.wheel .dim{opacity:.35}
+.range{width:100%;accent-color:var(--col);height:44px}
+.inten{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.inten b{font:600 22px Gelasio,Georgia,serif;color:var(--col)}
+.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:96px;margin-top:8px}
+.strip div{display:flex;flex-direction:column-reverse;gap:3px;align-items:center;height:100%}
+.strip i{width:min(100%,16px);aspect-ratio:1;border-radius:50%;flex:none}
+.strip span{font-size:11px;color:var(--soft);margin-top:2px}
+.strip .t span{color:var(--ink);font-weight:700}
+.bars div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bars i{display:block;height:14px;border-radius:8px}
+.bars em{font-style:normal;text-align:right;color:var(--soft)}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.hist li>i{flex:none;width:14px;height:14px;border-radius:50%;margin-top:5px}
+.hist div{flex:1}
+.hist small{color:var(--soft)}
+.breath{display:grid;place-items:center;padding:20px 0 8px}
+.orb{width:min(70vw,260px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative}
+.orb::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6 0,transparent 45%),var(--c0);transform:scale(var(--s,.55));transition:transform var(--d,1s) ease-in-out;box-shadow:0 0 0 12px color-mix(in srgb,var(--c0) 18%,transparent)}
+.orb b{position:relative;font:600 26px Gelasio,Georgia,serif;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.orb small{position:absolute;bottom:-34px;font-size:15px;color:var(--soft)}
+.ahead .go{position:relative;display:inline-flex;margin-left:8px;color:#fff;font-size:14px;font-weight:700;text-decoration:underline;min-height:32px;align-items:center}
+@media(max-width:899px){.wrap{display:flex;flex-direction:column}main{order:-1}main.home{padding-bottom:0}nav.idx{padding-bottom:110px}}
+@media(min-width:900px){main.home{padding-top:0}.homeg{padding:16px 0 0 24px}.pager{margin-bottom:90px}}
+@media(prefers-reduced-motion:reduce){main.enter{animation:none}.orb::before{transition:none}.tile,.toast2{transition:none}}
+.mdrow{display:flex;justify-content:flex-end}
+.md{display:none;border:0;background:none;color:var(--col);font-weight:700;font-size:14px;min-height:40px;padding:4px 2px;cursor:pointer}
+body.ai .md{display:inline-flex;align-items:center;gap:6px}
+.md::before{content:"";width:9px;height:9px;border:2px solid currentColor;transform:rotate(45deg);border-radius:2px}
+.mdout{margin-top:6px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--col) 9%,var(--bg));font:italic 500 17px/1.6 Gelasio,Georgia,serif}
+.mdout p{margin:0;white-space:pre-line}
+.mdout .row{font:16px "Nunito Sans",sans-serif;font-style:normal}
+button.go{border:0;background:none;padding:0}
+.daily{margin:0 0 14px;padding:16px 18px;border-radius:22px 22px 22px 6px;background:linear-gradient(135deg,color-mix(in srgb,var(--c0) 16%,var(--bg)),color-mix(in srgb,var(--c3) 14%,var(--bg)));font:italic 500 19px/1.45 Gelasio,Georgia,serif}
+.daily small{display:block;font:700 13px "Nunito Sans",sans-serif;color:var(--c0);font-style:normal;margin-bottom:4px}
+.nightb{display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:14px 16px;border-radius:22px;background:#120e22;color:#e9e3ff;text-decoration:none;line-height:1.35}
+.nightb b{font:600 18px Gelasio,Georgia,serif}
+.moon{flex:none;display:inline-block;width:38px;height:38px;border-radius:50%;box-shadow:inset -10px 4px 0 0 #f3e7b6;transform:rotate(-20deg)}
+body.night{background:#0f0b1c;color:#e9e3ff}
+body.night .hero,body.night nav.idx{display:none}
+body.night main{--col:#c6a2f2;padding:0}
+.nightv{min-height:calc(100svh - 70px);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px max(20px,6vw) 40px;max-width:640px;margin:0 auto;background:radial-gradient(circle at 80% 10%,#2a2150 0,transparent 55%)}
+.nightv .moon{width:56px;height:56px;box-shadow:inset -16px 6px 0 0 #f3e7b6;animation:glow 6s ease-in-out infinite}
+@keyframes glow{50%{filter:drop-shadow(0 0 14px #f3e7b6aa)}}
+.dots{display:flex;gap:6px}
+.dots i{flex:1;height:4px;border-radius:2px;background:#ffffff22}
+.dots i.on{background:#c6a2f2}
+.nq{font:600 clamp(24px,6vw,32px)/1.25 Gelasio,Georgia,serif;margin:6px 0 0;text-wrap:balance}
+.ns{margin:0;color:#b9b0d8;font-size:18px}
+.nightv textarea{background:#1b1531;color:#f1ecff;border-color:#3b3263;min-height:150px;font-size:17px}
+.nightv .btn{border-color:#c6a2f2;color:#c6a2f2}
+.nightv .btn.fill{background:#c6a2f2;color:#120e22}
+.nrow{justify-content:space-between}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tlbox{position:relative;padding-left:12px}
+.tlsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.tl{list-style:none;margin:0;padding:0 0 0 64px;position:relative}
+.tl::before{content:"";position:absolute;left:84px;top:8px;bottom:8px;width:3px;border-radius:2px;background:linear-gradient(var(--c1),var(--c2),var(--c3))}
+.tl li{position:relative;display:flex;align-items:flex-start;gap:16px;padding:10px 0;min-height:56px}
+.tl .dot{flex:none;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px var(--card);margin-left:calc(22px - var(--w,0px));position:relative;z-index:1;align-self:center;transform:translateX(-50%)}
+.tl li>div{flex:1;background:color-mix(in srgb,var(--c) 10%,var(--bg));border-radius:14px;padding:8px 12px}
+.tl small{display:block;color:var(--c);font-weight:700;font-size:13px}
+.tl b{display:block;font:600 17px/1.3 Gelasio,Georgia,serif}
+.tl span{font-size:14px;color:var(--soft)}
+.binarea{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:14px;align-items:end;margin-top:16px;min-height:150px}
+.frases{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.frase{touch-action:none;user-select:none;cursor:grab;display:inline-flex;align-items:center;gap:6px;padding:8px 6px 8px 14px;border-radius:20px;background:var(--col);color:var(--bg);font-weight:700;font-size:15px;box-shadow:0 3px 0 color-mix(in srgb,var(--col) 60%,#000)}
+.frase.drag{cursor:grabbing;z-index:5;position:relative;box-shadow:0 12px 24px rgba(0,0,0,.25)}
+.frase .x{border:0;background:rgba(255,255,255,.25);color:inherit;width:28px;height:28px;border-radius:50%;font-size:18px;line-height:1;display:grid;place-items:center}
+.btn.sug{min-height:40px;font-size:14px;padding:4px 12px;border-width:1.5px}
+.bin{text-align:center;font-size:13px;color:var(--soft)}
+.bin svg{width:80px;height:96px;overflow:visible}
+.bin .lid{transition:transform .25s;transform-origin:72px 12px}
+.bin.open .lid{transform:rotate(28deg) translate(4px,-6px)}
+.bin.open svg{animation:wob .4s}
+@keyframes wob{30%{transform:rotate(-5deg)}60%{transform:rotate(4deg)}}
+.burn{position:relative;overflow:hidden}
+.pyre{position:absolute;inset:0;border-radius:inherit;background:var(--card);display:grid;place-items:center;overflow:hidden}
+.paper{max-width:85%;max-height:70%;overflow:hidden;padding:14px;background:#fffaf0;color:#3b2a1a;border-radius:6px;font:15px/1.5 Gelasio,serif;filter:blur(3px);box-shadow:0 6px 16px rgba(0,0,0,.2);transition:transform 2.6s cubic-bezier(.6,0,.9,.5),opacity 2.4s 0.6s,filter 2.6s,background 1.6s;transform-origin:50% 100%}
+.pyre.go .paper{transform:translateY(40px) scale(.15) rotate(-8deg);opacity:0;filter:blur(5px) sepia(1) brightness(.4);background:#2a1a10}
+.flames{position:absolute;left:50%;bottom:-6px;width:min(80%,320px);transform:translateX(-50%) scaleY(0);transform-origin:50% 100%;transition:transform .6s,opacity .8s 2.4s;opacity:1}
+.pyre.go .flames{transform:translateX(-50%) scaleY(1);opacity:0}
+.flames path{transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate}
+.flames .f2{animation-duration:.37s}.flames .f3{animation-duration:.27s}
+@keyframes flick{to{transform:scaleY(.86) scaleX(1.06) skewX(3deg)}}
+.ember{position:absolute;bottom:20px;width:5px;height:5px;border-radius:50%;background:#ffb03a;box-shadow:0 0 6px #ff7a1a;opacity:0}
+.pyre.go .ember{animation:rise 1.8s ease-out forwards}
+@keyframes rise{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--x),-180px);background:#777}}
+@media(prefers-reduced-motion:reduce){.paper,.flames{transition:none}.flames path,.nightv .moon,.pyre.go .ember{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="#inicio" aria-label="Ir al índice"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l12 12-12 12L1 13z" fill="#93a3ff"/><path d="M13 7l6 6-6 6-6-6z" fill="#ff7a9c"/><circle cx="13" cy="13" r="2.4" fill="#f0c24a"/></svg><h1>Soy Tejido</h1></a>
+  <span class="save" id="save">Cargando…</span>
+  <button class="mbtn" id="appBtn" type="button" aria-label="Instalar y copia de seguridad"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="appLbl">App</span></button>
+</header>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div>
+ <h3 id="shT">Soy Tejido en tu teléfono</h3>
+ <div id="shInst">
+  <p id="shOk" class="note" hidden>Ya estás usando la app instalada. Funciona también sin internet.</p>
+  <div id="shAnd"><h4>Android (Chrome)</h4>
+   <div class="row" id="shNative" hidden><button class="b pri" id="doInstall" type="button">Instalar ahora</button></div>
+   <ol><li>Toca el menú <b>⋮</b> arriba a la derecha.</li><li>Elige <b>Instalar aplicación</b> o <b>Agregar a pantalla de inicio</b>.</li><li>Confirma. El icono aparece junto a tus otras apps.</li></ol></div>
+  <div id="shIos"><h4>iPhone (Safari)</h4>
+   <ol><li>Abre este enlace en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>Agregar a pantalla de inicio</b> y luego <b>Agregar</b>.</li></ol></div>
+ </div>
+ <h4>Copia de seguridad</h4>
+ <p class="note">Lo que escribes se guarda solo en este teléfono. Guarda una copia de vez en cuando, y úsala para pasar tu bitácora a otro teléfono.</p>
+ <div class="row"><button class="b" id="doExport" type="button">Guardar copia</button><label class="b" style="display:flex;align-items:center;cursor:pointer">Restaurar copia<input id="doImport" type="file" accept=".json,application/json" hidden></label></div>
+ <div class="row"><button class="b pri" id="shClose" type="button">Cerrar</button></div>
+</div></div>
+<section class="hero" id="hero" aria-label="Tu tejido">
+  <h2>Bitácora emocional</h2>
+  <p>Cada ejercicio es un hilo. Cuando escribes en él, se tiñe del color de su apartado.</p>
+  <div class="fig"><svg id="loom" role="img" aria-label="Tejido de progreso: cada hilo es un ejercicio"></svg></div>
+  <div class="legend"><span id="count"></span><span><b style="background:#93a3ff"></b>Día a Día</span><span><b style="background:#ff7a9c"></b>Sentir</span><span><b style="background:#f0c24a"></b>Biografía Emocional</span></div>
+</section>
+<div class="wrap">
+  <nav class="idx" id="idx" aria-label="Índice"></nav>
+  <main id="main" hidden></main>
+</div>
+<div class="pager" id="pager" hidden><a id="pv" href="#"></a><a id="nx" class="nx" href="#"></a></div>
+<nav class="tabs" id="tabs" aria-label="Secciones">
+ <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l10 10-10 10L2 12z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 8l4 4-4 4-4-4z" fill="currentColor"/></svg>Tejido</a>
+ <a href="#hoy" data-tab="hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.5V12l6.7 6.7M12 12L5.3 18.7M12 12H2.5" stroke="currentColor" stroke-width="2"/></svg>Sentir hoy</a>
+ <a href="#respirar" data-tab="respirar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg>Respirar</a>
+</nav>
+<div class="toast2" id="toast" role="status" aria-live="polite"><i></i><span></span></div>
+<script>
+{
+const AP=[
+ {n:1,name:'Día a Día',sub:'A los otros les puedo mentir sobre cómo me siento, pero no puedo hacerlo conmigo.',col:'var(--c1)',dk:'var(--d1)',lc:'#93a3ff'},
+ {n:2,name:'Sentir',sub:'Sentir sin reproche, sin culpa, sin huir.',col:'var(--c2)',dk:'var(--d2)',lc:'#ff7a9c'},
+ {n:3,name:'Biografía Emocional',sub:'Depende mucho del punto adonde quieras ir.',col:'var(--c3)',dk:'var(--d3)',lc:'#f0c24a'}];
+const AP0={name:'Para empezar',sub:'El poema, la presentación y los conceptos.',col:'var(--c0)',dk:'var(--d0)',lc:'#c6a2f2'};
+const AFTER=(k)=>[{t:'h',x:'Escribir después de la lectura'},{t:'steps',items:['Adapta tu espacio, coge papel y lápiz.','Respira, una y otra vez.','Observa tu cuerpo.']},
+ {t:'q',k:k+'-1',l:'¿Cómo me hace sentir la lectura?'},{t:'q',k:k+'-2',l:'¿A qué momento de mi vida me lleva?'},{t:'q',k:k+'-3',l:'¿A quiénes me recuerda?'},
+ {t:'q',k:k+'-4',l:'Mi texto: escribe uno similar al leído, con el estado emocional que te generó, el momento y las personas con quienes te conectó.',big:1}];
+const REG={t:'rep',k:'reg',l:'Registro',add:'Nueva entrada',date:1,fields:[{k:'x',type:'area',l:'Escribe, describe un dibujo o pega lo que quieras guardar'}]};
+const HELP={t:'help'};
+const TABLE=(kind,opts,m3)=>[
+ {t:'rep',k:'tab',l:kind==='h'?'Identificación de mis heridas':'Identificación de mis estados emocionales',add:'Añadir',fields:[
+  {k:'e',type:'pick1',l:kind==='h'?'Herida emocional':'Estado emocional',opts},
+  {k:'otro',type:'text',l:'Otra (si no está en la lista)'},
+  {k:'cuando',type:'text',l:'¿Cuándo? (año o edad, por ejemplo 2008 o 12 años)'},
+  {k:'quien',type:'text',l:'¿Quién o qué me la genera?'},
+  {k:'int',type:'pick1',l:'¿Con qué intensidad la siento?',opts:['Fuerte','Media','Baja']},
+  {k:'dur',type:'pick1',l:kind==='h'?'Duración de la herida':'Duración del estado',opts:['Momentánea','Duradera','Me sigue importando']},
+  {k:'dom',type:'area',l:'Efecto dominó: ¿qué otras emociones se desencadenan?'},
+  {k:'rec',type:'area',l:'¿Qué recuerdos me genera?'},
+  {k:'hoy',type:'area',l:'En mi presente: ¿me acompaña hoy? ¿Tomo decisiones a partir de ella?'},
+  {k:'comp',type:'area',l:'¿Cómo influye en mi comportamiento?'}]},
+ {t:'p',x:'<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#linea">Ver estas fichas en mi línea de vida</a>'},
+ {t:'h',x:'Mapa emocional'},
+ {t:'steps',items:['Visualiza el evento emocional.','Visualiza tu comportamiento.','Visualiza el estado emocional que te generó.','Registra el evento teniendo en cuenta lo que visualizaste.']},
+ {t:'q',k:'m1',l:m3[0]},{t:'q',k:'m2',l:m3[1]},{t:'q',k:'m3',l:m3[2]},
+ {t:'q',k:'jer',l:kind==='h'?'Jerarquización: enumera en orden tus estados emocionales':kind==='b'?'Jerarquización: enumera en orden los estados que más te encantan':'Jerarquización: enumera en orden los estados que más te movilizan a actuar'}];
+const HERIDAS=['Exclusión','Menosprecio','Rechazo','Invalidación emocional','Invisibilización','Abandono','Miedo','Desprecio','Inseguridad','Engaño','Traición','Mentira','Rabia / Ira','Impotencia','Dolor / Sufrimiento'];
+const BIEN=['Alegría','Amor','Serenidad','Paz','Plenitud','Solidaridad','Tranquilidad','Empatía','Compasión','Gratitud','Valentía','Coraje','Esperanza','Fe','Caridad','Fraternidad'];
+const ACTUAR=['Culpa','Arrepentimiento','Pena','Timidez','Vulnerabilidad','Miedo','Perdón','Duelo','Aburrimiento','Frustración','Desilusión','Impotencia','Rabia','Ira','Satisfacción','Alegría','Plenitud','Felicidad','Amor','Placer','Fluidez','Gratitud','Disfrute'];
+
+const A=[
+{id:'presentacion',ap:0,et:'Para empezar',title:'Soy Tejido',kind:'Lectura',b:[
+ {t:'poem',x:'Soy tejido, tejido construido por diferentes manos a través de la historia.\nSoy buscador, un buscador de mí mismo.\nSoy oasis, espacio de descanso y vitalidad para seguir.\nSoy amor, servicio y sanación, ahí están mis sentidos.\nSoy mis herencias, las cuales reconozco y abrazo.\nSoy lector de almas, porque en ellas están las huellas.\nSoy preguntón, porque las preguntas abren caminos.\nSoy caminante, porque hago camino al andar.\nSoy estudioso, porque es la ruta para descubrir otras posibilidades.\nSoy observador, porque lo que se calla lo revela el cuerpo.'},
+ {t:'p',x:'<cite>Adrián Herrera. Terapeuta emocional, magíster en Filosofía.</cite>'},
+ {t:'quote',x:'Uno puede mentir por la boca, pero el gesto que le acompaña dice, sin embargo, la verdad.',by:'Nietzsche'},
+ {t:'p',x:'Construir nuestra biografía emocional es un ejercicio de consciencia que permite identificar los momentos cruciales que han tejido la historia de nuestra vida a través de los estados emocionales, que se han ido cultivando y transformando en nuestro interior a partir de eventos, situaciones y relaciones.'},
+ {t:'p',x:'Esos estados emocionales los vamos tejiendo e integrando en una narrativa que sustenta las interpretaciones que hacemos de lo que nos pasa. Esa narrativa es la biografía emocional, e influye de manera significativa en nuestras decisiones, en cómo nos expresamos, nos comportamos y nos relacionamos.'},
+ {t:'p',x:'El objetivo es traer al presente las maneras en que hemos gestionado nuestras emociones a lo largo de la vida y hacernos conscientes de las heridas que hemos ocultado y que es importante sanar. Para ello hace falta respirar, sentarse a contemplar la vida desde el presente y, sobre todo, escribir.'},
+ {t:'p',x:'Esta bitácora tiene tres apartados para reflexionar sobre las huellas, heridas y estados emocionales que han influido en tu construcción personal. Lo que escribas aquí es privado: solo tú lo ves.'}]},
+{id:'conceptos',ap:0,et:'Para empezar',title:'Conceptos',kind:'Lectura',b:[
+ {t:'p',x:'Los conceptos permiten entender la base de la bitácora y los objetivos que persigue.'},
+ {t:'dl',items:[['Bitácora emocional','Herramienta en la que se registran de forma organizada, y en algunos casos cronológica, hechos, acciones, pensamientos y hallazgos de nuestra historia emocional.'],
+ ['Biografía emocional','La construcción de nuestra historia a partir de las emociones y estados emocionales vividos a lo largo del tiempo.'],
+ ['Emociones','Señales del cuerpo y la mente que nos guían y facilitan la adaptación al entorno. Surgen de la interpretación de estímulos internos y externos (Brackett).'],
+ ['Afecto','Término amplio que engloba todas las experiencias con un componente evaluativo: dolor y placer, deseos y su satisfacción.'],
+ ['Pasión','Sentimientos intensos, vehementes, que ejercen un influjo poderoso sobre el comportamiento.'],
+ ['Motivos','Afectos que impulsan a la acción.'],
+ ['Estado emocional','Construcción mental basada en la interpretación de una experiencia. Se caracteriza por su duración, intensidad, impacto en las decisiones y conexión con el pasado.'],
+ ['Inteligencia emocional','Capacidad de percibir, evaluar y expresar emociones con precisión, y de comprenderlas y regularlas (Salovey y Mayer).'],
+ ['Herida emocional','Ruptura interna afectiva que se presenta cuando lo que se esperaba de una persona o situación no se da como se había previsto.'],
+ ['Interpretación emocional','Ejercicio mental en el que la persona impone su forma de ver la vida a partir de los eventos, circunstancias y relaciones que le corresponde vivir.'],
+ ['Huella emocional','Momento marcado por un suceso que cambió de manera diferencial la forma de entender la existencia.'],
+ ['Conciencia emocional','Darnos cuenta de qué sentimos, con quién nos conecta, de dónde procede y qué impacto tiene en el presente.'],
+ ['Ejercicios','Momentos de respiración, contemplación, visualización y escritura que permiten reconocer, plasmar y entregar los estados emocionales ocultos o silenciados.']]}]},
+
+{id:'habitos',ap:1,et:'Etapa 1 · Día a día',title:'Hábitos, recomendaciones y pautas',kind:'Guía',b:[
+ {t:'p',x:'Estas acciones crean hábitos para la sanación emocional y dan elementos para actuar en los momentos de tensión y en la toma de decisiones.'},
+ {t:'h',x:'Hábitos para tu día a día'},{t:'steps',items:['Vivir en presencia (aquí y ahora).','Respirar.','Observación constante.','Escucha permanente.','Evitar juicios y críticas.','Ser consciente de la intensidad y durabilidad de las emociones.','No crear escenarios trágicos de los momentos de tensión.']},
+ {t:'h',x:'Recomendaciones para los ejercicios'},{t:'steps',items:['Respira.','No te juzgues, ni lo hagas con los demás.','No te critiques, ni lo hagas con los demás.','No vuelvas a interpretar lo ocurrido.','Escribe.','Respira nuevamente.','Permanece en presencia (aquí y ahora).','Comprométete.','Ten dedicación.']},
+ {t:'h',x:'Pautas para cultivar tus habilidades emocionales'},{t:'steps',items:['Reconoce lo que estás sintiendo.','Comprende el estado emocional: ¿qué sientes y por qué?','Etiqueta correctamente tus emociones, con sus matices.','Expresa tus sentimientos, primero a ti mismo y luego, cuando sea propicio, a los demás.','Regúlate para alcanzar tus objetivos.','Deja tu registro.']},
+ {t:'q',k:'compromiso',l:'¿Qué hábito quieres empezar a cultivar esta semana?'}]},
+{id:'guia',ap:1,et:'Etapa 1 · Día a día',title:'Crear tu guía emocional',kind:'Ejercicio',b:[
+ {t:'h',x:'Indicaciones para tu bitácora'},{t:'steps',items:['Dedícale tiempo.','Respira.','Escribe desde el amor.','Siente una y otra vez.','Observa en todo momento.','Registra tus descubrimientos.','Ve siempre del presente al pasado: en el presente te das cuenta si lo vivido sigue contigo.','Sé honesto. Si no sabes, responde: no sé.']},
+ {t:'h',x:'Crear tu guía emocional'},{t:'steps',items:['Siéntate, arrodíllate o acuéstate, como prefieras.','Respira una y otra vez, solo por la nariz.','Siente tu cuerpo, de los pies a la cabeza y de la cabeza a los pies.','Visualiza tu pasado. Respira.','No juzgues ni evalúes.','Ve hasta encontrarte con la mejor versión de ti mismo, feliz, tranquilo y liviano.']},
+ {t:'q',k:'desc',l:'Escribe esa versión de ti',big:1},{t:'q',k:'nombre',l:'Dale un nombre',one:1},
+ {t:'p',x:'He ahí tu guía emocional. Abrázala.'}]},
+{id:'examen',ap:1,et:'Etapa 1 · Día a día',title:'Examen de conciencia nocturno',kind:'Diario',b:[
+ {t:'p',x:'Para todas las noches, de 15 a 20 minutos. Siéntate, arrodíllate o acuéstate. Respira una y otra vez y recorre tu cuerpo. Mira desde el aquí y ahora hacia el inicio de la jornada.'},
+ {t:'p',x:'<a class="btn fill" style="display:inline-flex;align-items:center;text-decoration:none" href="#noche">Hacerlo guiado, paso a paso</a>'},
+ {t:'rep',k:'noches',l:'Mis noches',add:'Nueva noche',date:1,fields:[
+  {k:'picos',type:'area',l:'Mis picos emocionales del día y la emoción que primó'},
+  {k:'quien',type:'text',l:'¿Quién me los generó?'},
+  {k:'desen',type:'area',l:'¿Qué desencadenó ese momento en mí?'},
+  {k:'sigue',type:'area',l:'¿Qué me sigue acompañando? ¿Por qué lo sigo cargando?'},
+  {k:'entrego',type:'area',l:'Lo que entrego y a quién le doy gracias'}]},
+ {t:'p',x:'Para finalizar: entrega ese sentimiento, da gracias a los involucrados, respira, vuelve a sentir tu cuerpo y cierra con un abrazo.'}]},
+{id:'vida',ap:1,et:'Etapa 1 · Día a día',title:'Vida',kind:'Lectura',b:[
+ {t:'poem',x:'Vida,\nsuspiro a suspiro\nsegundo a segundo\ninstante a instante\ndía a día\nnoche a noche\nabrazo a abrazo\ndespedida a despedida\nte manifiestas.\n\nVida,\nvas de la mano de la muerte\nrecorriendo el camino que somos y\na cada paso esparces\ntus propias semillas.\n\nVida,\nmueves lo que tiene que ser movido,\ncambias en silencio\nlo que no vemos,\nhablas con la incertidumbre\nen el presente\nsobre el futuro\ny de las huellas\nque has dejado en el camino.\n\nVida,\nvas de la mano de la eternidad\ndejando entrever\nla finitud, los límites,\nlos obstáculos y los miedos\nen ese aliado tuyo\nque es el instante.\n\nVida,\nvas de la mano de la muerte\npor el camino que somos\nesparciendo tus dones:\nel amor, la alegría,\nla paz, la gracia…\n\nVida,\nque en cada cerrar último de ojos\nnos dices:\nhasta aquí caminas conmigo\ny recoges tus semillas.'},
+ ...AFTER('vida')]},
+{id:'no-juzgar',ap:1,et:'Etapa 2 · Reconocer nuestras habilidades',title:'No juzgar',kind:'Lectura',b:[
+ {t:'p',x:'Desde nuestro sistema de creencias y la manera en que hemos direccionado la vida, ser juez y señalar se nos da con muchísima facilidad. Lo hacemos porque somos espectadores de una obra; a veces ni siquiera entendemos lo que se representa y, sin embargo, nos consideramos evaluadores, sin la sensibilidad, la experiencia, el conocimiento, el sufrimiento y los caminos recorridos que permitirían interpretarla.'},
+ {t:'p',x:'Nadie tiene la potestad moral para dictaminar cómo los demás navegan su existencia: la experiencia de cada ser humano es tan única y llena de matices que es muy difícil que la nuestra sea la fórmula para que otros lleven una vida plena. Muchas veces imponemos nuestros miedos, sufrimientos, odios e impotencias; no juzgamos al otro desde su propio proceso, ritmo, valía y creencia, sino desde el ego, los vacíos y temores propios.'},
+ {t:'p',x:'Si todo lo que sabemos de la existencia viene de nuestra vida en particular, lo mejor es guardar silencio y no juzgar. De nada sirve señalar y dar lecciones de moralidad, porque no vamos a hacernos responsables de esas decisiones.'},
+ ...AFTER('nj')]},
+{id:'habilidades',ap:1,et:'Etapa 3 · Habilidades emocionales',title:'Las cinco habilidades',kind:'Lectura',b:[
+ {t:'quote',x:'Las emociones determinan aquello de lo que nos ocupamos en el momento presente.',by:'Marc Brackett'},
+ {t:'p',x:'La biografía emocional requiere desarrollar cinco habilidades, planteadas por Marc Brackett en <i>Permiso para sentir</i>. Se adquieren solo con la práctica diaria.'},
+ {t:'steps',items:['<b>Reconocer</b> las emociones propias y ajenas, también en gestos, lenguaje corporal y tono de voz.','<b>Comprender</b> los sentimientos, su fuente y cómo han influido en la conducta.','<b>Etiquetar</b> las emociones con un vocabulario claro: llamar las cosas por su nombre.','<b>Expresar</b> los sentimientos.','<b>Regular</b> las emociones para afrontar lo que se siente y lo que sienten los demás.']},
+ {t:'h',x:'Vivir la experiencia del Soy'},
+ {t:'list',items:['Soy capaz de reconocer mis propias emociones y las de los demás.','Soy consciente de las causas y consecuencias de mis emociones y de las ajenas.','Soy una persona con un amplio vocabulario sobre las emociones.','Soy hábil a la hora de expresar el espectro de las emociones.','Soy competente para gestionar mis emociones y ayudar a otros con las suyas.']}]},
+{id:'reconocer',ap:1,et:'Etapa 3 · Habilidades emocionales',title:'Primera habilidad: reconocer',kind:'Ejercicio',b:[
+ {t:'p',x:'Se ejercita desde la observación de la propia vida y la contemplación del cuerpo: tensiones, sensaciones y dolores, cambios en la alimentación, el sueño y los ritmos del organismo, y las variaciones de humor propias y de quienes nos rodean.'},
+ {t:'steps',items:['Respira una y otra vez.','Recorre tu cuerpo, de la cabeza a los pies y de los pies a la cabeza.','Identifica tensiones y cambios.','Observa comportamientos, gestos y posturas, propios y ajenos.','Escucha el tono de voz, las palabras y su intensidad.','Visualiza el evento y las personas involucradas. No juzgues: solo siéntelo.']},
+ {t:'q',k:'cuerpo',l:'¿Qué tensiones y cambios encontré en mi cuerpo?'},{t:'q',k:'evento',l:'¿Qué evento o situación generó ese estado, y quiénes estaban?'},REG]},
+{id:'comprender',ap:1,et:'Etapa 3 · Habilidades emocionales',title:'Segunda habilidad: comprender',kind:'Ejercicio',b:[
+ {t:'p',x:'Nada ocurre porque sí: todo tiene una causa, consciente o inconsciente. Identificarla permite entender su impacto, las emociones que desencadena y su influencia en pensamientos, decisiones y relaciones. Las preguntas abren caminos; las respuestas detienen la búsqueda.'},
+ {t:'q',k:'1',l:'¿Qué pasó?'},{t:'q',k:'2',l:'¿Qué emociones experimenté?'},{t:'q',k:'3',l:'¿Cómo me comporté?'},{t:'q',k:'4',l:'¿Quiénes estaban involucrados y qué relación tengo con ellos?'},{t:'q',k:'5',l:'¿Con qué otros momentos de mi vida lo conecté?'},{t:'q',k:'6',l:'¿Qué haría diferente?'},REG]},
+{id:'etiquetar',ap:1,et:'Etapa 3 · Habilidades emocionales',title:'Tercera habilidad: etiquetar',kind:'Ejercicio',b:[
+ {t:'p',x:'Busca crear un léxico emocional amplio para describir con precisión lo que se siente. Etiquetar los sentimientos con certeza mejora la autoconciencia y reduce los malentendidos.'},
+ {t:'steps',items:['Lee de manera constante.','Mira películas sobre experiencias emocionales.','Ten conversaciones valientes sobre estados emocionales.','Escribe o habla de tus experiencias emocionales.','Crea tu propio diccionario emocional y compártelo.']},
+ {t:'rep',k:'dicc',l:'Mi diccionario emocional',add:'Nueva palabra',fields:[{k:'w',type:'text',l:'Palabra'},{k:'d',type:'area',l:'Qué significa para mí y cuándo la siento'}]}]},
+{id:'expresar',ap:1,et:'Etapa 3 · Habilidades emocionales',title:'Cuarta habilidad: expresar',kind:'Ejercicio',b:[
+ {t:'p',x:'Expresar es exteriorizar lo que se siente y tiene relación directa con la honestidad interna: “Le puedo mentir al otro, pero no puedo mentirme a mí mismo”. Implica saber qué comunicar, cómo y cuándo.'},
+ {t:'q',k:'1',l:'Date tiempo para comprender lo que pasó. Narra cada elemento involucrado.',big:1},
+ {t:'q',k:'2',l:'¿Qué emociones experimenté? Clarifícalas.'},
+ {t:'q',k:'3',l:'Visualiza el momento: ¿con quién, cuándo y dónde lo voy a expresar?'},
+ {t:'q',k:'4',l:'¿Qué voy a comunicar, desde el amor?'},
+ {t:'q',k:'5',l:'Después: ¿cómo fue? Evalúa el encuentro.'}]},
+{id:'regular',ap:1,et:'Etapa 3 · Habilidades emocionales',title:'Quinta habilidad: regular',kind:'Ejercicio',b:[
+ {t:'p',x:'Estamos hechos de sentimientos que nos impulsan y nos dan equilibrio. Regularlos es observarlos, comprenderlos, suavizarlos y direccionarlos para reducir su intensidad y su duración.'},
+ {t:'h',x:'Entrega tu estado emocional'},
+ {t:'steps',items:['Siéntate o arrodíllate, en la posición que te dé más conexión.','Respira profundamente contando de 1 a 20.','Recorre tu cuerpo e identifica las tensiones que te acompañan.','Reconócelas y manifiesta: esta tensión no es mía.','Jerarquiza lo que quieres entregar y las personas relacionadas.','Visualiza una hoguera y entrégale lo jerarquizado.','Da gracias a las personas involucradas, y date gracias por la entrega.']},
+ {t:'q',k:'tens',l:'Las tensiones que encontré'},{t:'q',k:'entrego',l:'Lo que entrego a la hoguera, en orden'},{t:'q',k:'gracias',l:'A quiénes doy gracias'}]},
+{id:'hoy-te-recuerdo',ap:1,et:'Etapa 3 · Habilidades emocionales',title:'Hoy te recuerdo',kind:'Lectura',b:[
+ {t:'poem',x:'No eleves a nadie a la dimensión vertical\ncuando todos deben estar en la dimensión horizontal.\n\nNo te sacrifiques por nadie:\nen el momento crucial no lo van a reconocer y te dolerá.\n\nPonte de primero:\ncuando la noche oscura llegue vas a estar solo, sola.\n\nSé el actor principal en la obra llamada vida;\nen ella, los demás son espectadores y muy pocos coactores, claro, si tú lo decides.\n\nCuando tengas que elegir entre los otros y tú, elígete siempre.\n\nCamina siempre con un propósito, sea el camino corto o largo:\nes la única manera de superar los obstáculos y los huecos.\n\nConstruye lugares sacros donde descanses de ti y del mundo.\n\nEvita los círculos viciosos, mentales; cuida lo que sientes\ny ten consciencia de cada uno de tus pasos.\n\nCierra muy bien los ciclos de vida\npara que no te corresponda regresar al pasado y pagar su alto precio.\n\nCultiva buenas relaciones: abren puertas\nque ni el dinero ni el conocimiento pueden abrir.\n\nCuida la línea de vida (pasado, presente, futuro)\ny ten presente que el tiempo actúa en forma de espiral.\n\nDona tu conocimiento, presencia y experiencias en obras sociales o de voluntariado.\n\nDedícate tiempo en soledad, desconéctate del mundo y de los demás:\nes la mejor forma de recargarte.\n\nCuida tu palabra, tu pensar, tu cuerpo, tu espíritu y tu dormir.\n\nEntrena tu cerebro: aprende siempre.\n\nÁmate y ama, porque quien lo hace vive la vida con sentido.'},
+ ...AFTER('htr')]},
+
+{id:'obstaculos',ap:2,et:'Etapa 1 · Obstáculos emocionales',title:'Obstáculos para sentir',kind:'Lectura',b:[
+ {t:'p',x:'Torres (2017) propone que cuando alguien se atreve a ampliar sus horizontes suele encontrarse con algo “misterioso” que no se lo permite: el miedo a sentir las emociones evitadas a lo largo de la vida. El miedo siempre apunta hacia aquello que necesita ser atendido. Atrevernos a sentir nos lleva primero a identificar las barreras que nos imponemos y las que nos han inculcado, porque somos seres en relación, parte de una tradición y de contextos con sus propias dinámicas.'},
+ {t:'quote',x:'Siento una tristeza de muerte: quédense aquí y permanezcan despiertos conmigo. Padre, si es posible, que se aparte de mí esta copa. Pero no se haga mi voluntad, sino la tuya.',by:'Mt 26, 38-39'},
+ {t:'dl',items:[['Distracciones','Nos desorientan del proceso y hacen que obviemos el dolor. Son externas y se reconocen por el goce inmediato que proporcionan.'],
+ ['Discurso interno','Busca justificar, bajo todo pretexto, que los traumas y vacíos no requieren sanación.'],
+ ['Ruido interno','Las voces externas grabadas en nuestro interior que nos llevan a señalarnos y autocriticarnos, y no nos dejan escuchar nuestra propia versión.'],
+ ['Desfocalización emocional','Nos cuesta enfocarnos de manera directa en un estado, huella o herida y hablamos de todo lo que sucedió alrededor, alejándonos de la sanación.'],
+ ['El qué dirán','No queremos exponer nuestra fragilidad: “¿Qué dirán de mí…?”.'],
+ ['Yo soy así','La inflexibilidad de “Yo soy así y no voy a cambiar”, que evita descubrir otras maneras de vivir.'],
+ ['La historia emocional','Coleccionamos momentos y acumulamos sufrimiento, que se convierte en obstáculo para sentir lo que realmente corresponde.']]},
+ {t:'pick',k:'mios',l:'¿Cuáles reconozco en mí?',opts:['Distracciones','Discurso interno','Ruido interno','Desfocalización emocional','El qué dirán','Yo soy así','La historia emocional']}]},
+{id:'comportamiento',ap:2,et:'Etapa 1 · Obstáculos emocionales',title:'Identificando mi comportamiento emocional',kind:'Ejercicio',b:[
+ {t:'steps',items:['Busca un espacio cómodo y respira una y otra vez.','Observa tu cuerpo e identifica sus tensiones.','Visualiza cinco momentos de crisis emocional y regístralos.','Identifica los comportamientos que predominaron.']},
+ {t:'rep',k:'crisis',l:'Mis momentos de crisis',add:'Añadir momento',max:5,fields:[{k:'m',type:'area',l:'¿Qué pasó?'},
+  {k:'c',type:'pick',l:'¿Qué comportamientos predominaron?',opts:['Sentir incomodidad','Querer huir','Manifestar lo sentido','Sentir ganas de pelear','Guardar silencio','Criticar mi comportamiento','Invalidar mis emociones','Invalidar lo que sentía la otra persona','Reprimir o negar lo que siento']}]},
+ {t:'p',x:'Respira. Agradece.'}]},
+{id:'basurero',ap:2,et:'Etapa 1 · Obstáculos emocionales',title:'Basurero emocional',kind:'Ejercicio',b:[
+ {t:'p',x:'Reconocer los obstáculos permite propiciar pequeños cambios para reconocer, comprender, manifestar y gestionar los estados emocionales. Respira, visualiza el obstáculo, sus matices, su forma y la narrativa que has usado como excusa.'},
+ {t:'q',k:'0',l:'¿Qué emociones y eventos lo convirtieron en obstáculo?'},
+ {t:'q',k:'1',l:'¿Cómo influye hoy en mi vida?'},{t:'q',k:'2',l:'¿Cómo influye en la forma en que me relaciono con las personas?'},{t:'q',k:'3',l:'¿Cómo influye en las decisiones de mi día a día?'},{t:'q',k:'4',l:'Las personas relacionadas con esa situación, ¿hoy afectan mi día a día?'},{t:'q',k:'5',l:'¿Siento que necesito reciclar esa emoción? ¿Me siento cómodo con ese obstáculo?'},
+ {t:'bin'},
+ {t:'q',k:'6',l:'Lee tus respuestas. ¿Te gusta lo que lees? Si no, ahí tienes la posibilidad de comenzar los cambios. ¿Cuál es el primero?'}]},
+{id:'estar-ahi',ap:2,et:'Etapa 1 · Obstáculos emocionales',title:'Estar ahí',kind:'Lectura',b:[
+ {t:'poem',x:'Permíteme sentir tu presencia,\nsaber que estás aquí\ny no en otro lugar.\nQue tu palabra sea sincera,\ntus gestos naturales\ny tu tono de voz amable.\nNo llames la atención,\nguarda tu postura\ny deja que cada quien sea.\nNo inventes historias,\nno rebusques palabras\nni manifiestes cosas por quedar bien.\nSimplemente\nestar ahí, junto a mí,\nen cuerpo,\ncorazón,\nmente\ny alma.\nMientras la noche transcurre,\nel dolor mengua,\nlas lágrimas paran\ny yo puedo decir: gracias.'},
+ ...AFTER('ea')]},
+{id:'caracteristicas',ap:2,et:'Etapa 2 · Permitiéndonos sentir',title:'Características de las emociones',kind:'Ejercicio',b:[
+ {t:'quote',x:'La mente es como un jardín; los pensamientos son las semillas, el agua con que las riegas son tus acciones y el sol que les da vida son tus emociones.',by:'Enric Corbera'},
+ {t:'p',x:'Sentir es tan natural como respirar. Permitirnos sentir es amarnos: “amar es tan simple como ser. Ser implica sentir, y sentir conlleva asumir lo que uno experimenta en tiempo real, sin excusas” (Torres). Conocer las características de las emociones nos ayuda a percibir cada suceso de manera más asertiva.'},
+ {t:'p',x:'Para cada característica: prepárate, respira, siente y observa tu cuerpo, visualiza un estado emocional y responde.'},
+ {t:'h',x:'Precipitación y calor'},{t:'q',k:'calor',l:'¿A qué acción me lleva esta emoción?'},
+ {t:'h',x:'Relación con vínculos importantes'},{t:'q',k:'vinc',l:'¿Qué personas están involucradas, qué siento por ellas y cómo me siento con lo vivido?'},
+ {t:'h',x:'Sensación de pasividad'},{t:'pick',k:'pas',l:'¿Qué identifico en mi cuerpo?',opts:['Pérdida de energía','Pérdida de sentido','Meditación','Claridad','Angustia','Miedo']},{t:'q',k:'pas2',l:'Otras sensaciones'},
+ {t:'h',x:'Entender la razón'},{t:'q',k:'razon',l:'¿Qué motivó ese estado, cuáles fueron sus causas y qué cambió en mí?'},
+ {t:'h',x:'Objeto, persona o situación'},{t:'q',k:'obj',l:'¿Qué o quiénes lo generan y qué relación tengo con ellos?'},
+ {t:'h',x:'Relación de confrontación'},{t:'pick',k:'conf',l:'¿Qué aparece?',opts:['Tensiones en el cuerpo','Fuego interno','Irritación','Ganas de pelear']},
+ {t:'h',x:'Efecto dominó'},{t:'q',k:'dom',l:'¿Qué otras emociones se generaron a partir del evento?'},
+ {t:'h',x:'Comprender la intencionalidad'},{t:'q',k:'int',l:'¿Qué intenciones identifico, qué me generan y qué me motivan a hacer?'},
+ {t:'h',x:'Reconocer las formas de percibir'},{t:'q',k:'perc',l:'¿Qué interpreto del evento, qué creencia se evidencia y lo percibo como bueno o malo?'},
+ {t:'h',x:'Otorgan fuerza'},{t:'q',k:'fuerza',l:'¿Qué evaluaciones o críticas hago? ¿Lo valoro o lo menosprecio? ¿Lo hablo o lo callo?'}]},
+{id:'como-te-sientes',ap:2,et:'Etapa 2 · Permitiéndonos sentir',title:'¿Cómo te sientes?',kind:'Diario',b:[
+ {t:'steps',items:['Date tiempo y observa tu cuerpo.','Pregúntate: ¿cómo me siento? Para, guarda silencio, respira y omite la respuesta.','Hazte de nuevo la pregunta y espera.','Observa tu cuerpo, tu discurso interno, tus relaciones, tu historia y tu pecho.','Escucha tu respuesta. Si no la encuentras, no te permitas la mentira: di “no sé”.']},
+ {t:'rep',k:'dias',l:'Hoy me siento',add:'Nueva respuesta',date:1,fields:[{k:'x',type:'area',l:'¿Cómo me siento?'}]}]},
+{id:'escribe-y-quema',ap:2,et:'Etapa 2 · Permitiéndonos sentir',title:'Escribe y quema',kind:'Ejercicio',b:[
+ {t:'p',x:'Prepara un espacio, enciende una vela, respira y recorre tu cuerpo. Pregúntate: ¿hoy cómo me siento? ¿Quiénes están involucrados en lo que siento?'},
+ {t:'p',x:'Escribe sin pensar en lo que escribes y deja que el inconsciente te guíe. Aquí el texto queda velado mientras escribes y, al quemarlo, desaparece sin guardarse ni leerse.'},
+ {t:'burn'},
+ {t:'p',x:'Respira. Agradece.'}]},
+{id:'ante-el-abismo',ap:2,et:'Etapa 2 · Permitiéndonos sentir',title:'Ante el abismo',kind:'Lectura',b:[
+ {t:'p',x:'El caminar me lleva a varios destinos, construidos a partir de diferentes factores; en su esencia son mi acto creativo y mi responsabilidad, aunque a veces use la excusa de señalar a los otros y depositar en ellos lo que no les corresponde.'},
+ {t:'p',x:'Esos seres a los que he juzgado pertenecen a mi núcleo social, escogidos desde mi propia convicción. Los debo aceptar, soportar, tolerar, respetar y a veces confrontar, porque hacen parte de mi construcción personal y social. También está la manera como percibo el mundo, las personas, el universo, la divinidad y las realidades, desde mis experiencias, valías, conocimientos, creencias y emociones.'},
+ {t:'p',x:'Están los accidentes, que suceden sin que los prevea y lo alteran todo; los acontecimientos que planeo con cuidado y que dotan de sentido mi existencia; los daños colaterales, en los que no tengo incidencia: la economía, los cambios tecnológicos, las decisiones gubernamentales, las pandemias, las guerras. La enfermedad, que se gesta en la sombra y me obliga a detenerme y a entender mi cuerpo y sus límites. Y la catástrofe, con la que la naturaleza se manifiesta después de soportar nuestra acción sobre ella.'},
+ {t:'p',x:'Estos factores entran en el juego llamado existencia, y vivirlos nos marca con emociones y aprendizajes: es lo que llamo “llegada al puerto”. Entre los puertos hay uno al que temo llegar, porque he estado ante él: el del abismo. En él todo pierde significado, mis propósitos se desdibujan y las personas a mi alrededor se vuelven sombras, aunque sigan ahí, tratando de evitar que me quede atrapado en su vacío.'},
+ {t:'p',x:'Ante él surgen preguntas simples con respuestas complejas: ¿qué es?, ¿cómo llegué?, ¿cuál es el propósito de estar ante él?, ¿quién lo creó?, ¿qué me corresponde hacer? Hasta ahora puedo afirmar que el abismo es una creación mía y que ante él hay una invitación que requiere valor: reflexionar sobre mis decisiones para dar un cambio sustancial a mi existencia y volverme más resiliente.'},
+ HELP,
+ {t:'h',x:'Después de la lectura'},
+ {t:'q',k:'1',l:'Visualiza tus abismos. ¿Qué causas y caminos te llevaron a ellos?'},{t:'q',k:'2',l:'¿Quiénes te han acompañado a estar en ellos?'}]},
+
+{id:'claridades',ap:3,et:'Etapa 1 · Pasos para construir mi biografía',title:'Claridades',kind:'Lectura',b:[
+ {t:'quote',x:'¿Podrías decirme, por favor, qué camino he de tomar para salir de aquí? Depende mucho del punto adonde quieras ir, contestó el Gato… Seguro que lo consigues, si andas lo suficiente.',by:'Lewis Carroll, Alicia en el País de las Maravillas'},
+ {t:'p',x:'Construimos nuestra historia a partir de cómo nos hemos sentido y nos han hecho sentir. La biografía se escribe por capítulos, atravesados por Momentos de Verdad en los que reconocemos las huellas, heridas y estados emocionales que nos han marcado. Se hace desde el aquí y ahora, sin señalamientos ni evaluaciones, para no autoflagelarnos.'},
+ {t:'dl',items:[['¿Qué es?','La historia que narro de mí mismo públicamente; pero antes de contarla debo relatármela a mí mismo cuando estoy completamente solo.'],['¿Para qué me sirve?','Para cambiar la idea que tengo de mí, poner sobre el papel la historia que me he narrado una y otra vez y abrir otras posibilidades.'],['¿Cómo se construye?','No requiere una terapia previa: papel y lápiz, sentarse y observar la vida del presente al pasado, identificando las huellas emocionales.'],['¿Qué necesito?','Tiempo, al menos un día a la semana; un espacio tranquilo; papel, lápiz, velas, aromas y fósforos por si necesitas quemar lo escrito. Hacerte responsable de tus heridas, no culpar a los demás y no juzgarte por lo vivido.']]},
+ {t:'q',k:'evento',l:'Para empezar: recuerda un evento o una persona que te hizo sentir con muchísima intensidad.'}]},
+{id:'de-donde-vengo',ap:3,et:'Etapa 2 · Preparación para la escritura',title:'De dónde vengo yo',kind:'Ejercicio',b:[
+ {t:'p',x:'Mis orígenes emocionales: la herencia emocional adquirida consciente e inconscientemente, centrada en las personas trascendentales en mi experiencia.'},
+ {t:'rep',k:'personas',l:'Personas importantes en mi vida',add:'Añadir persona',fields:[{k:'p',type:'text',l:'Persona'},{k:'a',type:'area',l:'¿Qué aprendí de ella a nivel emocional?'},{k:'m',type:'area',l:'¿Qué momentos recuerdo constantemente con ella?'}]}]},
+{id:'heridas',ap:3,et:'Etapa 2 · Preparación para la escritura',title:'Reconociendo mis heridas',kind:'Ejercicio',b:[
+ {t:'p',x:'Los eventos y recuerdos en que te has sentido herido han cambiado tu manera de ver, sentir, interpretar y relacionarte contigo, con el otro y con la sociedad. Reconoce cada herida y las personas que tienen relación con ella.'},
+ ...TABLE('h',HERIDAS,['Estados emocionales que hoy me acompañan por mis heridas: me potencian','Me dan igual','Busco vivirlos de nuevo'])]},
+{id:'bien-ser',ap:3,et:'Etapa 2 · Preparación para la escritura',title:'Reconociendo mi Bien-SER',kind:'Ejercicio',b:[
+ {t:'p',x:'Los momentos en que nos hemos sentido bien con la vida y con nuestras relaciones; momentos en que hemos sentido que todo está bien.'},
+ ...TABLE('b',BIEN,['Estados del Bien-SER que hoy me acompañan: me potencian','Me dan igual','Busco vivirlos de nuevo'])]},
+{id:'mi-actuar',ap:3,et:'Etapa 2 · Preparación para la escritura',title:'Reconociendo mi actuar',kind:'Ejercicio',b:[
+ {t:'p',x:'Actuar y no actuar generan experiencias emocionales distintas de las que nos corresponde hacernos responsables. Reconocer si asumimos una actitud pasiva o activa inicia la consciencia emocional.'},
+ ...TABLE('a',ACTUAR,['Estados de mi actuar o no actuar: me potencian','Me obstaculizan','Me estancan'])]},
+{id:'dias-de-dias',ap:3,et:'Etapa 3 · Manos a la escritura',title:'Días de días',kind:'Lectura',b:[
+ {t:'poem',x:'Hay días en que las cosas se sienten más difíciles, en que la soledad se percibe con más fuerza, en que todo se ve en negro, donde se quiere tener una mano que nos sostenga para no hundirnos.\n\nHay días en que lo conseguido se vuelve insignificante, el camino andado no se reconoce, las luchas ganadas se sienten perdidas, los amigos están ausentes y ni nosotros ni los demás nos entienden.\n\nHay días en que sentimos a Dios lejano y la muerte hablándonos al oído, en que no hay fuerzas para seguir en pie, solo quedarnos en el cuarto, a oscuras, sin ver a nadie.\n\nHay días en que la presencia de los otros solo acrecienta la soledad y sus alegrías son un peso que nos hunde más en la tristeza.\n\nHay días en que queremos ser salvados y descansar de sostener el mundo como Atlas; que la piedra de Sísifo se detuviera a mitad de la falda o se partiera en pedacitos.\n\nHay días en que la esperanza cumple la función que se le dio en la caja de Pandora y pesa demasiado.\n\nHay días en que se quiere desaparecer del mundo, dejar todo congelado y encerrarse un tiempo.\n\nHay días en que nadie nos salva y tampoco sabemos salvarnos. Pero siempre podemos ir más allá.'},
+ HELP,
+ {t:'h',x:'Descubriendo las emociones'},
+ {t:'q',k:'1',l:'¿Qué hay detrás de lo que estoy sintiendo?'},{t:'q',k:'2',l:'¿Qué fantasma se esconde detrás de mi herida?'},{t:'q',k:'3',l:'¿En qué momento de mi vida sucedió?'},{t:'q',k:'4',l:'¿Soy el mismo o la misma de ese momento? Si no, ¿por qué sigo anclado a él? ¿Qué se rompió en mí?'},{t:'q',k:'5',l:'Lee tus respuestas: ¿cuál es la historia que me he contado?'},{t:'q',k:'6',l:'Respira. ¿Qué otras formas veo para quitarle su peso emocional?'}]},
+{id:'mi-biografia',ap:3,et:'Etapa 3 · Manos a la escritura',title:'Mi biografía emocional',kind:'Escritura',b:[
+ {t:'p',x:'Ha llegado el momento de comunicar, expresar y exteriorizar tus vivencias a través de la escritura, desde el amor. Escríbela por capítulos: cada uno con sus Momentos de Verdad, las huellas, heridas y estados emocionales que lo marcaron. Usa lo que registraste en los ejercicios anteriores.'},
+ {t:'p',x:'<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#linea">Ver mi línea de vida</a>'},
+ {t:'rep',k:'caps',l:'Capítulos',add:'Nuevo capítulo',fields:[{k:'t',type:'text',l:'Título del capítulo (una etapa, un lugar, una persona)'},{k:'v',type:'area',l:'Momentos de Verdad: huellas, heridas y estados emocionales'},{k:'x',type:'area',l:'El relato',big:1}]}]},
+{id:'menos-drama',ap:3,et:'Epílogo',title:'Menos drama',kind:'Lectura',b:[
+ {t:'p',x:'Siguiendo a Goethe, la vida es una obra de arte y en ella cada persona es el actor principal, encargado de representar lo escrito, lo imaginado, lo sentido, las paradojas y las contradicciones de su libreto. La fuerza del drama está en quien lo personifica más que en quien lo escribe. ¿Quién representa el drama? Yo. ¿Qué es el drama? Mi vida. ¿Quién lo escribe y le da fuerza? Yo.'},
+ {t:'steps',items:['No teatralizar el drama que no ha sido escrito para mí.','Tener claros los momentos de intensidad: no desgastar mis fuerzas en una escena que no lo necesita.','Conocer bien las líneas narrativas: todo tiene un momento para ser dicho.','Considerar los momentos de los demás y guardar la compostura cuando no me toca.','Tener clara la emocionalidad (fuerza, duración, momento) de la representación.','Respetar la compostura que implica estar en el drama.','Poner límites entre mis escenas y las de los demás.']},
+ {t:'p',x:'Quizás todo esto es para decirme: “menos drama”, porque la mayoría del tiempo teatralizo escenas que no han sido escritas aún; intensifico escenas que no lo ameritan, me meto en líos emocionales que no son para mí y no respeto los espacios de los demás actores. Disminuir el drama es una invitación a representar en su justa proporción, a ser al mismo tiempo actor y espectador de la obra llamada existencia.'},
+ {t:'q',k:'1',l:'¿Qué escenas estoy teatralizando sin que hayan sido escritas?'}]}
+];
+A.forEach((a,i)=>{a.i=i;const g=a.ap?AP[a.ap-1]:AP0;a.col=g.col;a.dk=g.dk;a.lc=g.lc;if(!a.b.some(b=>['q','rep','pick','burn'].includes(b.t)))a.b.push({t:'pick',k:'leida',l:'Cuando termines',opts:['Ya lo leí']})});
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D={};
+const LS='soytejido:';
+const $=id=>document.getElementById(id);
+let db=null,col=null;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+const EXTRA=['checkin','linea'];
+try{[...A.map(a=>a.id),...EXTRA].forEach(k=>{const v=localStorage.getItem(LS+k);if(v)D[k]=JSON.parse(v)})}catch(e){}
+const filled=v=>v==null?false:Array.isArray(v)?v.some(filled):typeof v==='object'?Object.values(v).some(filled):String(v).trim()!=='';
+const done=a=>filled(D[a.id]);
+
+function drawLoom(){
+ const s=$('loom'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const n=A.length,gap=W/n,tw=Math.max(5,gap*.66),rows=Math.max(7,Math.round(H/15)),rh=H/rows;
+ let o='';
+ const CL=checks(),wc=r=>CL.length?(ECOL[CL[r%CL.length].e]||"#fff"):"#fff",wo=CL.length?.6:.07;
+ for(let r=0;r<rows;r++)o+=`<rect x="0" y="${r*rh+rh*.18}" width="${W}" height="${rh*.64}" rx="${rh*.3}" fill="${wc(r)}" opacity="${wo}"/>`;
+ A.forEach((a,i)=>{const x=i*gap+(gap-tw)/2,d=done(a),c=d?a.lc:'rgba(255,255,255,.16)';
+  o+=`<a href="#${a.id}" aria-label="${esc(a.title)}"><rect x="${x}" y="0" width="${tw}" height="${H}" fill="${c}" rx="${tw/2}"/>`;
+  if(d)o+=`<rect x="${x+tw*.18}" y="0" width="${tw*.16}" height="${H}" fill="#fff" opacity=".35"/>`;
+  for(let r=(i%2);r<rows;r+=2)o+=`<rect x="${x-1.5}" y="${r*rh+rh*.18}" width="${tw+3}" height="${rh*.64}" rx="${rh*.25}" fill="#3a2f66"/><rect x="${x-1.5}" y="${r*rh+rh*.18}" width="${tw+3}" height="${rh*.64}" rx="${rh*.25}" fill="${wc(r)}" opacity="${CL.length?.85:0}"/><rect x="${x-1.5}" y="${r*rh+rh*.18}" width="${tw+3}" height="${rh*.16}" rx="${rh*.08}" fill="#fff" opacity=".12"/>`;
+  o+='</a>'});
+ s.innerHTML=o;
+ const k=A.filter(done).length;$('count').textContent=k+' de '+n+' hilos tejidos'+(checks().length?' · la trama tiene los colores de tus emociones':'');
+}
+function shape(kind,c,full){
+ const f=full?c:'none',st=`stroke="${c}" stroke-width="2.5"`;
+ const m={Lectura:`<circle cx="15" cy="15" r="11" fill="${f}" ${st}/><circle cx="15" cy="15" r="4.5" fill="${full?'var(--card)':c}"/>`,
+  Ejercicio:`<path d="M15 3l12 12-12 12L3 15z" fill="${f}" ${st} stroke-linejoin="round"/>`,
+  Diario:`<path d="M20 4a11 11 0 1 0 6 18 9 9 0 0 1-6-18z" fill="${f}" ${st} stroke-linejoin="round"/>`,
+  Escritura:`<rect x="5" y="5" width="20" height="20" rx="6" fill="${f}" ${st}/><path d="M10 12h10M10 17h7" stroke="${full?'var(--card)':c}" stroke-width="2.5" stroke-linecap="round"/>`,
+  'Guía':`<path d="M15 4l11 20H4z" fill="${f}" ${st} stroke-linejoin="round"/>`};
+ return `<svg class="sh" viewBox="0 0 30 30" aria-hidden="true">${m[kind]||m.Lectura}</svg>`;
+}
+function deco(seed,w,h,lc){
+ let r=seed*977+13,o='';const rnd=()=>(r=r*16807%2147483647)/2147483647;
+ const cols=['#ffffff',lc];
+ for(let i=0;i<9;i++){const x=w*(.25+rnd()*.8),y=h*rnd(),z=10+rnd()*34,c=cols[i%2],op=(.16+rnd()*.3).toFixed(2),t=i%3;
+  o+=t===0?`<path d="M${x} ${y-z}l${z} ${z}-${z} ${z}-${z}-${z}z" fill="${c}" opacity="${op}"/>`:t===1?`<circle cx="${x}" cy="${y}" r="${z*.7}" fill="none" stroke="${c}" stroke-width="${3+z/8}" opacity="${op}"/>`:`<path d="M${x-z} ${y}q${z/2} -${z} ${z} 0t${z} 0" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity="${op}"/>`}
+ return o;
+}
+const loomObs=new ResizeObserver(drawLoom);loomObs.observe($('loom'));
+
+function renderIdx(cur){
+ const groups=[AP0,...AP];let h='';
+ groups.forEach((g,gi)=>{
+  const items=A.filter(a=>a.ap===gi);let lastEt='',inner='';
+  items.forEach(a=>{
+   if(gi&&a.et!==lastEt){lastEt=a.et;inner+=`<div class="et">${a.et}</div>`}
+   inner+=`<a class="it${done(a)?' done':''}${a.id===cur?' on':''}" href="#${a.id}">${shape(a.kind,a.col,done(a))}<span>${a.title}</span><em>${done(a)?'Tejido':a.kind}</em></a>`});
+  if(gi===3)inner+=`<a class="it" href="#linea">${shape('Escritura','var(--c3)',false)}<span>Mi línea de vida</span><em>Mapa</em></a>`;
+  h+=`<section class="apb" style="--col:${g.col};--dk:${g.dk}"><svg class="deco" viewBox="0 0 150 150" aria-hidden="true"><path d="M75 10l55 55-55 55-55-55z" fill="${g.col}" opacity=".16"/><path d="M75 40l25 25-25 25-25-25z" fill="${g.col}" opacity=".3"/><circle cx="118" cy="110" r="14" fill="none" stroke="${g.col}" stroke-width="5" opacity=".35"/></svg><div class="aph"><span class="num">${gi||'✦'}</span><div><b>${gi?'Apartado '+gi+': ':''}${g.name}</b><small>${g.sub}</small></div></div>${inner}</section>`});
+ $('idx').innerHTML=h;
+}
+
+const val=(a,k)=>(D[a.id]||{})[k];
+function field(f,v,path){
+ const id='f-'+path.join('-');
+ if(f.type==='text')return `<label class="q" for="${id}">${f.l}</label><input type="text" id="${id}" data-p="${path.join('|')}" value="${esc(v)}">`;
+ if(f.type==='pick'||f.type==='pick1'){const sel=Array.isArray(v)?v:(v?[v]:[]);const multi=f.type==='pick';
+  return `<div class="ql">${f.l}</div><div class="chips" role="group">${f.opts.map((o,j)=>`<label><input type="${multi?'checkbox':'radio'}" name="${id}" data-p="${path.join('|')}" data-o="${esc(o)}" ${sel.includes(o)?'checked':''}>${esc(o)}</label>`).join('')}</div>`}
+ return `<label class="q" for="${id}">${f.l}</label><textarea id="${id}" data-p="${path.join('|')}" ${f.big?'style="min-height:200px"':''}>${esc(v)}</textarea><div class="mdrow"><button class="md" type="button" data-md="${id}">Menos drama: mirarlo desde fuera</button></div><div class="mdout" hidden><p></p><div class="row"><button class="btn" type="button" data-mdadd="${id}">Añadir debajo de lo que escribí</button><button class="del" type="button" data-mdclose>Cerrar</button></div></div>`;
+}
+function block(a,b){
+ switch(b.t){
+ case 'p':return `<div class="txt"><p>${b.x}</p></div>`;
+ case 'h':return `<h3>${b.x}</h3>`;
+ case 'poem':return `<div class="poem">${b.x}</div>`;
+ case 'quote':return `<blockquote class="quote">“${b.x}”<cite>${b.by}</cite></blockquote>`;
+ case 'steps':return `<ol class="steps">${b.items.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+ case 'list':return `<ul class="lst">${b.items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ case 'dl':return `<div class="txt dl">${b.items.map(([t,d])=>`<p><b>${t}.</b> ${d}</p>`).join('')}</div>`;
+ case 'help':return `<div class="help">Si al leer esto sientes que estás en uno de esos días y te cuesta sostenerte, no lo cargues a solas: habla con alguien de confianza o con un profesional. En Colombia puedes llamar a la Línea 106 de salud mental o, en una emergencia, al 123.</div>`;
+ case 'q':return `<div class="card">${field({type:b.one?'text':'area',l:b.l,big:b.big},val(a,b.k),[b.k])}</div>`;
+ case 'pick':return `<div class="card">${field({type:'pick',l:b.l,opts:b.opts},val(a,b.k),[b.k])}</div>`;
+ case 'bin':return binBlock();
+ case 'burn':return `<div class="card burn"><div class="ash" id="ash"><label class="q" for="burnt">Escribe sin mirar</label><textarea id="burnt" autocomplete="off" spellcheck="false" placeholder="Empieza aquí…"></textarea></div><div class="row"><button class="btn fill" id="burnbtn" type="button">Quemar lo escrito</button><span class="toast" id="burnmsg" aria-live="polite"></span></div></div>`;
+ case 'rep':{const list=val(a,b.k)||[];
+  const items=list.map((e,j)=>`<div class="entry"><div class="ehead"><strong>${b.date?esc(fmt(e.d)):(b.l==='Capítulos'?'Capítulo '+(j+1):'#'+(j+1))}</strong><button class="del" type="button" data-del="${b.k}|${j}">Borrar</button></div>${b.date?`<label class="q" for="d-${b.k}-${j}">Fecha</label><input type="date" id="d-${b.k}-${j}" data-p="${b.k}|${j}|d" value="${esc(e.d)}">`:''}${b.fields.map(f=>field(f,e[f.k],[b.k,j,f.k])).join('')}</div>`).join('');
+  const full=b.max&&list.length>=b.max;
+  return `<div class="card"><h4>${b.l}</h4>${items||`<p class="note">Aún no hay nada aquí.</p>`}<div class="row">${full?`<span class="note">Ya tienes ${b.max}.</span>`:`<button class="btn" type="button" data-add="${b.k}">${b.add}</button>`}</div></div>`}
+ }return '';
+}
+const EMO=[['Alegría','#e0a000',['contento','entusiasmado','agradecido','orgulloso','aliviado','esperanzado']],
+ ['Calma','#1f9e8f',['tranquilo','sereno','en paz','relajado','centrado','satisfecho']],
+ ['Amor','#d9467c',['cercano','tierno','querido','compasivo','acompañado','conectado']],
+ ['Sorpresa','#8a5ae6',['asombrado','confundido','desconcertado','curioso','impactado']],
+ ['Miedo','#4f63c9',['ansioso','inseguro','preocupado','asustado','vulnerable','abrumado']],
+ ['Tristeza','#2f78b5',['nostálgico','solo','decepcionado','vacío','desanimado','dolido']],
+ ['Rabia','#cc3a2c',['frustrado','irritado','impotente','resentido','celoso','indignado']],
+ ['Vergüenza','#9a5d36',['culpable','avergonzado','expuesto','arrepentido','pequeño','juzgado']]];
+const ECOL=Object.fromEntries(EMO.map(e=>[e[0],e[1]]));
+const BODY=['Cabeza','Garganta','Pecho','Estómago','Espalda','Hombros','Manos','Piernas','Todo el cuerpo'];
+const INT=['Muy leve','Leve','Media','Fuerte','Muy fuerte'];
+let ck={e:null,w:[],i:3,b:[],n:''};
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+let tT;function toast(msg,c){const t=$('toast');t.style.setProperty('--tc',c||'#f0c24a');t.querySelector('span').textContent=msg;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2600)}
+let doneSet=new Set(A.filter(done).map(a=>a.id));
+function celebrate(){A.forEach(a=>{if(done(a)&&!doneSet.has(a.id)){doneSet.add(a.id);toast('Nuevo hilo tejido: '+a.title,a.lc);buzz([20,40,20])}})}
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const stamp=()=>{const d=new Date();return dayKey(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const checks=()=>((D.checkin||{}).list||[]);
+function activeDays(){const s=new Set(checks().map(c=>c.t.slice(0,10)));((D.examen||{}).noches||[]).forEach(n=>n.d&&s.add(n.d));((D['como-te-sientes']||{}).dias||[]).forEach(n=>n.d&&s.add(n.d));return s}
+function streak(){const s=activeDays();const d=new Date();if(!s.has(dayKey(d)))d.setDate(d.getDate()-1);let k=0;while(s.has(dayKey(d))){k++;d.setDate(d.getDate()-1)}return k}
+function head(kick,title,chip,dk,lc,seed){return `<header class="ahead" style="--dk:${dk}"><svg class="deco" viewBox="0 0 420 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${deco(seed,420,200,lc)}</svg><p class="kick">${kick}</p><h2>${title}</h2>${chip}</header>`}
+function wheel(){
+ const C=150,R=142,r=56,n=EMO.length;let o='';
+ EMO.forEach(([name,c],i)=>{const a0=(i/n-.25)*2*Math.PI+.02,a1=((i+1)/n-.25)*2*Math.PI-.02,am=(a0+a1)/2;
+  const P=(rad,a)=>[(C+rad*Math.cos(a)).toFixed(1),(C+rad*Math.sin(a)).toFixed(1)];
+  const [x0,y0]=P(R,a0),[x1,y1]=P(R,a1),[x2,y2]=P(r,a1),[x3,y3]=P(r,a0),[tx,ty]=P((R+r)/2,am);
+  const sel=ck.e===name,off=sel?`transform="translate(${(8*Math.cos(am)).toFixed(1)} ${(8*Math.sin(am)).toFixed(1)})"`:'';
+  o+=`<g ${off}><path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z" fill="${c}" data-emo="${name}" class="${ck.e&&!sel?'dim':''}" role="button" tabindex="0" aria-label="${name}" aria-pressed="${sel}"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle">${name}</text></g>`});
+ o+=`<circle cx="${C}" cy="${C}" r="${r-8}" fill="var(--card)"/><text x="${C}" y="${C}" text-anchor="middle" dominant-baseline="middle" style="fill:var(--ink);font:600 ${ck.e?17:14}px Gelasio,serif">${ck.e||'¿Qué sientes?'}</text>`;
+ return `<svg class="wheel" viewBox="0 0 300 300">${o}</svg>`;
+}
+function viewHoy(){
+ const L=checks(),c=ck.e?ECOL[ck.e]:'var(--c0)';
+ const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+ const strip=days.map((d,j)=>{const k=dayKey(d),es=L.filter(x=>x.t.startsWith(k)).slice(0,5);return `<div class="${j===13?'t':''}"><span>${'DLMXJVS'[d.getDay()]}</span>${es.map(x=>`<i style="background:${ECOL[x.e]||'#999'}" title="${esc(x.e)}"></i>`).join('')}</div>`}).join('');
+ const cut=new Date();cut.setDate(cut.getDate()-30);const ck30=dayKey(cut);const cnt={};L.filter(x=>x.t.slice(0,10)>=ck30).forEach(x=>cnt[x.e]=(cnt[x.e]||0)+1);
+ const mx=Math.max(1,...Object.values(cnt));const bars=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([e,v])=>`<div><span>${esc(e)}</span><i style="width:${v/mx*100}%;background:${ECOL[e]||'#999'}"></i><em>${v}</em></div>`).join('');
+ return head('Registro emocional','¿Cómo te sientes hoy?',`<span class="chip">${streak()} ${streak()===1?'día':'días'} seguidos</span>`,'var(--d0)','#c6a2f2',41)+`<div class="body" style="--col:${c}">
+ <div class="card"><h4>Toca la emoción que más se parece</h4><div class="wheelbox" id="wheelbox">${wheel()}</div></div>
+ ${ck.e?`<div class="card"><h4>Ponle un nombre más preciso</h4><p class="note">Etiquetar con precisión es la tercera habilidad.</p><div class="chips" style="margin-top:10px">${EMO.find(e=>e[0]===ck.e)[2].map(w=>`<label><input type="checkbox" data-ckw="${w}" ${ck.w.includes(w)?'checked':''}>${w}</label>`).join('')}</div></div>
+ <div class="card"><div class="inten"><h4>Intensidad</h4><b id="intl">${INT[ck.i-1]}</b></div><input class="range" type="range" min="1" max="5" step="1" id="cki" value="${ck.i}" aria-label="Intensidad"></div>
+ <div class="card"><h4>¿Dónde lo sientes en el cuerpo?</h4><div class="chips">${BODY.map(w=>`<label><input type="checkbox" data-ckb="${w}" ${ck.b.includes(w)?'checked':''}>${w}</label>`).join('')}</div></div>
+ <div class="card"><label class="q" for="ckn">¿Qué pasó? ¿Quién está involucrado?</label><textarea id="ckn">${esc(ck.n)}</textarea><div class="row"><button class="btn fill" type="button" id="cksave">Guardar en mi bitácora</button><button class="btn" type="button" id="ckreset">Empezar de nuevo</button></div></div>`:''}
+ <h3>Tus últimas dos semanas</h3>
+ <div class="card"><div class="strip">${strip}</div>${L.length?'':`<p class="note" style="margin-top:10px">Cuando registres cómo te sientes, aquí aparecerá un punto por cada registro, del color de la emoción.</p>`}</div>
+ ${bars?`<h3>Lo que más has sentido este mes</h3><div class="card bars">${bars}</div>`:''}
+ ${L.length?`<h3>Registros</h3><div class="card"><ul class="hist">${L.slice(0,30).map((x,j)=>`<li><i style="background:${ECOL[x.e]||'#999'}"></i><div><b>${esc(x.e)}</b>${x.w&&x.w.length?' · '+esc(x.w.join(', ')):''} <small>· ${esc(INT[(x.i||3)-1])}</small><br><small>${esc(fmt(x.t.slice(0,10)))}, ${esc(x.t.slice(11))}${x.b&&x.b.length?' · '+esc(x.b.join(', ')):''}</small>${x.n?`<div>${esc(x.n)}</div>`:''}</div><button class="del" type="button" data-ckdel="${j}">Borrar</button></li>`).join('')}</ul></div>`:''}
+ </div>`;
+}
+const RHY={calma:{l:'Calma (4-2-6)',p:[['Inhala',4,1],['Sostén',2,1],['Exhala',6,.55]]},cuadrada:{l:'Cuadrada (4-4-4-4)',p:[['Inhala',4,1],['Sostén',4,1],['Exhala',4,.55],['Sostén',4,.55]]},veinte:{l:'De 1 a 20',p:[['Inhala',4,1],['Exhala',5,.55]],n:20}};
+let br={on:false,r:'calma',k:0,ph:0,t:null};
+function viewResp(){
+ return head('Antes de cada ejercicio','Respira',`<span class="chip">Por la nariz, solo por la nariz</span>`,'var(--d0)','#c6a2f2',77)+`<div class="body" style="--col:var(--c0)">
+ <div class="card"><div class="chips" role="radiogroup" aria-label="Ritmo">${Object.entries(RHY).map(([k,v])=>`<label><input type="radio" name="rhy" data-rhy="${k}" ${br.r===k?'checked':''}>${v.l}</label>`).join('')}</div>
+ <div class="breath"><div class="orb" id="orb"><b id="orbt">Listo</b><small id="orbc"></small></div></div>
+ <div class="row" style="justify-content:center;margin-top:42px"><button class="btn fill" type="button" id="brbtn">Empezar</button></div></div>
+ <div class="card"><h4>Al terminar</h4><ol class="steps"><li>Recorre tu cuerpo de la cabeza a los pies y de los pies a la cabeza.</li><li>Identifica tensiones, dolores y sensaciones.</li><li>Agradece y vuelve a tu ejercicio.</li></ol>${lastId()?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#${lastId()}">Volver a ${esc(A.find(a=>a.id===lastId()).title)}</a>`:''}</div></div>`;
+}
+function brStop(){br.on=false;clearTimeout(br.t);const o=$('orb');if(o){o.style.setProperty('--d','1.2s');o.style.setProperty('--s','.55');$('orbt').textContent='Listo';$('brbtn').textContent='Empezar'}}
+function brStep(){
+ if(!br.on)return;const R=RHY[br.r],[name,sec,sc]=R.p[br.ph],o=$('orb');if(!o){br.on=false;return}
+ o.style.setProperty('--d',sec+'s');o.style.setProperty('--s',sc);$('orbt').textContent=name;buzz(15);
+ $('orbc').textContent=R.n?('Respiración '+(br.k+1)+' de '+R.n):('Ciclo '+(br.k+1));
+ br.t=setTimeout(()=>{br.ph++;if(br.ph>=R.p.length){br.ph=0;br.k++;if(R.n&&br.k>=R.n){brStop();$('orbc').textContent='Hecho. Agradece.';toast('Respiración completa','#c6a2f2');return}}brStep()},sec*1000);
+}
+const lastId=()=>{try{const v=localStorage.getItem(LS+'last');return A.some(a=>a.id===v)?v:null}catch(e){return null}};
+function viewHome(){
+ const h=new Date().getHours(),g=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
+ const L=lastId(),nx=L?A.find(a=>a.id===L):(A.find(a=>!done(a))||A[0]);
+ const regs=checks().length+A.reduce((s,a)=>s+Object.values(D[a.id]||{}).filter(Array.isArray).reduce((t,v)=>t+v.filter(x=>x&&typeof x==='object').length,0),0);
+ return `<div class="homeg"><p class="greet">${g}</p><p>${esc(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</p>
+ <blockquote class="daily"><small>Para hoy</small>“${esc(FRASE)}”</blockquote>${isNight()?`<a class="nightb" href="#noche"><span class="moon" aria-hidden="true"></span><span><b>Es de noche</b><br>Haz tu examen de conciencia, una pregunta a la vez</span></a>`:''}
+ <div class="tiles">
+  <a class="tile" href="#hoy" style="--tb:linear-gradient(150deg,#d9467c,#8a5ae6)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 2.5V12l6.7 6.7M12 12L5.3 18.7M12 12H2.5" stroke="#fff" stroke-width="2"/></svg><span>¿Cómo te sientes?<br><small>Rueda de emociones</small></span></a>
+  <a class="tile" href="#respirar" style="--tb:linear-gradient(150deg,#1f9e8f,#3346a8)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#fff"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/></svg><span>Respirar<br><small>1 minuto</small></span></a>
+  <a class="tile" href="#${nx.id}" style="--tb:linear-gradient(150deg,${nx.lc},${nx.dk})">${shape(nx.kind,'#fff',true).replace('class="sh"','')}<span>${L?'Seguir con':'Empezar'}<br><small>${esc(nx.title)}</small></span></a>
+ </div>
+ <div class="stats"><div class="stat"><b>${streak()}</b><span>días seguidos</span></div><div class="stat"><b>${doneSet.size}</b><span>de ${A.length} hilos</span></div><div class="stat"><b>${regs}</b><span>registros</span></div></div></div>`;
+}
+const FRASES=['Uno puede mentir por la boca, pero el gesto que le acompaña dice la verdad.','Soy caminante, porque hago camino al andar.','Lo que se calla lo revela el cuerpo.','Vida, mueves lo que tiene que ser movido, cambias en silencio lo que no vemos.','Cuando tengas que elegir entre los otros y tú, elígete siempre.','Construye lugares sacros donde descanses de ti y del mundo.','Cierra muy bien los ciclos para que no te corresponda regresar al pasado.','Ámate y ama, porque quien lo hace vive la vida con sentido.','Que tu palabra sea sincera, tus gestos naturales y tu tono de voz amable.','Mientras la noche transcurre, el dolor mengua, las lágrimas paran y yo puedo decir: gracias.','El miedo siempre apunta hacia aquello que necesita ser atendido.','Amar es tan simple como ser. Ser implica sentir.','Hay días en que nadie nos salva y tampoco sabemos salvarnos. Pero siempre podemos ir más allá.','Menos drama: representar mi vida en su justa proporción.','Ante el abismo hay una invitación que requiere valor.','Nadie tiene la potestad moral para dictaminar cómo los demás navegan su existencia.','Las preguntas abren caminos; las respuestas detienen la búsqueda.','A los otros les puedo mentir sobre cómo me siento, pero no puedo hacerlo conmigo.','Sentir, sin reproche, sin culpa, sin huir.','Soy tejido, construido por diferentes manos a través de la historia.'];
+const FRASE=FRASES[Math.floor(Math.random()*FRASES.length)];
+const VOZ={}; /* grabaciones del autor: {'vida':'audio/vida.mp3', ...} */
+let tts=null,ai=null,speaking=false,audioEl=null;
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+function readingLines(a){const L=[a.title];a.b.forEach(b=>{if(b.t==='p'||b.t==='poem')String(b.x).split(/\n\n/).forEach(x=>L.push(plain(x)));if(b.t==='quote')L.push(plain(b.x)+' '+plain(b.by));if(b.t==='dl')b.items.forEach(([t,d])=>L.push(plain(t)+'. '+plain(d)));if(b.t==='steps'||b.t==='list')b.items.forEach(x=>L.push(plain(x)))});return L.filter(x=>x.trim()).map(x=>x.slice(0,1900))}
+function setListen(on){speaking=on;const b=$('listen');if(b)b.textContent=on?'Detener':'Escuchar'}
+function stopListen(){try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(audioEl){audioEl.pause();audioEl=null}setListen(false)}
+async function listen(a){
+ if(speaking){stopListen();return}
+ setListen(true);
+ if(VOZ[a.id]){audioEl=new Audio(VOZ[a.id]);audioEl.onended=()=>setListen(false);try{await audioEl.play()}catch(e){setListen(false);toast('No se pudo reproducir el audio')}return}
+ const lines=readingLines(a);
+ if(tts){try{await tts.speak(lines.map(t=>({text:t,language:'es'})));setListen(false)}catch(e){setListen(false);if(e&&e.code==='not_granted'){tts=null;show()}}return}
+ try{lines.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.95;if(i===lines.length-1)u.onend=()=>setListen(false);speechSynthesis.speak(u)})}catch(e){setListen(false);toast('Tu navegador no puede leer en voz alta')}
+}
+const canListen=()=>!!(tts||VOZ[cur&&cur.id]||('speechSynthesis' in window));
+async function menosDrama(btn){
+ const ta=$(btn.dataset.md),box=btn.parentElement.nextElementSibling;if(!ta||!ai)return;
+ const txt=ta.value.trim();if(txt.length<20){toast('Escribe un poco más primero');return}
+ box.hidden=false;box.querySelector('p').textContent='Mirando desde fuera…';btn.disabled=true;
+ try{const r=await ai('Eres un acompañante en una bitácora emocional. Reescribe el relato de abajo en tercera persona, como lo contaría un observador sereno que no juzga: describe hechos, gestos y sensaciones; nombra las emociones sin calificarlas de buenas o malas; no exageres, no añadas interpretaciones ni consejos; misma extensión o menor. Escribe en español y devuelve solo el texto reescrito.\n\nRelato:\n'+txt,{modelTier:'quick',onText:({text})=>{box.querySelector('p').textContent=text}});box.querySelector('p').textContent=r.text;box.dataset.ok=1}
+ catch(e){box.querySelector('p').textContent=e&&e.code==='rate_limited'?'Demasiadas solicitudes. Intenta en un momento.':'No fue posible ahora.';if(e&&e.code==='not_granted'){ai=null;document.body.classList.remove('ai')}}
+ btn.disabled=false;
+}
+function burnRitual(){
+ const ta=$('burnt');if(!ta.value.trim()){$('burnmsg').textContent='Primero escribe.';return}
+ const card=ta.closest('.card'),fire=document.createElement('div');fire.className='pyre';
+ const paper=document.createElement('div');paper.className='paper';paper.textContent=ta.value.slice(0,600);fire.appendChild(paper);
+ fire.insertAdjacentHTML('beforeend',`<svg class="flames" viewBox="0 0 200 120" aria-hidden="true"><path class="f1" d="M100 118c-40 0-58-22-46-52 6 14 16 16 16 16-4-30 16-52 30-64 0 22 14 30 22 48 4-8 4-16 2-24 18 16 30 40 22 58-6 12-22 18-46 18z" fill="#ff7a1a"/><path class="f2" d="M100 118c-22 0-32-12-26-30 6 8 12 8 12 8-2-16 8-28 16-36 2 14 10 20 14 30 4-4 4-10 4-14 10 10 14 24 8 32-4 6-12 10-28 10z" fill="#ffc83d"/><path class="f3" d="M100 118c-10 0-14-6-11-14 3 3 6 3 6 3 0-8 4-12 7-16 1 6 6 10 7 14 2-1 2-4 2-6 4 5 5 11 2 14-2 3-6 5-13 5z" fill="#fff4c2"/></svg>`+Array.from({length:14},(_,i)=>`<i class="ember" style="left:${20+Math.random()*60}%;animation-delay:${(Math.random()*1.6).toFixed(2)}s;--x:${(Math.random()*60-30).toFixed(0)}px"></i>`).join(''));
+ card.appendChild(fire);ta.value='';buzz([30,60,30,60,80]);
+ requestAnimationFrame(()=>fire.classList.add('go'));
+ const aid=cur.id;setTimeout(()=>{fire.remove();const bm=$('burnmsg');if(bm)bm.textContent='Se hizo ceniza. Respira y agradece.';const o=D[aid]=D[aid]||{};o.veces=String(+(o.veces||0)+1);persist(aid)},matchMedia('(prefers-reduced-motion:reduce)').matches?300:3400);
+}
+const NIGHT=[{x:'Dedícate entre 15 y 20 minutos. Siéntate, arrodíllate o acuéstate, como te sientas más cómodo.',s:'Respira una y otra vez.'},
+ {x:'Recorre tu cuerpo de la cabeza a los pies y de los pies a la cabeza.',s:'Desde el aquí y ahora, mira hacia el inicio de tu jornada.'},
+ {k:'picos',x:'¿Cuáles fueron tus picos emocionales hoy y qué emoción primó en ellos?'},
+ {k:'quien',x:'¿Quién te los generó?'},
+ {k:'desen',x:'¿Qué desencadenó ese momento dentro de ti?'},
+ {k:'sigue',x:'¿Qué te sigue acompañando de ese momento? ¿Por qué lo sigues cargando?'},
+ {k:'entrego',x:'Entrega ese sentimiento. ¿A quiénes das gracias?'},
+ {x:'Respira. Vuelve a sentir tu cuerpo.',s:'Cierra tu examen de conciencia con un abrazo.',end:1}];
+let nt={s:0,v:{}};
+const isNight=()=>{const h=new Date().getHours();return h>=19||h<4};
+function viewNoche(){
+ const st=NIGHT[nt.s];
+ return `<div class="nightv"><div class="dots">${NIGHT.map((_,i)=>`<i class="${i<=nt.s?'on':''}"></i>`).join('')}</div><div class="moon" aria-hidden="true"></div>
+ <p class="nq">${st.x}</p>${st.s?`<p class="ns">${st.s}</p>`:''}
+ ${st.k?`<label class="sr" for="ntx">${st.x}</label><textarea id="ntx" placeholder="Escribe con calma…">${esc(nt.v[st.k]||'')}</textarea>`:''}
+ <div class="row nrow">${nt.s?`<button class="btn" type="button" id="nback">Atrás</button>`:`<a class="btn" href="#inicio" style="text-decoration:none;display:inline-flex;align-items:center">Salir</a>`}<button class="btn fill" type="button" id="${st.end?'nsave':'nnext'}">${st.end?'Terminar y guardar':'Siguiente'}</button></div></div>`;
+}
+const TL=[['heridas','Herida','var(--c2)'],['bien-ser','Bien-SER','var(--c3)'],['mi-actuar','Mi actuar','var(--c1)']];
+const ISZ={Fuerte:24,Media:17,Baja:11};
+function tlItems(){
+ const lin=D.linea||{},nac=parseInt(lin.nac)||0,out=[];
+ const when=c=>{const m=String(c||'').match(/\d{1,4}/);if(!m)return null;let n=+m[0];if(n<150&&nac)n=nac+n;return n};
+ TL.forEach(([id,lab,c])=>((D[id]||{}).tab||[]).forEach(r=>{const name=(r.otro||r.e||'').trim();if(!name)return;out.push({lab,c,name,quien:r.quien,cuando:r.cuando,t:when(r.cuando),int:r.int,dom:r.dom||'',src:id})}));
+ (lin.huellas||[]).forEach(h=>{if(!(h.que||'').trim())return;out.push({lab:'Huella',c:'var(--c0)',name:h.que,cuando:h.cuando,t:when(h.cuando),int:h.int,dom:'',src:'linea'})});
+ out.sort((a,b)=>(a.t==null)-(b.t==null)||(a.t||0)-(b.t||0));
+ out.forEach((it,i)=>it.i=i);
+ const links=[];out.forEach(a=>{const d=a.dom.toLowerCase();if(d)out.forEach(b=>{if(b!==a&&b.name.length>2&&d.includes(b.name.toLowerCase()))links.push([a.i,b.i])})});
+ return {out,links};
+}
+function viewLinea(){
+ const lin=D.linea||{},{out,links}=tlItems();
+ return head('Apartado 3 · Biografía Emocional','Mi línea de vida',`<span class="chip">${out.length} ${out.length===1?'momento':'momentos'} · ${links.length} ${links.length===1?'efecto':'efectos'} dominó</span>`,'var(--d3)','#f0c24a',99)+`<div class="body" style="--col:var(--c3)">
+ <p class="note" style="margin-top:12px">Se arma con tus fichas de heridas, Bien-SER y "mi actuar", y con las huellas que añadas aquí. El tamaño del punto es la intensidad. Las curvas unen una emoción con otra que nombraste en su efecto dominó.</p>
+ <div class="card"><label class="q" for="tlnac">Año de nacimiento (opcional, para ubicar las edades)</label><input type="text" inputmode="numeric" id="tlnac" value="${esc(lin.nac)}" style="max-width:10em"></div>
+ <div class="card tlbox" id="tlbox">${out.length?`<svg class="tlsvg" id="tlsvg" aria-hidden="true"></svg><ol class="tl">${out.map(it=>`<li style="--c:${it.c}"><i class="dot" style="width:${ISZ[it.int]||14}px;height:${ISZ[it.int]||14}px" data-n="${it.i}"></i><div><small>${it.lab} · ${it.t==null?'sin fecha':esc(it.cuando)}</small><b>${esc(it.name)}</b>${it.quien?`<span>${esc(it.quien)}</span>`:''}</div></li>`).join('')}</ol>`:`<p class="note">Todavía no hay momentos. Llena una ficha en <a href="#heridas">Reconociendo mis heridas</a>, en <a href="#bien-ser">Bien-SER</a> o en <a href="#mi-actuar">Mi actuar</a>, incluyendo cuándo pasó, o añade una huella aquí abajo.</p>`}</div>
+ <div class="card"><h4>Añadir una huella emocional</h4><label class="q" for="hq">¿Qué pasó?</label><input type="text" id="hq"><label class="q" for="hc">¿Cuándo? (año o edad)</label><input type="text" id="hc" style="max-width:12em"><div class="ql">Intensidad</div><div class="chips" id="hi">${['Fuerte','Media','Baja'].map((o,j)=>`<label><input type="radio" name="hi" value="${o}" ${j===1?'checked':''}>${o}</label>`).join('')}</div><div class="row"><button class="btn fill" type="button" id="hadd">Añadir a mi línea</button></div>
+ ${(lin.huellas||[]).length?`<ul class="hist" style="margin-top:14px">${lin.huellas.map((h,j)=>`<li><i style="background:var(--c0)"></i><div>${esc(h.que)}<br><small>${esc(h.cuando||'sin fecha')} · ${esc(h.int||'')}</small></div><button class="del" type="button" data-hdel="${j}">Borrar</button></li>`).join('')}</ul>`:''}</div></div>`;
+}
+function drawTL(){
+ const s=$('tlsvg'),box=$('tlbox');if(!s||!box)return;const {links}=tlItems();
+ const br0=box.getBoundingClientRect(),P={};box.querySelectorAll('.dot').forEach(d=>{const r=d.getBoundingClientRect();P[d.dataset.n]=[r.left+r.width/2-br0.left,r.top+r.height/2-br0.top]});
+ s.innerHTML='<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c2)"/></marker></defs>'+links.map(([a,b],k)=>{const A1=P[a],B1=P[b];if(!A1||!B1)return'';const bend=Math.min(A1[0]-6,14+Math.abs(B1[1]-A1[1])*.12+k%3*4);return `<path d="M${A1[0]} ${A1[1]}C${A1[0]-bend-20} ${A1[1]},${B1[0]-bend-20} ${B1[1]},${B1[0]-6} ${B1[1]}" fill="none" stroke="var(--c2)" stroke-width="2" stroke-dasharray="5 4" opacity=".8" marker-end="url(#ar)"/>`}).join('');
+}
+const tlObs=new ResizeObserver(()=>drawTL());
+function binBlock(){
+ const o=val(cur,'frases')||[];
+ return `<h3>Tira tu ruido interno</h3><div class="card"><p class="note">Escribe las frases que te repites ("yo soy así", "¿qué dirán?") y arrástralas a la papelera. También puedes tocar la × para tirarlas.</p>
+ <div class="row"><input type="text" id="binin" placeholder="Una frase que te repites" style="flex:1;min-width:12em"><button class="btn" type="button" id="binadd">Añadir</button></div>
+ <div class="chips" style="margin-top:10px">${['Yo soy así','¿Qué dirán?','No sirvo para esto','Siempre me pasa lo mismo','No debería sentir esto'].filter(x=>!o.includes(x)).map(x=>`<button class="btn sug" type="button" data-sug="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>
+ <div class="binarea"><div class="frases" id="frases">${o.map((f,j)=>`<div class="frase" data-fj="${j}">${esc(f)}<button type="button" class="x" data-throw="${j}" aria-label="Tirar a la papelera">×</button></div>`).join('')||'<p class="note">Aún no hay frases.</p>'}</div>
+ <div class="bin" id="bin" aria-label="Papelera"><svg viewBox="0 0 80 96" aria-hidden="true"><g class="lid"><rect x="8" y="10" width="64" height="9" rx="4" fill="var(--col)"/><rect x="30" y="3" width="20" height="9" rx="4" fill="var(--col)"/></g><path d="M14 24h52l-5 66a6 6 0 0 1-6 5H25a6 6 0 0 1-6-5z" fill="var(--col)" opacity=".85"/><path d="M30 36v46M40 36v46M50 36v46" stroke="var(--bg)" stroke-width="3.5" stroke-linecap="round" opacity=".7"/></svg><span>${+(val(cur,'tiradas')||0)} tiradas</span></div></div></div>`;
+}
+function throwFrase(j,el){
+ const o=D[cur.id]=D[cur.id]||{},bin=$('bin');bin.classList.add('open');buzz([10,30,40]);
+ const go=()=>{o.frases=(o.frases||[]).filter((_,k)=>k!==j);o.tiradas=String(+(o.tiradas||0)+1);persist(cur.id);show();toast('Al basurero. Ya no te pertenece.','#ff7a9c')};
+ if(el&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const r=el.getBoundingClientRect(),b=bin.getBoundingClientRect();el.style.transition='transform .45s cubic-bezier(.5,0,.8,.4),opacity .45s';el.style.transform=`translate(${b.left+b.width/2-r.left-r.width/2}px,${b.top+20-r.top-r.height/2}px) scale(.1) rotate(25deg)`;el.style.opacity='0';setTimeout(go,460)}else go();
+}
+
+let cur=null,prevIdx=-1;
+function show(){
+ const id=location.hash.slice(1)||'inicio';const a=A.find(x=>x.id===id);
+ if(br.on&&id!=='respirar')brStop();
+ cur=a||null;renderIdx(a&&a.id);
+ const m=$('main'),idx=$('idx'),pg=$('pager'),tabs=$('tabs');
+ const view=a?'act':['hoy','respirar','noche','linea'].includes(id)?id:'inicio';
+ if(speaking)stopListen();tlObs.disconnect();document.body.classList.toggle('night',view==='noche');
+ tabs.querySelectorAll('a').forEach(t=>t.classList.toggle('on',t.dataset.tab===view));
+ m.classList.toggle('home',view==='inicio');
+ m.classList.remove('enter','l');void m.offsetWidth;
+ m.classList.add('enter');if(a&&a.i<prevIdx)m.classList.add('l');
+ m.hidden=false;
+ if(view==='inicio'){idx.hidden=false;pg.hidden=true;tabs.hidden=false;$('hero').hidden=false;m.style.setProperty('--col','var(--c0)');m.innerHTML=viewHome();drawLoom();prevIdx=-1;return}
+ if(view!=='act'){idx.hidden=true;pg.hidden=true;tabs.hidden=false;$('hero').hidden=true;m.style.setProperty('--col','var(--c0)');m.innerHTML=view==='hoy'?viewHoy():view==='respirar'?viewResp():view==='noche'?viewNoche():viewLinea();if(view==='noche')tabs.hidden=true;if(view==='linea'&&$('tlbox')){tlObs.observe($('tlbox'));requestAnimationFrame(drawTL)}window.scrollTo(0,0);prevIdx=-1;return}
+ prevIdx=a.i;try{localStorage.setItem(LS+'last',a.id)}catch(e){}
+ idx.hidden=true;pg.hidden=false;tabs.hidden=matchMedia('(max-width:899px)').matches;$('hero').hidden=true;
+ m.style.setProperty('--col',a.col);m.style.setProperty('--dk',a.dk);
+ const isEx=a.kind!=='Lectura';
+ m.innerHTML=head((a.ap?'Apartado '+a.ap+' · ':'')+a.et,a.title,`<span class="chip">${shape(a.kind,'#fff',true)}${a.kind}${done(a)?' · tejido':''}</span>${isEx?'<a class="go" href="#respirar">Respirar antes</a>':''}${!isEx&&canListen()?'<button class="go listen" type="button" id="listen">Escuchar</button>':''}`,a.dk,a.lc,a.i+1)+`<div class="body">`+a.b.map(b=>block(a,b)).join('')+'</div>';
+ const p=A[a.i-1],n=A[a.i+1];
+ $('pv').hidden=!p;$('nx').hidden=!n;
+ if(p){$('pv').href='#'+p.id;$('pv').innerHTML=`<small>Anterior</small>${esc(p.title)}`}
+ if(n){$('nx').href='#'+n.id;$('nx').innerHTML=`<small>Siguiente</small>${esc(n.title)}`}
+ pg.style.setProperty('--col',a.col);
+ window.scrollTo(0,0);
+}
+const timers={};
+function persist(aid){
+ clearTimeout(timers[aid]);$('save').textContent='Guardando…';
+ timers[aid]=setTimeout(async()=>{
+  try{localStorage.setItem(LS+aid,JSON.stringify(D[aid]||{}))}catch(e){}
+  if(col){try{await col.doc(aid).set(JSON.parse(JSON.stringify(D[aid]||{})));$('save').textContent='Guardado en tu cuenta'}catch(e){$('save').textContent='Guardado en este teléfono'}}
+  else $('save').textContent='Guardado en este teléfono';
+  drawLoom();celebrate();
+ },700);
+}
+function setPath(parts,v){
+ const o=D[cur.id]=D[cur.id]||{};
+ if(parts.length===1)o[parts[0]]=v;
+ else{const arr=o[parts[0]]=o[parts[0]]||[];arr[+parts[1]]=arr[+parts[1]]||{};arr[+parts[1]][parts[2]]=v}
+ persist(cur.id);
+}
+function getPath(parts){const o=D[cur.id]||{};return parts.length===1?o[parts[0]]:((o[parts[0]]||[])[+parts[1]]||{})[parts[2]]}
+const m=$('main');
+m.addEventListener('input',e=>{const t=e.target;if(!cur||!t.dataset.p||t.type==='checkbox'||t.type==='radio')return;setPath(t.dataset.p.split('|'),t.value)});
+m.addEventListener('change',e=>{const t=e.target;if(!cur||!t.dataset.p)return;const parts=t.dataset.p.split('|');
+ if(t.type==='checkbox'){let s=getPath(parts);s=Array.isArray(s)?s.slice():[];if(t.checked)s.push(t.dataset.o);else s=s.filter(x=>x!==t.dataset.o);setPath(parts,s)}
+ else if(t.type==='radio')setPath(parts,t.dataset.o)});
+m.addEventListener('click',e=>{
+ const ad=e.target.closest('[data-add]'),dl=e.target.closest('[data-del]');
+ if(ad&&cur){const k=ad.dataset.add,o=D[cur.id]=D[cur.id]||{};const b=cur.b.find(x=>x.k===k);(o[k]=o[k]||[]);o[k][b.date?'unshift':'push'](b.date?{d:today()}:{});persist(cur.id);show();}
+ if(dl&&cur){const [k,j]=dl.dataset.del.split('|');if(dl.dataset.sure){D[cur.id][k].splice(+j,1);persist(cur.id);show()}else{dl.dataset.sure=1;dl.textContent='¿Seguro? Toca de nuevo'}}
+ if(e.target.id==='burnbtn')burnRitual();
+});
+m.addEventListener('click',e=>{
+ const em=e.target.closest('[data-emo]');
+ if(em){const v=em.dataset.emo;ck=ck.e===v?{...ck,e:null,w:[]}:{...ck,e:v,w:[]};buzz(10);show();if(ck.e)setTimeout(()=>$('wheelbox')&&$('wheelbox').scrollIntoView({block:'start',behavior:'smooth'}),50);return}
+ if(e.target.id==='cksave'){const L=(D.checkin=D.checkin||{}).list=(D.checkin.list||[]);L.unshift({t:stamp(),e:ck.e,w:ck.w,i:ck.i,b:ck.b,n:ck.n});const c=ECOL[ck.e];ck={e:null,w:[],i:3,b:[],n:''};persist('checkin');show();toast('Guardado. Gracias por sentir.',c);buzz([15,30,15]);return}
+ if(e.target.id==='ckreset'){ck={e:null,w:[],i:3,b:[],n:''};show();return}
+ const cd=e.target.closest('[data-ckdel]');if(cd){if(cd.dataset.sure){D.checkin.list.splice(+cd.dataset.ckdel,1);persist('checkin');show()}else{cd.dataset.sure=1;cd.textContent='¿Seguro?'}return}
+ if(e.target.id==='brbtn'){if(br.on){brStop()}else{br.on=true;br.k=0;br.ph=0;e.target.textContent='Parar';brStep()}}
+});
+m.addEventListener('keydown',e=>{const em=e.target.closest&&e.target.closest('[data-emo]');if(em&&(e.key==='Enter'||e.key===' ')){e.preventDefault();em.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+m.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.ckw){ck.w=t.checked?[...ck.w,t.dataset.ckw]:ck.w.filter(x=>x!==t.dataset.ckw)}
+ if(t.dataset.ckb){ck.b=t.checked?[...ck.b,t.dataset.ckb]:ck.b.filter(x=>x!==t.dataset.ckb)}
+ if(t.dataset.rhy){brStop();br.r=t.dataset.rhy;$('orbc').textContent=''}});
+m.addEventListener('input',e=>{const t=e.target;if(t.id==='cki'){ck.i=+t.value;$('intl').textContent=INT[ck.i-1];buzz(5)}if(t.id==='ckn')ck.n=t.value});
+let tx0=null,ty0=0;
+m.addEventListener('touchstart',e=>{if(!cur||e.target.closest('textarea,input,.chips,.wheel')){tx0=null;return}tx0=e.touches[0].clientX;ty0=e.touches[0].clientY},{passive:true});
+m.addEventListener('touchend',e=>{if(tx0==null||!cur)return;const dx=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;tx0=null;
+ if(Math.abs(dx)>70&&Math.abs(dy)<Math.abs(dx)*.6){const t=A[cur.i+(dx<0?1:-1)];if(t){buzz(8);location.hash=t.id}}},{passive:true});
+addEventListener('keydown',e=>{if(!cur||/TEXTAREA|INPUT/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight'&&A[cur.i+1])location.hash=A[cur.i+1].id;if(e.key==='ArrowLeft'&&A[cur.i-1])location.hash=A[cur.i-1].id});
+m.addEventListener('click',e=>{
+ const t=e.target;
+ if(t.id==='listen'&&cur){listen(cur);return}
+ const md=t.closest('[data-md]');if(md){menosDrama(md);return}
+ const ma=t.closest('[data-mdadd]');if(ma){const ta=$(ma.dataset.mdadd),txt=ma.closest('.mdout').querySelector('p').textContent;if(ma.closest('.mdout').dataset.ok){ta.value=ta.value.trimEnd()+'\n\nDesde fuera: '+txt;ta.dispatchEvent(new Event('input',{bubbles:true}));ma.closest('.mdout').hidden=true}return}
+ if(t.closest('[data-mdclose]')){t.closest('.mdout').hidden=true;return}
+ if(t.id==='nnext'||t.id==='nback'){const st=NIGHT[nt.s];const ta=$('ntx');if(ta&&st.k)nt.v[st.k]=ta.value;nt.s+=t.id==='nnext'?1:-1;buzz(8);show();return}
+ if(t.id==='nsave'){const v=nt.v;const o=D.examen=D.examen||{};if(Object.values(v).some(x=>x&&x.trim())){(o.noches=o.noches||[]).unshift({d:today(),...v});persist('examen');toast('Tu noche quedó guardada. Buenas noches.','#c6a2f2')}nt={s:0,v:{}};buzz([20,80,20]);location.hash='inicio';return}
+ if(t.id==='hadd'){const q=$('hq').value.trim();if(!q){toast('Escribe qué pasó');return}const L=D.linea=D.linea||{};(L.huellas=L.huellas||[]).push({que:q,cuando:$('hc').value.trim(),int:(document.querySelector('input[name=hi]:checked')||{}).value||'Media'});persist('linea');show();toast('Huella añadida a tu línea','#c6a2f2');return}
+ const hd=t.closest('[data-hdel]');if(hd){if(hd.dataset.sure){D.linea.huellas.splice(+hd.dataset.hdel,1);persist('linea');show()}else{hd.dataset.sure=1;hd.textContent='¿Seguro?'}return}
+ if(t.id==='binadd'||t.closest('[data-sug]')){const v=t.id==='binadd'?$('binin').value.trim():t.closest('[data-sug]').dataset.sug;if(!v)return;const o=D[cur.id]=D[cur.id]||{};(o.frases=o.frases||[]).push(v.slice(0,120));persist(cur.id);show();return}
+ const th=t.closest('[data-throw]');if(th){throwFrase(+th.dataset.throw,th.closest('.frase'));return}
+});
+m.addEventListener('input',e=>{if(e.target.id==='tlnac'){const L=D.linea=D.linea||{};L.nac=e.target.value.replace(/\D/g,'').slice(0,4);persist('linea')}});
+m.addEventListener('change',e=>{if(e.target.id==='tlnac')show()});
+m.addEventListener('keydown',e=>{if(e.target.id==='binin'&&e.key==='Enter'){e.preventDefault();$('binadd').click()}});
+let drag=null;
+m.addEventListener('pointerdown',e=>{const f=e.target.closest('.frase');if(!f||e.target.closest('.x'))return;drag={f,x:e.clientX,y:e.clientY};f.setPointerCapture(e.pointerId);f.classList.add('drag')});
+m.addEventListener('pointermove',e=>{if(!drag)return;drag.f.style.transform=`translate(${e.clientX-drag.x}px,${e.clientY-drag.y}px) rotate(${(e.clientX-drag.x)/20}deg)`;const b=$('bin').getBoundingClientRect(),over=e.clientX>b.left-10&&e.clientX<b.right+10&&e.clientY>b.top-10&&e.clientY<b.bottom+10;$('bin').classList.toggle('open',over)});
+const endDrag=e=>{if(!drag)return;const f=drag.f;drag=null;f.classList.remove('drag');const b=$('bin').getBoundingClientRect();if(e.type==='pointerup'&&e.clientX>b.left-10&&e.clientX<b.right+10&&e.clientY>b.top-10&&e.clientY<b.bottom+10)throwFrase(+f.dataset.fj,f);else{f.style.transition='transform .3s';f.style.transform='';setTimeout(()=>f.style.transition='',300);$('bin').classList.remove('open')}};
+m.addEventListener('pointerup',endDrag);m.addEventListener('pointercancel',endDrag);
+addEventListener('hashchange',show);
+show();drawLoom();$('save').textContent='Guardado en este teléfono';
+(async()=>{const C=window.claude;if(!C||!C.use)return;
+ try{const [t1,s1]=await Promise.all([C.use('tts'),C.use('sample')]);tts=t1;ai=s1;if(ai)document.body.classList.add('ai');if(tts&&cur&&cur.kind==='Lectura'&&!$('listen'))show()}catch(e){}})();
+(async()=>{
+ try{
+  const C=window.claude;if(!C||!C.use)return;
+  const [d,u]=await Promise.all([C.use('db'),C.use('user')]);
+  if(!d||!u)return;const uid=await u.id();if(!uid)return;
+  db=d;col=db.collection('data/users/'+uid);
+  const snap=await col.get();
+  const sid=s=>s.id||(s.ref&&s.ref.id);
+  (snap.docs||[]).forEach(s=>{const k=sid(s);if(s.exists&&(A.some(a=>a.id===k)||EXTRA.includes(k)))D[k]=JSON.parse(JSON.stringify(s.data()))});
+  const remote=new Set((snap.docs||[]).map(sid));
+  for(const k of [...A.map(a=>a.id),...EXTRA])if(!remote.has(k)&&filled(D[k])&&!(snap.metadata&&snap.metadata.fromCache))await col.doc(k).set(D[k]);
+  doneSet=new Set(A.filter(done).map(a=>a.id));
+  $('save').textContent='Guardado en tu cuenta';
+  if(!document.activeElement||!m.contains(document.activeElement))show();drawLoom();
+ }catch(e){$('save').textContent='Guardado en este teléfono'}
+})();
+
+{
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let bip=null;
+ if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('shNative').hidden=false;$('appLbl').textContent='Instalar'});
+ addEventListener('appinstalled',()=>{bip=null;$('shNative').hidden=true;toast('App instalada')});
+ if(!standalone)$('appLbl').textContent='Instalar';
+ const sh=$('sheet');
+ const open=()=>{$('shOk').hidden=!standalone;$('shAnd').hidden=standalone||ios;$('shIos').hidden=standalone||!ios;sh.hidden=false;$('shClose').focus()};
+ const close=()=>{sh.hidden=true};
+ $('appBtn').addEventListener('click',open);$('shClose').addEventListener('click',close);
+ sh.addEventListener('click',e=>{if(e.target===sh)close()});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden)close()});
+ $('doInstall').addEventListener('click',async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(e){}bip=null;$('shNative').hidden=true});
+ $('doExport').addEventListener('click',async()=>{
+  const data={app:'soy-tejido',v:1,fecha:new Date().toString(),datos:{}};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(LS))data.datos[k]=localStorage.getItem(k)}}catch(e){}
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const name=`soy-tejido-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Copia de Soy Tejido'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Copia guardada')});
+ $('doImport').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j||j.app!=='soy-tejido'||!j.datos)throw 0;
+   Object.entries(j.datos).forEach(([k,v])=>{if(k.startsWith(LS)&&typeof v==='string')localStorage.setItem(k,v)});
+   toast('Copia restaurada');setTimeout(()=>location.reload(),900)}catch(err){toast('Ese archivo no es una copia de Soy Tejido','#ff7a9c')}});
+}
+}
+</script>
+</body>
+</html>
