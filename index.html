@@ -277,7 +277,7 @@ body.night main{--col:#c6a2f2;padding:0}
    <div class="row" id="shNative" hidden><button class="b pri" id="doInstall" type="button">Instalar ahora</button></div>
    <ol><li>Toca el menú <b>⋮</b> arriba a la derecha.</li><li>Elige <b>Instalar aplicación</b> o <b>Agregar a pantalla de inicio</b>.</li><li>Confirma. El icono aparece junto a tus otras apps.</li></ol></div>
   <div id="shIos"><h4>iPhone (Safari)</h4>
-   <ol><li>Abre este enlace en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>Agregar a pantalla de inicio</b> y luego <b>Agregar</b>.</li></ol></div>
+   <p class="note">En iPhone no se descarga ningún archivo: la app se agrega a tu pantalla de inicio desde Safari.</p><ol><li>Abre <b>soytejido.github.io</b> en <b>Safari</b>. Si lo abriste desde WhatsApp o Instagram, toca el menú (⋯ o la brújula) y elige <b>Abrir en Safari</b>.</li><li>Toca el botón <b>Compartir</b> <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5v10h14V11h-1" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg> (el cuadrado con la flecha hacia arriba). Si no lo ves, toca primero la barra de abajo.</li><li>Baja en la lista y elige <b>Agregar a pantalla de inicio</b>. Si no aparece, toca <b>Editar acciones</b> para agregarlo.</li><li>Toca <b>Agregar</b>. El icono de Soy Tejido queda junto a tus apps.</li></ol></div>
  </div>
  <h4>Copia de seguridad</h4>
  <p class="note">Lo que escribes se guarda solo en este teléfono. Guarda una copia de vez en cuando, y úsala para pasar tu bitácora a otro teléfono.</p>
@@ -901,7 +901,7 @@ show();drawLoom();$('save').textContent='Guardado en este teléfono';
  addEventListener('appinstalled',()=>{bip=null;$('shNative').hidden=true;toast('App instalada')});
  if(!standalone)$('appLbl').textContent='Instalar';
  const sh=$('sheet');
- const open=()=>{$('shOk').hidden=!standalone;$('shAnd').hidden=standalone||ios;$('shIos').hidden=standalone||!ios;sh.hidden=false;$('shClose').focus()};
+ const open=()=>{$('shOk').hidden=!standalone;$('shAnd').hidden=standalone||ios;$('shIos').hidden=standalone||!ios;sh.hidden=false;const pn=sh.firstElementChild;pn.scrollTop=0;pn.setAttribute('tabindex','-1');try{pn.focus({preventScroll:true})}catch(e){}};
  const close=()=>{sh.hidden=true};
  $('appBtn').addEventListener('click',open);$('shClose').addEventListener('click',close);
  sh.addEventListener('click',e=>{if(e.target===sh)close()});

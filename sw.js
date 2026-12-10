@@ -1,4 +1,4 @@
-const V='soy-tejido-v7';
+const V='soy-tejido-v9';
 const FILES=['./','index.html','i18n.js','en.js','extra.js','extra2.js','extra3.js','extra4.js','audio/voces.json','extra.css','fonts.css','fonts/Gelasio-500.woff2','fonts/NunitoSans-400.woff2','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

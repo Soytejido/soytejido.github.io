@@ -80,3 +80,13 @@
 .shared .pe{border-left:3px solid var(--c0);padding-left:12px;margin:12px 0}
 .shared .pd{font-weight:700}
 .shared header{border-bottom:2px solid var(--line);padding-bottom:10px}
+
+/* Respaldo para iPhone con iOS anterior a 17.5 (no entiende light-dark) */
+@supports not (color: light-dark(#000, #fff)){
+ :root:root{--bg:#fffdfb;--ink:#22192e;--soft:#5f566f;--line:#e9e2ef;--card:#ffffff;--c1:#3346a8;--c2:#c4234f;--c3:#b07800;--c0:#6b3fa0}
+ @media (prefers-color-scheme:dark){:root:root{--bg:#15121d;--ink:#efeaf6;--soft:#b2abc3;--line:#302a3d;--card:#1e1a29;--c1:#93a3ff;--c2:#ff7a9c;--c3:#f0c24a;--c0:#c6a2f2}}
+ :root:root[data-theme=light]{--bg:#fffdfb;--ink:#22192e;--soft:#5f566f;--line:#e9e2ef;--card:#ffffff;--c1:#3346a8;--c2:#c4234f;--c3:#b07800;--c0:#6b3fa0}
+ :root:root[data-theme=dark]{--bg:#15121d;--ink:#efeaf6;--soft:#b2abc3;--line:#302a3d;--card:#1e1a29;--c1:#93a3ff;--c2:#ff7a9c;--c3:#f0c24a;--c0:#c6a2f2}
+ @media (prefers-contrast:more){:root:root{--soft:#3a3248;--line:#b9b0c6}}
+}
+.sheet{--col:var(--c0)}
