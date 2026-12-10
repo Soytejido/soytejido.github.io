@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="extra.css">
+<script src="i18n.js"></script>
 <style>
 /* VOICE tender, calm but alive: a hand-woven workbook held in the hand
    IDEA a woven textile: every exercise is one thread; writing dyes it in its apartado's colour
@@ -262,6 +263,7 @@ body.night main{--col:#c6a2f2;padding:0}
 </style>
 </head>
 <body>
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Saltar al contenido</a>
 <header class="top">
   <a class="home" href="#inicio" aria-label="Ir al índice"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l12 12-12 12L1 13z" fill="#93a3ff"/><path d="M13 7l6 6-6 6-6-6z" fill="#ff7a9c"/><circle cx="13" cy="13" r="2.4" fill="#f0c24a"/></svg><h1>Soy Tejido</h1></a>
   <span class="save" id="save">Cargando…</span>
@@ -290,7 +292,7 @@ body.night main{--col:#c6a2f2;padding:0}
 </section>
 <div class="wrap">
   <nav class="idx" id="idx" aria-label="Índice"></nav>
-  <main id="main" hidden></main>
+  <main id="main" tabindex="-1" hidden></main>
 </div>
 <div class="pager" id="pager" hidden><a id="pv" href="#"></a><a id="nx" class="nx" href="#"></a></div>
 <nav class="tabs" id="tabs" aria-label="Secciones">

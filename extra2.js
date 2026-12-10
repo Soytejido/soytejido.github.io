@@ -9,7 +9,8 @@ window.XHOME = window.XHOME || [];
   const BANDS = [['mañana', 5, 12], ['tarde', 12, 19], ['noche', 19, 29]];
   const band = h => { const x = h < 5 ? h + 24 : h; return (BANDS.find(b => x >= b[1] && x < b[2]) || BANDS[2])[0] };
   const pd = s => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d) };
-  const lc = s => String(s).toLowerCase();
+  const lc = s => String((window.LANG === 'en' && window.T && T(s)) || s).toLowerCase();
+  const LL = window.L || ((es) => es);
   let wk = 0; // 0 = esta semana, 1 = la anterior...
 
   function range(off) {
@@ -20,8 +21,10 @@ window.XHOME = window.XHOME || [];
   const inR = (t, [a, b]) => { const d = pd(t); return d >= a && d <= b };
   const top = obj => Object.entries(obj).sort((x, y) => y[1] - x[1]);
   const count = (arr, f) => arr.reduce((o, x) => { const k = f(x); if (k) o[k] = (o[k] || 0) + 1; return o }, {});
-  const veces = n => n + (n === 1 ? ' vez' : ' veces');
+  const veces = n => n + LL(n === 1 ? ' vez' : ' veces', n === 1 ? ' time' : ' times');
   const dLabel = d => d.toLocaleDateString('es', { day: 'numeric', month: 'short' });
+  const BN = { 'mañana': 'morning', tarde: 'afternoon', noche: 'evening' };
+  const DN = { domingo: 'Sunday', lunes: 'Monday', martes: 'Tuesday', 'miércoles': 'Wednesday', jueves: 'Thursday', viernes: 'Friday', 'sábado': 'Saturday' };
 
   XV.semana = () => {
     const st = S(), esc = st.esc, R = range(wk), P = range(wk + 1);
@@ -30,29 +33,29 @@ window.XHOME = window.XHOME || [];
     const fam = count(L, c => c.e), t = top(fam);
     const good = L.filter(c => GOOD.includes(c.e)).length, hard = L.filter(c => HARD.includes(c.e)).length;
     let lead;
-    if (!L.length) lead = wk ? 'Esa semana no hubo registros en la rueda de emociones.' : 'Esta semana todavía no has registrado cómo te sientes.';
-    else if (t.length > 1) lead = `Esta semana sentiste más ${lc(t[0][0])} que ${lc(t[1][0])}.`;
-    else lead = `Esta semana lo que registraste fue ${lc(t[0][0])}.`;
-    if (wk && L.length) lead = lead.replace('Esta semana', 'Esa semana');
+    if (!L.length) lead = wk ? LL('Esa semana no hubo registros en la rueda de emociones.', 'There were no wheel entries that week.') : LL('Esta semana todavía no has registrado cómo te sientes.', "You haven't recorded how you feel this week yet.");
+    else if (t.length > 1) lead = LL(`Esta semana sentiste más ${lc(t[0][0])} que ${lc(t[1][0])}.`, `This week you felt more ${lc(t[0][0])} than ${lc(t[1][0])}.`);
+    else lead = LL(`Esta semana lo que registraste fue ${lc(t[0][0])}.`, `This week what you recorded was ${lc(t[0][0])}.`);
+    if (wk && L.length) lead = lead.replace('Esta semana', 'Esa semana').replace('This week', 'That week');
     const ins = [];
     if (L.length) {
-      if (good || hard) ins.push(good >= hard ? `Hubo ${good} momentos agradables y ${hard} difíciles.` : `Hubo más momentos difíciles (${hard}) que agradables (${good}). Mirarlo ya es un paso.`);
+      if (good || hard) ins.push(good >= hard ? LL(`Hubo ${good} momentos agradables y ${hard} difíciles.`, `There were ${good} pleasant moments and ${hard} difficult ones.`) : LL(`Hubo más momentos difíciles (${hard}) que agradables (${good}). Mirarlo ya es un paso.`, `There were more difficult moments (${hard}) than pleasant ones (${good}). Looking at it is already a step.`));
       const byBand = {}; L.forEach(c => { const b = band(+c.t.slice(11, 13) || 12); (byBand[b] = byBand[b] || {})[c.e] = (byBand[b][c.e] || 0) + 1 });
-      BANDS.forEach(([b]) => { if (byBand[b]) { const x = top(byBand[b])[0]; ins.push(`En la ${b}, lo más frecuente fue ${lc(x[0])} (${veces(x[1])}).`) } });
+      BANDS.forEach(([b]) => { if (byBand[b]) { const x = top(byBand[b])[0]; ins.push(LL(`En la ${b}, lo más frecuente fue ${lc(x[0])} (${veces(x[1])}).`, `In the ${BN[b]}, the most frequent was ${lc(x[0])} (${veces(x[1])}).`)) } });
       const hardDay = top(count(L.filter(c => HARD.includes(c.e)), c => DAYS[pd(c.t).getDay()]));
-      if (hardDay.length && hardDay[0][1] > 1) ins.push(`El ${hardDay[0][0]} fue el día con más emociones difíciles.`);
+      if (hardDay.length && hardDay[0][1] > 1) ins.push(LL(`El ${hardDay[0][0]} fue el día con más emociones difíciles.`, `${DN[hardDay[0][0]]} was the day with the most difficult emotions.`));
       const body = top(count(L.flatMap(c => c.b || []), x => x));
-      if (body.length) ins.push(`Donde más lo sentiste en el cuerpo: ${lc(body[0][0])}.`);
+      if (body.length) ins.push(LL(`Donde más lo sentiste en el cuerpo: ${lc(body[0][0])}.`, `Where you felt it most in your body: ${lc(body[0][0])}.`));
       const avg = L.reduce((s, c) => s + (+c.i || 3), 0) / L.length;
-      ins.push(`Intensidad promedio: ${st.INT[Math.round(avg) - 1].toLowerCase()}.`);
-      if (Lp.length) { const dlt = L.length - Lp.length; ins.push(dlt > 0 ? `Registraste ${dlt} más que la semana anterior.` : dlt < 0 ? `Registraste ${-dlt} menos que la semana anterior.` : 'Registraste lo mismo que la semana anterior.') }
+      ins.push(LL(`Intensidad promedio: ${st.INT[Math.round(avg) - 1].toLowerCase()}.`, `Average intensity: ${lc(st.INT[Math.round(avg) - 1])}.`));
+      if (Lp.length) { const dlt = L.length - Lp.length; ins.push(dlt > 0 ? LL(`Registraste ${dlt} más que la semana anterior.`, `You recorded ${dlt} more than the previous week.`) : dlt < 0 ? LL(`Registraste ${-dlt} menos que la semana anterior.`, `You recorded ${-dlt} fewer than the previous week.`) : LL('Registraste lo mismo que la semana anterior.', 'You recorded the same as the previous week.')) }
     }
-    if (nights) ins.push(`Hiciste ${nights} ${nights === 1 ? 'examen nocturno' : 'exámenes nocturnos'}.`);
+    if (nights) ins.push(LL(`Hiciste ${nights} ${nights === 1 ? 'examen nocturno' : 'exámenes nocturnos'}.`, `You did ${nights} nightly ${nights === 1 ? 'examination' : 'examinations'}.`));
     const words = top(count(L.flatMap(c => c.w || []), x => x)).slice(0, 6);
     const mx = Math.max(1, ...t.map(x => x[1]));
     const days = []; for (let i = 0; i < 7; i++) { const d = new Date(R[0]); d.setDate(d.getDate() + i); days.push(d) }
     const strip = days.map(d => { const k = st.dayKey(d), es = L.filter(x => x.t.startsWith(k)); return `<div><span>${'DLMXJVS'[d.getDay()]}</span>${es.slice(0, 6).map(x => `<i style="background:${st.ECOL[x.e] || '#999'}" title="${esc(x.e)}"></i>`).join('')}</div>` }).join('');
-    return st.head('Tu semana', `${dLabel(R[0])} al ${dLabel(R[1])}`, `<span class="chip">${L.length} ${L.length === 1 ? 'registro' : 'registros'}</span>`, 'var(--d1)', '#93a3ff', 52) +
+    return st.head('Tu semana', `${dLabel(R[0])} ${LL('al', 'to')} ${dLabel(R[1])}`, `<span class="chip">${L.length} ${L.length === 1 ? 'registro' : 'registros'}</span>`, 'var(--d1)', '#93a3ff', 52) +
       `<div class="body" style="--col:var(--c1)">
       <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn" type="button" id="wkPrev">← Semana anterior</button>${wk ? '<button class="btn" type="button" id="wkNext">Siguiente →</button>' : ''}</div>
       <div class="card"><p style="font:600 22px/1.25 Gelasio,Georgia,serif;margin:0">${esc(lead)}</p>

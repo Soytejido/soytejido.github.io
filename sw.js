@@ -1,5 +1,5 @@
-const V='soy-tejido-v5';
-const FILES=['./','index.html','extra.js','extra2.js','extra3.js','extra.css','fonts.css','fonts/Gelasio-500.woff2','fonts/NunitoSans-400.woff2','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon.png'];
+const V='soy-tejido-v6';
+const FILES=['./','index.html','i18n.js','en.js','extra.js','extra2.js','extra3.js','extra.css','fonts.css','fonts/Gelasio-500.woff2','fonts/NunitoSans-400.woff2','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const fresh=u=>/\.(html|js|css|json|webmanifest)$/.test(u.pathname)||u.pathname.endsWith('/');

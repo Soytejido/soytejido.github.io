@@ -67,3 +67,9 @@
  #printdoc .conf{color:#666;font-size:9.5pt}
  @page{margin:16mm}
 }
+/* accesibilidad */
+:focus-visible{outline:3px solid #f0c24a;outline-offset:2px}
+@media (prefers-contrast:more){:root{--soft:light-dark(#3a3248,#d8d2e6);--line:light-dark(#b9b0c6,#6a6080)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.skip{position:absolute;left:-9999px;top:0;z-index:80;background:#f0c24a;color:#221a3d;padding:10px 16px;border-radius:0 0 12px 0;font-weight:700}
+.skip:focus{left:0}
