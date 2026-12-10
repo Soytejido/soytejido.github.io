@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="extra.css">
+<script src="i18n.js"></script>
 <style>
 /* VOICE tender, calm but alive: a hand-woven workbook held in the hand
    IDEA a woven textile: every exercise is one thread; writing dyes it in its apartado's colour
@@ -262,6 +263,7 @@ body.night main{--col:#c6a2f2;padding:0}
 </style>
 </head>
 <body>
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Saltar al contenido</a>
 <header class="top">
   <a class="home" href="#inicio" aria-label="Ir al índice"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l12 12-12 12L1 13z" fill="#93a3ff"/><path d="M13 7l6 6-6 6-6-6z" fill="#ff7a9c"/><circle cx="13" cy="13" r="2.4" fill="#f0c24a"/></svg><h1>Soy Tejido</h1></a>
   <span class="save" id="save">Cargando…</span>
@@ -291,7 +293,7 @@ body.night main{--col:#c6a2f2;padding:0}
 </section>
 <div class="wrap">
   <nav class="idx" id="idx" aria-label="Índice"></nav>
-  <main id="main" hidden></main>
+  <main id="main" tabindex="-1" hidden></main>
 </div>
 <div class="pager" id="pager" hidden><a id="pv" href="#"></a><a id="nx" class="nx" href="#"></a></div>
 <nav class="tabs" id="tabs" aria-label="Secciones">
@@ -301,6 +303,9 @@ body.night main{--col:#c6a2f2;padding:0}
 </nav>
 <div class="toast2" id="toast" role="status" aria-live="polite"><i></i><span></span></div>
 <script src="extra.js"></script>
+<script src="extra2.js"></script>
+<script src="extra3.js"></script>
+<script src="extra4.js"></script>
 <script>
 {
 const AP=[
@@ -865,7 +870,7 @@ m.addEventListener('pointerdown',e=>{const f=e.target.closest('.frase');if(!f||e
 m.addEventListener('pointermove',e=>{if(!drag)return;drag.f.style.transform=`translate(${e.clientX-drag.x}px,${e.clientY-drag.y}px) rotate(${(e.clientX-drag.x)/20}deg)`;const b=$('bin').getBoundingClientRect(),over=e.clientX>b.left-10&&e.clientX<b.right+10&&e.clientY>b.top-10&&e.clientY<b.bottom+10;$('bin').classList.toggle('open',over)});
 const endDrag=e=>{if(!drag)return;const f=drag.f;drag=null;f.classList.remove('drag');const b=$('bin').getBoundingClientRect();if(e.type==='pointerup'&&e.clientX>b.left-10&&e.clientX<b.right+10&&e.clientY>b.top-10&&e.clientY<b.bottom+10)throwFrase(+f.dataset.fj,f);else{f.style.transition='transform .3s';f.style.transform='';setTimeout(()=>f.style.transition='',300);$('bin').classList.remove('open')}};
 m.addEventListener('pointerup',endDrag);m.addEventListener('pointercancel',endDrag);
-window.ST={D,A,LS,EXTRA,EMO,ECOL,INT,NIGHT,$,esc,toast,buzz,persist,show,head,checks,fmt,today,dayKey,streak,activeDays,done,filled,shape,get cur(){return cur},get doneN(){return doneSet.size}};
+window.ST={D,A,LS,EXTRA,VOZ,EMO,ECOL,INT,NIGHT,$,esc,toast,buzz,persist,show,head,checks,fmt,today,dayKey,streak,activeDays,done,filled,shape,get cur(){return cur},get doneN(){return doneSet.size}};
 addEventListener('hashchange',show);
 document.dispatchEvent(new Event('st:ready'));
 show();drawLoom();$('save').textContent='Guardado en este teléfono';

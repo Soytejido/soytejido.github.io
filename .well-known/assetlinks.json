@@ -1,5 +1,15 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {"namespace": "android_app", "package_name": "io.github.soytejido.twa",
-    "sha256_cert_fingerprints": ["EE:A5:D8:9D:AB:42:3E:7E:C7:38:B9:C6:5C:8A:C4:CA:E8:9B:31:84:27:5A:B7:A6:D8:20:07:F8:15:37:F5:34"]}
-}]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.soytejido.twa",
+      "sha256_cert_fingerprints": [
+        "EE:A5:D8:9D:AB:42:3E:7E:C7:38:B9:C6:5C:8A:C4:CA:E8:9B:31:84:27:5A:B7:A6:D8:20:07:F8:15:37:F5:34",
+        "75:BF:4C:10:EE:DD:76:6B:14:A6:4F:9B:73:D1:7B:E7:9C:D9:EB:5E:7A:80:F0:1A:C9:2E:6B:6C:A0:71:D8:B4"
+      ]
+    }
+  }
+]

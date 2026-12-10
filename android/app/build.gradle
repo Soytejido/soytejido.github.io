@@ -16,8 +16,14 @@ android {
       keyAlias 'soytejido'
       keyPassword 'soytejido-prueba'
     }
+    real {
+      storeFile file(System.getenv('KS_FILE') ?: '../prueba.keystore')
+      storePassword System.getenv('KS_PASS') ?: 'soytejido-prueba'
+      keyAlias 'soytejido'
+      keyPassword System.getenv('KS_PASS') ?: 'soytejido-prueba'
+    }
   }
-  buildTypes { release { minifyEnabled false; signingConfig signingConfigs.prueba } }
+  buildTypes { release { minifyEnabled false; signingConfig (System.getenv('KS_FILE') ? signingConfigs.real : signingConfigs.prueba) } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }

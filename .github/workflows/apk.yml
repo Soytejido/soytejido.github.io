@@ -15,17 +15,26 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
+      - name: Llave de firma real (si existe el secreto)
+        env:
+          KS_B64: ${{ secrets.SOYTEJIDO_KEYSTORE }}
+        run: |
+          if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"; echo "KS_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"; echo "FIRMA=real" >> "$GITHUB_ENV"; else echo "FIRMA=prueba" >> "$GITHUB_ENV"; fi
       - name: Compilar
-        run: gradle -p android assembleRelease --no-daemon
+        env:
+          KS_PASS: ${{ secrets.SOYTEJIDO_KEY_PASSWORD }}
+        run: gradle -p android assembleRelease bundleRelease --no-daemon
       - name: Renombrar
         run: cp android/app/build/outputs/apk/release/app-release.apk soy-tejido.apk
       - uses: actions/upload-artifact@v4
         with: { name: soy-tejido-apk, path: soy-tejido.apk }
+      - uses: actions/upload-artifact@v4
+        with: { name: soy-tejido-aab-para-play-store, path: android/app/build/outputs/bundle/release/app-release.aab }
       - name: Publicar en Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-prueba
           name: Soy Tejido · APK de prueba
-          body: "APK de prueba para Android. Descárgalo desde el celular y ábrelo para instalarlo."
+          body: "APK para Android (firma: ${{ env.FIRMA }}). Descárgalo desde el celular y ábrelo para instalarlo."
           files: soy-tejido.apk
           make_latest: true
