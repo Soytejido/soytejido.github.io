@@ -82,8 +82,8 @@ window.XHOME = window.XHOME || [];
 
   function vtext(v) { return Array.isArray(v) ? v.filter(Boolean).join(', ') : String(v ?? '').trim() }
   const P = (esc, s) => esc(s).replace(/\n/g, '<br>');
-  function activityHTML(a, esc, fmt) {
-    const o = S().D[a.id] || {}; let h = '';
+  function activityHTML(a, esc, fmt, DD) {
+    const o = (DD || S().D)[a.id] || {}; let h = '';
     a.b.forEach(b => {
       if ((b.t === 'q' || b.t === 'pick') && vtext(o[b.k])) h += `<p class="pq">${b.l}</p><p>${P(esc, vtext(o[b.k]))}</p>`;
       if (b.t === 'rep') (o[b.k] || []).forEach((e, j) => {
@@ -95,12 +95,12 @@ window.XHOME = window.XHOME || [];
     if (a.id === 'examen') return '';
     return h ? `<section><h2>${esc(a.title)}</h2><p class="pk">${esc(a.et)}</p>${h}</section>` : '';
   }
-  function buildPrint(parts, name) {
-    const st = S(), esc = st.esc, fmt = st.fmt; let h = '';
-    if (parts.includes('emociones')) { const L = st.checks(); if (L.length) h += `<section><h2>Registro de emociones</h2>${L.map(c => `<div class="pe"><p class="pd">${esc(fmt(c.t.slice(0, 10)))}, ${esc(c.t.slice(11))} · <b style="color:${st.ECOL[c.e] || '#333'}">${esc(c.e)}</b>${(c.w || []).length ? ' · ' + esc(c.w.join(', ')) : ''} · ${esc(st.INT[(c.i || 3) - 1])}</p>${(c.b || []).length ? `<p class="pq">En el cuerpo: ${esc(c.b.join(', '))}</p>` : ''}${c.n ? `<p>${P(esc, c.n)}</p>` : ''}</div>`).join('')}</section>` }
-    if (parts.includes('noches')) { const N = (st.D.examen || {}).noches || []; if (N.length) h += `<section><h2>Examen de conciencia nocturno</h2>${N.map(n => `<div class="pe"><p class="pd">${esc(fmt(n.d))}</p>${st.NIGHT.filter(q => q.k && vtext(n[q.k])).map(q => `<p class="pq">${q.x}</p><p>${P(esc, n[q.k])}</p>`).join('')}</div>`).join('')}</section>` }
-    [1, 2, 3].forEach(ap => { if (parts.includes('ap' + ap)) st.A.filter(a => a.ap === ap).forEach(a => h += activityHTML(a, esc, fmt)) });
-    if (parts.includes('ap3')) { const hu = (st.D.linea || {}).huellas || []; if (hu.length) h += `<section><h2>Mi línea de vida · huellas</h2>${hu.map(x => `<p>${esc(x.cuando || 's. f.')} · <b>${esc(x.que)}</b> · ${esc(x.int || '')}</p>`).join('')}</section>` }
+  function buildPrint(parts, name, src) {
+    const st = S(), esc = st.esc, fmt = st.fmt, DD = (src && src.D) || st.D; let h = '';
+    if (parts.includes('emociones')) { const L = (DD.checkin || {}).list || []; if (L.length) h += `<section><h2>Registro de emociones</h2>${L.map(c => `<div class="pe"><p class="pd">${esc(fmt(c.t.slice(0, 10)))}, ${esc(c.t.slice(11))} · <b style="color:${st.ECOL[c.e] || '#333'}">${esc(c.e)}</b>${(c.w || []).length ? ' · ' + esc(c.w.join(', ')) : ''} · ${esc(st.INT[(c.i || 3) - 1])}</p>${(c.b || []).length ? `<p class="pq">En el cuerpo: ${esc(c.b.join(', '))}</p>` : ''}${c.n ? `<p>${P(esc, c.n)}</p>` : ''}</div>`).join('')}</section>` }
+    if (parts.includes('noches')) { const N = (DD.examen || {}).noches || []; if (N.length) h += `<section><h2>Examen de conciencia nocturno</h2>${N.map(n => `<div class="pe"><p class="pd">${esc(fmt(n.d))}</p>${st.NIGHT.filter(q => q.k && vtext(n[q.k])).map(q => `<p class="pq">${q.x}</p><p>${P(esc, n[q.k])}</p>`).join('')}</div>`).join('')}</section>` }
+    [1, 2, 3].forEach(ap => { if (parts.includes('ap' + ap)) st.A.filter(a => a.ap === ap).forEach(a => h += activityHTML(a, esc, fmt, DD)) });
+    if (parts.includes('ap3')) { const hu = (DD.linea || {}).huellas || []; if (hu.length) h += `<section><h2>Mi línea de vida · huellas</h2>${hu.map(x => `<p>${esc(x.cuando || 's. f.')} · <b>${esc(x.que)}</b> · ${esc(x.int || '')}</p>`).join('')}</section>` }
     const d = new Date().toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
     return `<header><svg width="40" height="40" viewBox="0 0 26 26"><path d="M13 1l12 12-12 12L1 13z" fill="#3346a8"/><path d="M13 7l6 6-6 6-6-6z" fill="#c4234f"/><circle cx="13" cy="13" r="2.4" fill="#b07800"/></svg><h1>Soy Tejido · Mi bitácora emocional</h1><p>${name ? esc(name) + ' · ' : ''}${esc(d)}</p><p class="conf">Documento personal y confidencial.</p></header>` + (h || '<p>No hay nada escrito todavía en las partes elegidas.</p>');
   }
@@ -117,5 +117,6 @@ window.XHOME = window.XHOME || [];
     try { window.print() } catch (err) { done(); S().toast('Este teléfono no permite imprimir desde aquí', '#ff7a9c') }
   });
 
+  window.XP = { buildPrint, PARTS };
   window.XHOME.push(['semana', 'Tu semana', 'var(--c1)'], ['exportar', 'Exportar en PDF', 'var(--c3)']);
 })();

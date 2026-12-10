@@ -3,7 +3,7 @@
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const set = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
   let lang = get('soytejido-lang');
-  if (!lang) lang = /^en/i.test(navigator.language || '') ? 'en' : 'es';
+  if (lang !== 'en') lang = 'es';
   window.LANG = lang;
   window.L = (es, en) => lang === 'en' ? en : es;
   document.documentElement.lang = lang;

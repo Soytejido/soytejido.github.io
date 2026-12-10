@@ -304,6 +304,7 @@ body.night main{--col:#c6a2f2;padding:0}
 <script src="extra.js"></script>
 <script src="extra2.js"></script>
 <script src="extra3.js"></script>
+<script src="extra4.js"></script>
 <script>
 {
 const AP=[
@@ -868,7 +869,7 @@ m.addEventListener('pointerdown',e=>{const f=e.target.closest('.frase');if(!f||e
 m.addEventListener('pointermove',e=>{if(!drag)return;drag.f.style.transform=`translate(${e.clientX-drag.x}px,${e.clientY-drag.y}px) rotate(${(e.clientX-drag.x)/20}deg)`;const b=$('bin').getBoundingClientRect(),over=e.clientX>b.left-10&&e.clientX<b.right+10&&e.clientY>b.top-10&&e.clientY<b.bottom+10;$('bin').classList.toggle('open',over)});
 const endDrag=e=>{if(!drag)return;const f=drag.f;drag=null;f.classList.remove('drag');const b=$('bin').getBoundingClientRect();if(e.type==='pointerup'&&e.clientX>b.left-10&&e.clientX<b.right+10&&e.clientY>b.top-10&&e.clientY<b.bottom+10)throwFrase(+f.dataset.fj,f);else{f.style.transition='transform .3s';f.style.transform='';setTimeout(()=>f.style.transition='',300);$('bin').classList.remove('open')}};
 m.addEventListener('pointerup',endDrag);m.addEventListener('pointercancel',endDrag);
-window.ST={D,A,LS,EXTRA,EMO,ECOL,INT,NIGHT,$,esc,toast,buzz,persist,show,head,checks,fmt,today,dayKey,streak,activeDays,done,filled,shape,get cur(){return cur},get doneN(){return doneSet.size}};
+window.ST={D,A,LS,EXTRA,VOZ,EMO,ECOL,INT,NIGHT,$,esc,toast,buzz,persist,show,head,checks,fmt,today,dayKey,streak,activeDays,done,filled,shape,get cur(){return cur},get doneN(){return doneSet.size}};
 addEventListener('hashchange',show);
 document.dispatchEvent(new Event('st:ready'));
 show();drawLoom();$('save').textContent='Guardado en este teléfono';

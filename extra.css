@@ -73,3 +73,10 @@
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .skip{position:absolute;left:-9999px;top:0;z-index:80;background:#f0c24a;color:#221a3d;padding:10px 16px;border-radius:0 0 12px 0;font-weight:700}
 .skip:focus{left:0}
+.shared h1{font:600 24px/1.15 Gelasio,Georgia,serif;margin:8px 0 4px}
+.shared h2{font:600 20px/1.2 Gelasio,Georgia,serif;margin:20px 0 4px}
+.shared .pk,.shared .conf{color:var(--soft);font-size:14px}
+.shared .pq{font-weight:700;margin:10px 0 0}
+.shared .pe{border-left:3px solid var(--c0);padding-left:12px;margin:12px 0}
+.shared .pd{font-weight:700}
+.shared header{border-bottom:2px solid var(--line);padding-bottom:10px}
