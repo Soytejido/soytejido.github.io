@@ -914,5 +914,24 @@ show();drawLoom();$('save').textContent='Guardado en este teléfono';
 }
 }
 </script>
+<script>
+/* Contador anónimo de visitas (GoatCounter): sin cookies, sin nombres y sin nada de lo que la persona escribe. */
+window.goatcounter={no_onload:true};
+{
+ const ok=()=>window.goatcounter&&typeof goatcounter.count==='function';
+ const q=[];const send=o=>{if(ok())try{goatcounter.count(o)}catch(e){}else q.push(o)};
+ const page=()=>{const h=(location.hash||'').replace('#','').toLowerCase();return '/'+(/^[a-z0-9-]{1,40}$/.test(h)?h:'')};
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const ev=(name,title)=>send({path:name,title:title,event:true});
+ const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://soytejido.goatcounter.com/count';
+ s.onload=()=>{q.splice(0).forEach(o=>{try{goatcounter.count(o)}catch(e){}})};
+ document.body.appendChild(s);
+ send({path:page()});
+ ev(standalone?'abre-app-instalada':'abre-en-navegador',standalone?'Abre la app instalada':'Abre en el navegador');
+ addEventListener('hashchange',()=>send({path:page()}));
+ addEventListener('appinstalled',()=>ev('instalada','Instaló la app'));
+ const b=document.getElementById('doExport');if(b)b.addEventListener('click',()=>ev('copia-guardada','Guardó una copia'));
+}
+</script>
 </body>
 </html>
