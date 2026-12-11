@@ -1,13 +1,19 @@
 /* © 2026 Adrián Herrera. Todos los derechos reservados. Soy Tejido by Adrián Herrera. Prohibida su copia, modificación o redistribución sin autorización escrita. Ver LICENSE. */
-/* Soy Tejido · idioma (español / inglés) y accesibilidad (tamaño de letra). Se carga primero. */
+/* Soy Tejido · idioma (español / inglés / portugués) y accesibilidad (tamaño de letra). Se carga primero. */
 (function () {
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const set = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
+  const LANGS = ['es', 'en', 'pt'];
   let lang = get('soytejido-lang');
-  if (lang !== 'en') lang = 'es';
+  if (!LANGS.includes(lang)) {
+    // sin elección guardada: portugués si el teléfono está en portugués; si no, español
+    const nl = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    lang = /^pt\b/i.test(nl) ? 'pt' : 'es';
+  }
   window.LANG = lang;
-  window.L = (es, en) => lang === 'en' ? en : es;
-  document.documentElement.lang = lang;
+  // L(es, en, pt): en portugués usa el tercer texto o lo busca en pt.js por el texto en español
+  window.L = (es, en, pt) => lang === 'en' ? en : lang === 'pt' ? (pt != null ? pt : (((window.PT || {}).ui || {})[es] || es)) : es;
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
 
   /* Tamaño de letra */
   const SIZES = { normal: 1, grande: 1.15, 'muy-grande': 1.3 };
@@ -15,10 +21,13 @@
   applySize(get('soytejido-letra') || 'normal');
 
   if (lang === 'en') document.write('<script src="en.js"><\/script>');
+  if (lang === 'pt') document.write('<script src="pt.js"><\/script>');
+  const DICT = () => (lang === 'pt' ? window.PT : window.EN) || {};
+  const LOC = lang === 'pt' ? 'pt-BR' : 'en-US';
 
   function translator() {
-    const D = (window.EN || {}).ui || {}, C = (window.EN || {}).content || {};
-    const WD = { D: 'S', L: 'M', M: 'T', X: 'W', J: 'T', V: 'F', S: 'S' };
+    const D = DICT().ui || {}, C = DICT().content || {};
+    const WD = lang === 'pt' ? { D: 'D', L: 'S', M: 'T', X: 'Q', J: 'Q', V: 'S', S: 'S' } : { D: 'S', L: 'M', M: 'T', X: 'W', J: 'T', V: 'F', S: 'S' };
     const pat = s => s.replace(/\d+/g, '#');
     function T(s, el) {
       if (!s) return null;
@@ -48,6 +57,7 @@
         if (r && r !== v.trim()) node.nodeValue = v.replace(v.trim(), r);
         return;
       }
+      if (node.nodeType === 1 && node.tagName === 'TEXTAREA') { const v = node.getAttribute('placeholder'), r = v && T(v); if (r) node.setAttribute('placeholder', r); return }
       if (node.nodeType !== 1 || skip(node)) return;
       ['placeholder', 'aria-label', 'title'].forEach(a => { const v = node.getAttribute(a); if (v) { const r = T(v); if (r) node.setAttribute(a, r) } });
       node.childNodes.forEach(tx);
@@ -60,18 +70,18 @@
     window.T = T;
   }
 
-  if (lang === 'en') {
-    // fechas en inglés aunque el código pida 'es'
+  if (lang !== 'es') {
+    // fechas en el idioma elegido aunque el código pida 'es'
     const tl = Date.prototype.toLocaleDateString, ts = Date.prototype.toLocaleString;
-    Date.prototype.toLocaleDateString = function (l, o) { return tl.call(this, l === 'es' ? 'en-US' : l, o) };
-    Date.prototype.toLocaleString = function (l, o) { return ts.call(this, l === 'es' ? 'en-US' : l, o) };
-    // la voz lee en inglés
+    Date.prototype.toLocaleDateString = function (l, o) { return tl.call(this, l === 'es' ? LOC : l, o) };
+    Date.prototype.toLocaleString = function (l, o) { return ts.call(this, l === 'es' ? LOC : l, o) };
+    // la voz lee en el idioma elegido
     try {
       const d = Object.getOwnPropertyDescriptor(SpeechSynthesisUtterance.prototype, 'lang');
-      if (d && d.set) Object.defineProperty(SpeechSynthesisUtterance.prototype, 'lang', { get: d.get, set(v) { d.set.call(this, /^es/.test(v) ? 'en-US' : v) }, configurable: true });
+      if (d && d.set) Object.defineProperty(SpeechSynthesisUtterance.prototype, 'lang', { get: d.get, set(v) { d.set.call(this, /^es/.test(v) ? LOC : v) }, configurable: true });
     } catch (e) {}
     document.addEventListener('st:ready', () => {
-      const C = (window.EN || {}).content || {}, tr = s => (typeof s === 'string' && C[s]) || s;
+      const C = DICT().content || {}, tr = s => (typeof s === 'string' && C[s]) || s;
       window.ST.A.forEach(a => {
         a.title = tr(a.title); a.et = tr(a.et);
         a.b.forEach(b => {
@@ -90,9 +100,9 @@
     const close = document.getElementById('shClose').closest('.row');
     const d = document.createElement('div');
     const cur = get('soytejido-letra') || 'normal';
-    d.innerHTML = `<h4>${L('Idioma', 'Language')}</h4><div class="chips" role="radiogroup">${[['es', 'Español'], ['en', 'English']].map(([k, l]) => `<label><input type="radio" name="lang" value="${k}" ${k === lang ? 'checked' : ''}>${l}</label>`).join('')}</div>
-      ${lang === 'en' ? '<p class="note">Preliminary translation of the original Spanish journal.</p>' : ''}
-      <h4>${L('Tamaño de letra', 'Text size')}</h4><div class="chips" role="radiogroup">${[['normal', L('Normal', 'Normal')], ['grande', L('Grande', 'Large')], ['muy-grande', L('Muy grande', 'Extra large')]].map(([k, l]) => `<label><input type="radio" name="letra" value="${k}" ${k === cur ? 'checked' : ''}>${l}</label>`).join('')}</div>`;
+    d.innerHTML = `<h4>${L('Idioma', 'Language', 'Idioma')}</h4><div class="chips" role="radiogroup">${[['es', 'Español'], ['en', 'English'], ['pt', 'Português']].map(([k, l]) => `<label><input type="radio" name="lang" value="${k}" ${k === lang ? 'checked' : ''}>${l}</label>`).join('')}</div>
+      ${lang === 'en' ? '<p class="note">Preliminary translation of the original Spanish journal.</p>' : lang === 'pt' ? '<p class="note">Tradução preliminar da bitácora original em espanhol.</p>' : ''}
+      <h4>${L('Tamaño de letra', 'Text size', 'Tamanho da letra')}</h4><div class="chips" role="radiogroup">${[['normal', L('Normal', 'Normal', 'Normal')], ['grande', L('Grande', 'Large', 'Grande')], ['muy-grande', L('Muy grande', 'Extra large', 'Muito grande')]].map(([k, l]) => `<label><input type="radio" name="letra" value="${k}" ${k === cur ? 'checked' : ''}>${l}</label>`).join('')}</div>`;
     const slot = document.getElementById('slotLang'); slot ? slot.appendChild(d) : sh.firstElementChild.insertBefore(d, close);
     d.addEventListener('change', e => {
       if (e.target.name === 'lang') { set('soytejido-lang', e.target.value); location.reload() }

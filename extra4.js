@@ -169,7 +169,7 @@ window.XHOME = window.XHOME || [];
 
   /* ---------- 7. Voz del autor en las lecturas ---------- */
   document.addEventListener('st:ready', () => {
-    if (window.LANG === 'en') return;
+    if (window.LANG !== 'es') return;
     fetch('audio/voces.json').then(r => r.ok ? r.json() : {}).then(m => { Object.entries(m || {}).forEach(([id, f]) => { if (/^[a-z0-9-]+$/.test(id) && /^[a-z0-9-]+\.mp3$/.test(f)) S().VOZ[id] = 'audio/' + f }) }).catch(() => {});
   });
 
