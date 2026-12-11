@@ -34,7 +34,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-prueba
-          name: Soy Tejido · APK de prueba
+          name: Sentir+ · APK para Android
           body: "APK para Android (firma: ${{ env.FIRMA }}). Descárgalo desde el celular y ábrelo para instalarlo."
           files: soy-tejido.apk
           make_latest: true

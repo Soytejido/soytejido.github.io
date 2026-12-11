@@ -1,4 +1,4 @@
-/* Soy Tejido · idioma (español / inglés) y accesibilidad (tamaño de letra). Se carga primero. */
+/* Sentir+ · idioma (español / inglés) y accesibilidad (tamaño de letra). Se carga primero. */
 (function () {
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const set = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };

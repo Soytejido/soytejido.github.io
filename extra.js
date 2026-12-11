@@ -1,4 +1,4 @@
-/* Soy Tejido · funciones extra (se carga antes del guion principal).
+/* Sentir+ · funciones extra (se carga antes del guion principal).
    Ayuda en crisis, bloqueo con PIN o huella, bienvenida. Usa window.ST, que el guion principal publica. */
 window.XV = window.XV || {};
 (function () {
@@ -22,7 +22,7 @@ window.XV = window.XV || {};
   XV.ayuda = () => S().head('Estamos contigo', 'Si estás en crisis', '<span class="chip">Pedir ayuda es un acto de cuidado</span>', 'var(--d2)', '#ff7a9c', 13) +
     `<div class="body" style="--col:var(--c2)"><div class="card"><p>Si piensas en hacerte daño o sientes que ya no puedes sostenerte, no tienes que pasar por esto a solas. Hay personas preparadas para escucharte ahora mismo.</p>${HELP}</div>
     <div class="card"><h4>Mientras tanto</h4><ol class="steps"><li>Aléjate de cualquier cosa con la que puedas hacerte daño.</li><li>Busca un lugar donde haya otra persona.</li><li>Respira despacio: inhala por la nariz y suelta el aire más lento de lo que entró.</li><li>Recuerda: lo que sientes ahora es muy intenso, y también puede cambiar.</li></ol></div>
-    <p class="note">Soy Tejido es una bitácora de acompañamiento. No reemplaza la atención de un profesional de la salud mental.</p></div>`;
+    <p class="note">Sentir+ es una bitácora de acompañamiento. No reemplaza la atención de un profesional de la salud mental.</p></div>`;
 
   const RISK = ['no quiero vivir', 'no quiero seguir viviendo', 'quiero morir', 'quisiera morir', 'me quiero morir', 'quiero morirme', 'deseo morir', 'matarme', 'me voy a matar', 'suicid',
     'quitarme la vida', 'acabar con mi vida', 'terminar con mi vida', 'acabar con todo', 'no vale la pena vivir', 'mejor estar muert', 'mejor muert', 'ojala no despertar', 'no despertar nunca',
@@ -55,7 +55,7 @@ window.XV = window.XV || {};
   async function hash(pin, salt) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin)); return b64(d) }
   const bioOK = async () => { try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) } catch (e) { return false } };
   async function bioCreate() {
-    const c = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Soy Tejido' }, user: { id: rnd(16), name: 'soytejido', displayName: 'Soy Tejido' },
+    const c = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Sentir+' }, user: { id: rnd(16), name: 'soytejido', displayName: 'Sentir+' },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000, attestation: 'none' } });
     return b64(c.rawId);
   }
@@ -184,11 +184,11 @@ window.XV = window.XV || {};
       $('onbArt').innerHTML = ART[step];
       const dots = `<div class="dots" aria-label="Paso ${step + 1} de 3">${[0, 1, 2].map(i => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div>`;
       const nav = (next, label) => `<div class="xrow">${step ? '<button class="xb" type="button" data-b>Atrás</button>' : ''}<button class="xb pri" type="button" ${next}>${label}</button></div>`;
-      if (step === 0) $('onbTx').innerHTML = dots + `<h3 id="onbT">Te damos la bienvenida a Soy Tejido</h3><p>Una bitácora emocional para conocerte, sentir sin juzgarte y escribir tu propia historia.</p><p class="note">Cada ejercicio que haces es un hilo. Con el tiempo, tus hilos forman un tejido: el tuyo.</p>` + nav('data-n', 'Siguiente');
+      if (step === 0) $('onbTx').innerHTML = dots + `<h3 id="onbT">Te damos la bienvenida a Sentir+</h3><p>La bitácora emocional de Adrián Herrera para conocerte, sentir sin juzgarte y escribir tu propia historia.</p><p class="note">Cada ejercicio que haces es un hilo. Con el tiempo, tus hilos forman un tejido: el tuyo.</p>` + nav('data-n', 'Siguiente');
       if (step === 1) $('onbTx').innerHTML = dots + `<h3 id="onbT">Cómo se usa</h3><ol class="steps"><li><b>Día a Día:</b> hábitos y las cinco habilidades emocionales.</li><li><b>Sentir:</b> obstáculos y permiso para sentir.</li><li><b>Biografía Emocional:</b> tus orígenes, heridas y fortalezas.</li></ol><p class="note">Además: la rueda para registrar cómo te sientes, la respiración guiada y el examen nocturno. Lo que escribes se guarda solo en este teléfono.</p>` + nav('data-n', 'Siguiente');
       if (step === 2) $('onbTx').innerHTML = dots + `<h3 id="onbT">¿Qué te trae por aquí?</h3><p class="note">Elige lo que quieras. Solo sirve para sugerirte por dónde empezar y no sale de tu teléfono.</p>
         <div class="mot">${MOT.map(([k, l]) => `<label><input type="checkbox" value="${k}" ${motives().includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
-        <p class="note" style="margin-top:12px">Soy Tejido acompaña, pero no reemplaza la ayuda de un profesional. Si estás en crisis, toca <a href="#ayuda" data-x>aquí</a>.</p>
+        <p class="note" style="margin-top:12px">Sentir+ acompaña, pero no reemplaza la ayuda de un profesional. Si estás en crisis, toca <a href="#ayuda" data-x>aquí</a>.</p>
         <div class="xrow">${lockCfg() ? '' : '<button class="xb" type="button" data-pin>Proteger con PIN</button>'}<button class="xb pri" type="button" data-go>Empezar</button></div>`;
       const f = o.querySelector('[data-n],[data-go]'); f && f.focus();
     };

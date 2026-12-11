@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Soy Tejido</title>
+<title>Sentir+ by Adrián Herrera</title>
 <meta name="description" content="Bitácora emocional interactiva: lecturas, ejercicios, rueda de emociones, respiración guiada y examen nocturno.">
 <meta name="theme-color" content="#221a3d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Soy Tejido">
+<meta name="apple-mobile-web-app-title" content="Sentir+">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top{position:sticky;top:0;z-index:6;background:var(--night);color:#fff;padding:8px max(16px,env(safe-area-inset-left)) 8px;padding-top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
 .top .home{padding:6px 4px;min-height:44px;display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
 .top .home svg{width:26px;height:26px;flex:none}
-.top h1{font:600 20px/1.1 Gelasio,Georgia,serif;margin:0}
+.top h1{font:600 20px/1.1 Gelasio,Georgia,serif;margin:0}.top h1 small{display:block;font:600 11px/1.2 "Nunito Sans",system-ui,sans-serif;color:#cfc6ea;letter-spacing:.02em;margin-top:2px}
 .save{margin-left:auto;font-size:13px;color:#cfc6ea;white-space:nowrap}
 .hero{background:var(--night);color:#fff;padding:6px max(16px,5vw) 22px;position:relative;overflow:hidden}
 .hero h2{font:600 clamp(34px,8vw,52px)/1.05 Gelasio,Georgia,serif;letter-spacing:-.02em;margin:10px 0 4px}
@@ -265,19 +265,19 @@ body.night main{--col:#c6a2f2;padding:0}
 <body>
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Saltar al contenido</a>
 <header class="top">
-  <a class="home" href="#inicio" aria-label="Ir al índice"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l12 12-12 12L1 13z" fill="#93a3ff"/><path d="M13 7l6 6-6 6-6-6z" fill="#ff7a9c"/><circle cx="13" cy="13" r="2.4" fill="#f0c24a"/></svg><h1>Soy Tejido</h1></a>
+  <a class="home" href="#inicio" aria-label="Ir al índice"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l12 12-12 12L1 13z" fill="#93a3ff"/><path d="M13 7l6 6-6 6-6-6z" fill="#ff7a9c"/><circle cx="13" cy="13" r="2.4" fill="#f0c24a"/></svg><h1>Sentir+<small>by Adrián Herrera</small></h1></a>
   <span class="save" id="save">Cargando…</span>
   <button class="mbtn" id="appBtn" type="button" aria-label="Instalar y copia de seguridad"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="appLbl">App</span></button>
 </header>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div>
- <h3 id="shT">Soy Tejido en tu teléfono</h3>
+ <h3 id="shT">Sentir+ en tu teléfono</h3>
  <div id="shInst">
   <p id="shOk" class="note" hidden>Ya estás usando la app instalada. Funciona también sin internet.</p>
   <div id="shAnd"><h4>Android (Chrome)</h4>
    <div class="row" id="shNative" hidden><button class="b pri" id="doInstall" type="button">Instalar ahora</button></div>
    <ol><li>Toca el menú <b>⋮</b> arriba a la derecha.</li><li>Elige <b>Instalar aplicación</b> o <b>Agregar a pantalla de inicio</b>.</li><li>Confirma. El icono aparece junto a tus otras apps.</li></ol></div>
   <div id="shIos"><h4>iPhone (Safari)</h4>
-   <p class="note">En iPhone no se descarga ningún archivo: la app se agrega a tu pantalla de inicio desde Safari.</p><ol><li>Abre <b>soytejido.github.io</b> en <b>Safari</b>. Si lo abriste desde WhatsApp o Instagram, toca el menú (⋯ o la brújula) y elige <b>Abrir en Safari</b>.</li><li>Toca el botón <b>Compartir</b> <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5v10h14V11h-1" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg> (el cuadrado con la flecha hacia arriba). Si no lo ves, toca primero la barra de abajo.</li><li>Baja en la lista y elige <b>Agregar a pantalla de inicio</b>. Si no aparece, toca <b>Editar acciones</b> para agregarlo.</li><li>Toca <b>Agregar</b>. El icono de Soy Tejido queda junto a tus apps.</li></ol></div>
+   <p class="note">En iPhone no se descarga ningún archivo: la app se agrega a tu pantalla de inicio desde Safari.</p><ol><li>Abre <b>soytejido.github.io</b> en <b>Safari</b>. Si lo abriste desde WhatsApp o Instagram, toca el menú (⋯ o la brújula) y elige <b>Abrir en Safari</b>.</li><li>Toca el botón <b>Compartir</b> <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5v10h14V11h-1" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg> (el cuadrado con la flecha hacia arriba). Si no lo ves, toca primero la barra de abajo.</li><li>Baja en la lista y elige <b>Agregar a pantalla de inicio</b>. Si no aparece, toca <b>Editar acciones</b> para agregarlo.</li><li>Toca <b>Agregar</b>. El icono de Sentir+ queda junto a tus apps.</li></ol></div>
  </div>
  <h4>Copia de seguridad</h4>
  <p class="note">Lo que escribes se guarda solo en este teléfono. Guarda una copia de vez en cuando, y úsala para pasar tu bitácora a otro teléfono.</p>
@@ -913,13 +913,13 @@ show();drawLoom();$('save').textContent='Guardado en este teléfono';
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   const name=`soy-tejido-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
-  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Copia de Soy Tejido'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Copia de Sentir+'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Copia guardada')});
  $('doImport').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());if(!j||j.app!=='soy-tejido'||!j.datos)throw 0;
    Object.entries(j.datos).forEach(([k,v])=>{if(k.startsWith(LS)&&typeof v==='string')localStorage.setItem(k,v)});
-   toast('Copia restaurada');setTimeout(()=>location.reload(),900)}catch(err){toast('Ese archivo no es una copia de Soy Tejido','#ff7a9c')}});
+   toast('Copia restaurada');setTimeout(()=>location.reload(),900)}catch(err){toast('Ese archivo no es una copia de Sentir+','#ff7a9c')}});
 }
 }
 </script>

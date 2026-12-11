@@ -1,4 +1,4 @@
-/* Soy Tejido · copia cifrada (para guardar en tu nube), modo terapeuta (#compartir y #terapeuta),
+/* Sentir+ · copia cifrada (para guardar en tu nube), modo terapeuta (#compartir y #terapeuta),
    recordatorios en el calendario (#recordatorios) y voz del autor (audio/voces.json). Se carga antes del guion principal. */
 window.XV = window.XV || {};
 window.XHOME = window.XHOME || [];
@@ -54,7 +54,7 @@ window.XHOME = window.XHOME || [];
     $('doSeal').addEventListener('click', async () => {
       const p = await ask(LL('Copia cifrada', 'Encrypted copy'), LL('Elige una contraseña para proteger tu copia.', 'Choose a password to protect your copy.'), true); if (!p) return;
       const box = await seal({ datos: allData(), fecha: new Date().toString() }, p, 'backup');
-      if (await giveFile(stampName('soy-tejido-cifrada'), box, 'Soy Tejido')) { S().toast(LL('Copia cifrada lista', 'Encrypted copy ready'), '#c6a2f2'); window.XT.gc('copia-cifrada', 'Guardó una copia cifrada') }
+      if (await giveFile(stampName('soy-tejido-cifrada'), box, 'Sentir+')) { S().toast(LL('Copia cifrada lista', 'Encrypted copy ready'), '#c6a2f2'); window.XT.gc('copia-cifrada', 'Guardó una copia cifrada') }
     });
     // restaurar: también acepta copias cifradas (se intercepta antes del manejador original)
     imp.addEventListener('change', async e => {
@@ -75,7 +75,7 @@ window.XHOME = window.XHOME || [];
     <h4>${LL('¿Qué quieres compartir?', 'What do you want to share?')}</h4><div class="chips" id="shParts" style="flex-direction:column;align-items:flex-start">${(window.XP ? XP.PARTS : []).map(([k, l]) => `<label><input type="checkbox" value="${k}" ${k === 'emociones' ? 'checked' : ''}>${l}</label>`).join('')}</div>
     <label class="q" for="shName">${LL('Tu nombre (opcional)', 'Your name (optional)')}</label><input type="text" id="shName" autocomplete="name">
     <div class="row"><button class="btn fill" type="button" id="shGo">${LL('Crear archivo para mi terapeuta', 'Create file for my therapist')}</button></div>
-    <div id="shOut"></div><p class="note">${LL('El archivo no pasa por ningún servidor de Soy Tejido. Sin el código no se puede abrir.', 'The file does not go through any Soy Tejido server. Without the code it cannot be opened.')}</p></div>
+    <div id="shOut"></div><p class="note">${LL('El archivo no pasa por ningún servidor de Sentir+. Sin el código no se puede abrir.', 'The file does not go through any Sentir+ server. Without the code it cannot be opened.')}</p></div>
     <div class="card"><h4>${LL('¿Eres terapeuta?', 'Are you a therapist?')}</h4><p class="note">${LL('Abre aquí el archivo que te envió tu paciente.', 'Open the file your client sent you here.')}</p><a class="btn" href="#terapeuta" style="display:inline-flex;align-items:center;text-decoration:none">${LL('Abrir un archivo compartido', 'Open a shared file')}</a></div></div>`;
   XV.terapeuta = () => S().head(LL('Modo terapeuta', 'Therapist mode'), LL('Leer lo que me compartieron', 'Read what was shared with me'), `<span class="chip">${LL('Solo en este teléfono', 'Only on this phone')}</span>`, 'var(--d1)', '#93a3ff', 73) +
     `<div class="body" style="--col:var(--c1)"><div class="card"><label class="q" for="thFile">${LL('Archivo recibido', 'File received')}</label><input type="file" id="thFile" accept=".json,application/json">
@@ -93,7 +93,7 @@ window.XHOME = window.XHOME || [];
       if (parts.includes('ap3') && SD.linea) D.linea = SD.linea;
       const c = code(), box = await seal({ parts, name: ($('shName').value || '').trim().slice(0, 80), D, fecha: new Date().toString() }, c, 'share');
       $('shOut').innerHTML = `<div class="card" style="margin:12px 0;background:var(--night);color:#fff"><small>${LL('Código para tu terapeuta', 'Code for your therapist')}</small><p style="font:800 28px/1.2 'Nunito Sans',sans-serif;letter-spacing:.08em;margin:6px 0" data-user>${c}</p><small>${LL('Anótalo. No se vuelve a mostrar.', "Write it down. It won't be shown again.")}</small></div>`;
-      await giveFile(stampName('soy-tejido-para-terapeuta'), box, 'Soy Tejido'); window.XT.gc('compartir-terapeuta', 'Compartió con su terapeuta');
+      await giveFile(stampName('soy-tejido-para-terapeuta'), box, 'Sentir+'); window.XT.gc('compartir-terapeuta', 'Compartió con su terapeuta');
     }
     if (e.target.id === 'thGo') {
       const f = $('thFile').files[0], c = ($('thCode').value || '').trim().toUpperCase().replace(/\s/g, '');
@@ -116,7 +116,7 @@ window.XHOME = window.XHOME || [];
   /* ---------- 4. Recordatorios en el calendario ---------- */
   XV.recordatorios = () => S().head(LL('Para no olvidarlo', 'So you don\'t forget'), LL('Recordatorios', 'Reminders'), `<span class="chip">${LL('En el calendario de tu teléfono', "In your phone's calendar")}</span>`, 'var(--d0)', '#c6a2f2', 33) +
     `<div class="body" style="--col:var(--c0)"><div class="card"><p>${LL('Crea un recordatorio diario en el calendario de tu teléfono. Te avisará a la hora que elijas, aunque la app esté cerrada.', 'Create a daily reminder in your phone calendar. It will notify you at the time you choose, even when the app is closed.')}</p>
-    ${[['dia', LL('Registro del día', 'Daily check-in'), '09:00', LL('¿Cómo te sientes hoy? Registra tu emoción en Soy Tejido.', 'How do you feel today? Record your emotion in Soy Tejido.'), 'hoy'], ['noche', LL('Examen nocturno', 'Nightly examination'), '21:30', LL('Es hora de tu examen de conciencia en Soy Tejido.', 'Time for your examination of conscience in Soy Tejido.'), 'noche']]
+    ${[['dia', LL('Registro del día', 'Daily check-in'), '09:00', LL('¿Cómo te sientes hoy? Registra tu emoción en Sentir+.', 'How do you feel today? Record your emotion in Sentir+.'), 'hoy'], ['noche', LL('Examen nocturno', 'Nightly examination'), '21:30', LL('Es hora de tu examen de conciencia en Sentir+.', 'Time for your examination of conscience in Sentir+.'), 'noche']]
       .map(([k, t, h, d, hash]) => `<div class="card" style="margin:12px 0"><h4>${t}</h4><label class="q" for="rt-${k}">${LL('Hora', 'Time')}</label><input type="time" id="rt-${k}" value="${h}" style="max-width:9em"><div class="row"><button class="btn fill" type="button" data-ics="${k}" data-t="${S().esc(t)}" data-d="${S().esc(d)}" data-h="${hash}">${LL('Añadir a mi calendario', 'Add to my calendar')}</button></div></div>`).join('')}
     <p class="note">${LL('Se abre un archivo de calendario: elige tu app de calendario y guarda el evento. Para quitarlo, bórralo desde el calendario.', 'A calendar file opens: choose your calendar app and save the event. To remove it, delete it from the calendar.')}</p></div></div>`;
   document.addEventListener('click', async e => {
@@ -124,8 +124,8 @@ window.XHOME = window.XHOME || [];
     const [hh, mm] = ($('rt-' + b.dataset.ics).value || '09:00').split(':'), d = new Date(), z = n => String(n).padStart(2, '0');
     const dt = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}T${hh}${mm}00`, uid = 'soytejido-' + b.dataset.ics + '-' + Date.now() + '@soytejido.github.io';
     const esc = s => s.replace(/[,;\\]/g, m => '\\' + m);
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Soy Tejido//ES', 'BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART:' + dt, 'DURATION:PT10M', 'RRULE:FREQ=DAILY',
-      'SUMMARY:' + esc('Soy Tejido · ' + b.dataset.t), 'DESCRIPTION:' + esc(b.dataset.d + ' https://soytejido.github.io/#' + b.dataset.h), 'URL:https://soytejido.github.io/#' + b.dataset.h,
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sentir+//ES', 'BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART:' + dt, 'DURATION:PT10M', 'RRULE:FREQ=DAILY',
+      'SUMMARY:' + esc('Sentir+ · ' + b.dataset.t), 'DESCRIPTION:' + esc(b.dataset.d + ' https://soytejido.github.io/#' + b.dataset.h), 'URL:https://soytejido.github.io/#' + b.dataset.h,
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(b.dataset.t), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     const blob = new Blob([ics], { type: 'text/calendar' }), name = 'soy-tejido-' + b.dataset.ics + '.ics';
     try { const f = new File([blob], name, { type: 'text/calendar' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return } } catch (err) { if (err && err.name === 'AbortError') return }
