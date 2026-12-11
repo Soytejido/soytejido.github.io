@@ -17,7 +17,9 @@ window.XV = window.XV || {};
 
   /* ---------- 1. Ayuda en crisis ---------- */
   const HELP = `
-   <div class="callrow">
+   <div class="callrow">${window.LANG === 'pt' ? `
+    <a class="call" href="tel:188"><b>188</b><span>CVV, Centro de Valorização da Vida. Apoio emocional gratuito, 24 horas, no Brasil. Também por chat em cvv.org.br.</span></a>
+    <a class="call" href="tel:192"><b>192</b><span>SAMU, emergências médicas no Brasil. Se você está em perigo agora.</span></a>` : ''}
     <a class="call" href="tel:106"><b>106</b><span>Línea de salud mental. Escucha y orientación gratis, 24 horas, en Colombia.</span></a>
     <a class="call" href="tel:123"><b>123</b><span>Emergencias en Colombia. Si estás en peligro ahora.</span></a>
     <a class="call alt" href="#respirar"><b aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg></b><span>Respirar conmigo un minuto</span></a>
@@ -31,7 +33,9 @@ window.XV = window.XV || {};
   const RISK = ['no quiero vivir', 'no quiero seguir viviendo', 'quiero morir', 'quisiera morir', 'me quiero morir', 'quiero morirme', 'deseo morir', 'matarme', 'me voy a matar', 'suicid',
     'quitarme la vida', 'acabar con mi vida', 'terminar con mi vida', 'acabar con todo', 'no vale la pena vivir', 'mejor estar muert', 'mejor muert', 'ojala no despertar', 'no despertar nunca',
     'desaparecer para siempre', 'ya no quiero estar aqui', 'ya no quiero existir', 'si no existiera', 'hacerme dano', 'lastimarme', 'cortarme', 'autolesion', 'no le encuentro sentido a vivir', 'no aguanto mas la vida',
-    'kill myself', 'suicide', 'want to die', 'end my life', 'hurt myself', 'dont want to live', "don't want to live", 'better off dead'];
+    'kill myself', 'suicide',
+    'quero morrer', 'queria morrer', 'vou me matar', 'me matar', 'tirar minha vida', 'tirar a minha vida', 'acabar com minha vida', 'acabar com a minha vida', 'acabar com tudo',
+    'nao quero mais viver', 'nao quero viver', 'melhor morto', 'melhor morta', 'nao quero mais existir', 'sumir para sempre', 'me machucar', 'me cortar', 'autolesao', 'nao aguento mais viver', 'want to die', 'end my life', 'hurt myself', 'dont want to live', "don't want to live", 'better off dead'];
   const risky = t => { const n = norm(t); return RISK.some(r => n.includes(r)) };
   let crisisT = null;
   function crisisSheet() {
