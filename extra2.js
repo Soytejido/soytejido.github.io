@@ -1,4 +1,4 @@
-/* Sentir+ · resumen semanal (#semana) y exportar en PDF (#exportar). Se carga antes del guion principal. */
+/* Soy Tejido · resumen semanal (#semana) y exportar en PDF (#exportar). Se carga antes del guion principal. */
 window.XV = window.XV || {};
 window.XHOME = window.XHOME || [];
 (function () {
@@ -102,7 +102,7 @@ window.XHOME = window.XHOME || [];
     [1, 2, 3].forEach(ap => { if (parts.includes('ap' + ap)) st.A.filter(a => a.ap === ap).forEach(a => h += activityHTML(a, esc, fmt, DD)) });
     if (parts.includes('ap3')) { const hu = (DD.linea || {}).huellas || []; if (hu.length) h += `<section><h2>Mi línea de vida · huellas</h2>${hu.map(x => `<p>${esc(x.cuando || 's. f.')} · <b>${esc(x.que)}</b> · ${esc(x.int || '')}</p>`).join('')}</section>` }
     const d = new Date().toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
-    return `<header><svg width="40" height="40" viewBox="0 0 26 26"><path d="M13 1l12 12-12 12L1 13z" fill="#3346a8"/><path d="M13 7l6 6-6 6-6-6z" fill="#c4234f"/><circle cx="13" cy="13" r="2.4" fill="#b07800"/></svg><h1>Sentir+ · Mi bitácora emocional</h1><p>${name ? esc(name) + ' · ' : ''}${esc(d)}</p><p class="conf">Documento personal y confidencial.</p></header>` + (h || '<p>No hay nada escrito todavía en las partes elegidas.</p>');
+    return `<header><svg width="40" height="40" viewBox="0 0 26 26"><path d="M13 1l12 12-12 12L1 13z" fill="#3346a8"/><path d="M13 7l6 6-6 6-6-6z" fill="#c4234f"/><circle cx="13" cy="13" r="2.4" fill="#b07800"/></svg><h1>Soy Tejido · Mi bitácora emocional</h1><p>${name ? esc(name) + ' · ' : ''}${esc(d)}</p><p class="conf">Documento personal y confidencial.</p></header>` + (h || '<p>No hay nada escrito todavía en las partes elegidas.</p>');
   }
   document.addEventListener('click', e => {
     if (e.target.id !== 'xpGo') return;

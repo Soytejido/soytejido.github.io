@@ -1,4 +1,4 @@
-/* Sentir+ · retos de 7 días (#retos). Todo el contenido sale de la bitácora. Se carga antes del guion principal. */
+/* Soy Tejido · retos de 7 días (#retos). Todo el contenido sale de la bitácora. Se carga antes del guion principal. */
 window.XV = window.XV || {};
 window.XHOME = window.XHOME || [];
 (function () {
