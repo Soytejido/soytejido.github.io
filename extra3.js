@@ -1,3 +1,4 @@
+/* © 2026 Adrián Herrera. Todos los derechos reservados. Soy Tejido by Adrián Herrera. Prohibida su copia, modificación o redistribución sin autorización escrita. Ver LICENSE. */
 /* Soy Tejido · retos de 7 días (#retos). Todo el contenido sale de la bitácora. Se carga antes del guion principal. */
 window.XV = window.XV || {};
 window.XHOME = window.XHOME || [];

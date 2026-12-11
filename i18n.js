@@ -1,3 +1,4 @@
+/* © 2026 Adrián Herrera. Todos los derechos reservados. Soy Tejido by Adrián Herrera. Prohibida su copia, modificación o redistribución sin autorización escrita. Ver LICENSE. */
 /* Soy Tejido · idioma (español / inglés) y accesibilidad (tamaño de letra). Se carga primero. */
 (function () {
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };

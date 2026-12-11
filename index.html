@@ -1,10 +1,18 @@
 <!DOCTYPE html>
+<!--
+  Soy Tejido by Adrián Herrera
+  © 2026 Adrián Herrera. Todos los derechos reservados.
+  Prohibido copiar, modificar, redistribuir o reutilizar este código, sus textos,
+  ejercicios, diseño o imágenes sin autorización escrita del autor. Ver LICENSE.
+-->
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Soy Tejido by Adrián Herrera</title>
 <meta name="description" content="Bitácora emocional interactiva: lecturas, ejercicios, rueda de emociones, respiración guiada y examen nocturno.">
+<meta name="author" content="Adrián Herrera">
+<meta name="copyright" content="© 2026 Adrián Herrera. Todos los derechos reservados.">
 <meta name="theme-color" content="#221a3d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -150,6 +158,7 @@ main{padding:16px 0 80px 24px}
 .sheet .b{min-height:44px;border-radius:22px;padding:0 18px;border:1px solid var(--line);background:var(--card);font-weight:700}
 .sheet .b.pri{background:var(--night);color:#fff;border-color:var(--night)}
 .sheet .note{color:var(--soft);font-size:14px}
+.sheet .legal{font-size:12.5px;text-align:center;margin:10px auto 0}
 .toast2.show{opacity:1;transform:translate(-50%,0)}
 .toast2 i{flex:none;width:18px;height:18px;transform:rotate(45deg);border-radius:3px;background:var(--tc,#f0c24a)}
 main.enter{animation:enter .35s cubic-bezier(.2,.8,.2,1)}
@@ -292,6 +301,8 @@ body.night main{--col:#c6a2f2;padding:0}
  <div class="row"><button class="b" id="doExport" type="button">Guardar una copia</button><label class="b" style="display:flex;align-items:center;cursor:pointer">Recuperar una copia<input id="doImport" type="file" accept=".json,application/json" hidden></label></div>
  <div id="slotMore"></div>
  <div class="row"><button class="b pri" id="shClose" type="button">Cerrar</button></div>
+ <p class="note legal">© 2026 Adrián Herrera. Todos los derechos reservados.</p>
+ <p class="note legal">Los textos, ejercicios, diseño y código de esta app son obra del autor. Prohibido copiarlos, modificarlos o distribuirlos sin su autorización escrita.</p>
 </div></div>
 <section class="hero" id="hero" aria-label="Tu tejido">
   <h2>Bitácora emocional</h2>

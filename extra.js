@@ -1,3 +1,4 @@
+/* © 2026 Adrián Herrera. Todos los derechos reservados. Soy Tejido by Adrián Herrera. Prohibida su copia, modificación o redistribución sin autorización escrita. Ver LICENSE. */
 /* Soy Tejido · funciones extra (se carga antes del guion principal).
    Ayuda en crisis, bloqueo con PIN o huella, bienvenida. Usa window.ST, que el guion principal publica. */
 window.XV = window.XV || {};

@@ -1,3 +1,4 @@
+/* © 2026 Adrián Herrera. Todos los derechos reservados. Soy Tejido by Adrián Herrera. Prohibida su copia, modificación o redistribución sin autorización escrita. Ver LICENSE. */
 /* Soy Tejido · funciones extra: ayuda en crisis, bloqueo, bienvenida, semana, retos, PDF */
 .ov{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px max(20px,env(safe-area-inset-left));background:rgba(16,10,30,.6)}
 .ov[hidden]{display:none}

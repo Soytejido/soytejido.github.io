@@ -1,3 +1,4 @@
+/* © 2026 Adrián Herrera. Todos los derechos reservados. Soy Tejido by Adrián Herrera. Prohibida su copia, modificación o redistribución sin autorización escrita. Ver LICENSE. */
 /* Soy Tejido · resumen semanal (#semana) y exportar en PDF (#exportar). Se carga antes del guion principal. */
 window.XV = window.XV || {};
 window.XHOME = window.XHOME || [];
