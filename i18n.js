@@ -92,7 +92,7 @@
     d.innerHTML = `<h4>${L('Idioma', 'Language')}</h4><div class="chips" role="radiogroup">${[['es', 'Español'], ['en', 'English']].map(([k, l]) => `<label><input type="radio" name="lang" value="${k}" ${k === lang ? 'checked' : ''}>${l}</label>`).join('')}</div>
       ${lang === 'en' ? '<p class="note">Preliminary translation of the original Spanish journal.</p>' : ''}
       <h4>${L('Tamaño de letra', 'Text size')}</h4><div class="chips" role="radiogroup">${[['normal', L('Normal', 'Normal')], ['grande', L('Grande', 'Large')], ['muy-grande', L('Muy grande', 'Extra large')]].map(([k, l]) => `<label><input type="radio" name="letra" value="${k}" ${k === cur ? 'checked' : ''}>${l}</label>`).join('')}</div>`;
-    sh.firstElementChild.insertBefore(d, close);
+    const slot = document.getElementById('slotLang'); slot ? slot.appendChild(d) : sh.firstElementChild.insertBefore(d, close);
     d.addEventListener('change', e => {
       if (e.target.name === 'lang') { set('soytejido-lang', e.target.value); location.reload() }
       if (e.target.name === 'letra') { set('soytejido-letra', e.target.value); applySize(e.target.value) }

@@ -137,7 +137,7 @@ main{padding:16px 0 80px 24px}
 .tabs a.on{background:#fff;color:var(--night)}
 .toast2{position:fixed;z-index:30;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:var(--night);color:#fff;padding:10px 18px 10px 12px;border-radius:24px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(20,10,40,.3);transition:opacity .3s,transform .4s cubic-bezier(.2,1.4,.4,1);max-width:calc(100% - 32px)}
 .mbtn{flex:none;min-height:40px;min-width:40px;border:1px solid #4a3f75;background:var(--night2);color:#fff;border-radius:20px;padding:0 12px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
-.save{margin-left:auto}@media(max-width:400px){.save{display:none}.mbtn{margin-left:auto}}
+.save{margin-left:auto}@media(max-width:520px){.save{display:none}.mbtn{margin-left:auto}}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(16,10,30,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
 .sheet>div{background:var(--bg);color:var(--ink);width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px max(20px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom))}
@@ -267,10 +267,12 @@ body.night main{--col:#c6a2f2;padding:0}
 <header class="top">
   <a class="home" href="#inicio" aria-label="Ir al índice"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l12 12-12 12L1 13z" fill="#93a3ff"/><path d="M13 7l6 6-6 6-6-6z" fill="#ff7a9c"/><circle cx="13" cy="13" r="2.4" fill="#f0c24a"/></svg><h1>Sentir+<small>by Adrián Herrera</small></h1></a>
   <span class="save" id="save">Cargando…</span>
-  <button class="mbtn" id="appBtn" type="button" aria-label="Instalar y copia de seguridad"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="appLbl">App</span></button>
+  <button class="mbtn" id="appBtn" type="button" aria-label="Ajustes: idioma, letra, PIN, copias e instalar"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="appLbl">Ajustes</span></button>
 </header>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div>
- <h3 id="shT">Sentir+ en tu teléfono</h3>
+ <div class="shhead"><h3 id="shT">Ajustes</h3><button class="shx" type="button" id="shX" aria-label="Cerrar">×</button></div>
+ <div id="slotHelp"></div>
+ <details class="inst" id="shInstBox"><summary>Instalar Sentir+ en mi teléfono</summary>
  <div id="shInst">
   <p id="shOk" class="note" hidden>Ya estás usando la app instalada. Funciona también sin internet.</p>
   <div id="shAnd"><h4>Android (Chrome)</h4>
@@ -279,9 +281,13 @@ body.night main{--col:#c6a2f2;padding:0}
   <div id="shIos"><h4>iPhone (Safari)</h4>
    <p class="note">En iPhone no se descarga ningún archivo: la app se agrega a tu pantalla de inicio desde Safari.</p><ol><li>Abre <b>soytejido.github.io</b> en <b>Safari</b>. Si lo abriste desde WhatsApp o Instagram, toca el menú (⋯ o la brújula) y elige <b>Abrir en Safari</b>.</li><li>Toca el botón <b>Compartir</b> <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5v10h14V11h-1" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg> (el cuadrado con la flecha hacia arriba). Si no lo ves, toca primero la barra de abajo.</li><li>Baja en la lista y elige <b>Agregar a pantalla de inicio</b>. Si no aparece, toca <b>Editar acciones</b> para agregarlo.</li><li>Toca <b>Agregar</b>. El icono de Sentir+ queda junto a tus apps.</li></ol></div>
  </div>
+ </details>
+ <div id="slotLang"></div>
+ <div id="slotLock"></div>
  <h4>Copia de seguridad</h4>
- <p class="note">Lo que escribes se guarda solo en este teléfono. Guarda una copia de vez en cuando, y úsala para pasar tu bitácora a otro teléfono.</p>
- <div class="row"><button class="b" id="doExport" type="button">Guardar copia</button><label class="b" style="display:flex;align-items:center;cursor:pointer">Restaurar copia<input id="doImport" type="file" accept=".json,application/json" hidden></label></div>
+ <p class="note">Lo que escribes vive solo en este teléfono. Guarda una copia para no perderlo o para pasarlo a otro teléfono.</p>
+ <div class="row"><button class="b" id="doExport" type="button">Guardar una copia</button><label class="b" style="display:flex;align-items:center;cursor:pointer">Recuperar una copia<input id="doImport" type="file" accept=".json,application/json" hidden></label></div>
+ <div id="slotMore"></div>
  <div class="row"><button class="b pri" id="shClose" type="button">Cerrar</button></div>
 </div></div>
 <section class="hero" id="hero" aria-label="Tu tejido">
@@ -640,11 +646,11 @@ function viewHoy(){
  const cut=new Date();cut.setDate(cut.getDate()-30);const ck30=dayKey(cut);const cnt={};L.filter(x=>x.t.slice(0,10)>=ck30).forEach(x=>cnt[x.e]=(cnt[x.e]||0)+1);
  const mx=Math.max(1,...Object.values(cnt));const bars=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([e,v])=>`<div><span>${esc(e)}</span><i style="width:${v/mx*100}%;background:${ECOL[e]||'#999'}"></i><em>${v}</em></div>`).join('');
  return head('Registro emocional','¿Cómo te sientes hoy?',`<span class="chip">${streak()} ${streak()===1?'día':'días'} seguidos</span>`,'var(--d0)','#c6a2f2',41)+`<div class="body" style="--col:${c}">
- <div class="card"><h4>Toca la emoción que más se parece</h4><div class="wheelbox" id="wheelbox">${wheel()}</div></div>
- ${ck.e?`<div class="card"><h4>Ponle un nombre más preciso</h4><p class="note">Etiquetar con precisión es la tercera habilidad.</p><div class="chips" style="margin-top:10px">${EMO.find(e=>e[0]===ck.e)[2].map(w=>`<label><input type="checkbox" data-ckw="${w}" ${ck.w.includes(w)?'checked':''}>${w}</label>`).join('')}</div></div>
+ <div class="card"><h4>Toca la emoción que más se parece</h4><div class="wheelbox" id="wheelbox">${wheel()}</div>${ck.e?`<div class="picked" style="--col:${c}"><p>${window.L(`Elegiste <b>${esc(ck.e)}</b>. Ya puedes guardarlo. Lo de abajo es opcional: completa solo lo que quieras.`,`You chose <b>${esc(ck.e)}</b>. You can save it now. Everything below is optional: fill in only what you want.`)}</p><button class="btn fill" type="button" id="cksave2">${window.L('Guardar ahora','Save now')}</button></div>`:''}</div>
+ ${ck.e?`<div class="card"><h4>Ponle un nombre más preciso <small class="opt">(opcional)</small></h4><p class="note">Etiquetar con precisión es la tercera habilidad.</p><div class="chips" style="margin-top:10px">${EMO.find(e=>e[0]===ck.e)[2].map(w=>`<label><input type="checkbox" data-ckw="${w}" ${ck.w.includes(w)?'checked':''}>${w}</label>`).join('')}</div></div>
  <div class="card"><div class="inten"><h4>Intensidad</h4><b id="intl">${INT[ck.i-1]}</b></div><input class="range" type="range" min="1" max="5" step="1" id="cki" value="${ck.i}" aria-label="Intensidad"></div>
- <div class="card"><h4>¿Dónde lo sientes en el cuerpo?</h4><div class="chips">${BODY.map(w=>`<label><input type="checkbox" data-ckb="${w}" ${ck.b.includes(w)?'checked':''}>${w}</label>`).join('')}</div></div>
- <div class="card"><label class="q" for="ckn">¿Qué pasó? ¿Quién está involucrado?</label><textarea id="ckn">${esc(ck.n)}</textarea><div class="row"><button class="btn fill" type="button" id="cksave">Guardar en mi bitácora</button><button class="btn" type="button" id="ckreset">Empezar de nuevo</button></div></div>`:''}
+ <div class="card"><h4>¿Dónde lo sientes en el cuerpo? <small class="opt">(opcional)</small></h4><div class="chips">${BODY.map(w=>`<label><input type="checkbox" data-ckb="${w}" ${ck.b.includes(w)?'checked':''}>${w}</label>`).join('')}</div></div>
+ <div class="card"><label class="q" for="ckn">¿Qué pasó? ¿Quién está involucrado? <small class="opt">(opcional)</small></label><textarea id="ckn">${esc(ck.n)}</textarea><div class="row"><button class="btn fill" type="button" id="cksave">Guardar en mi bitácora</button><button class="btn" type="button" id="ckreset">Empezar de nuevo</button></div></div>`:''}
  <h3>Tus últimas dos semanas</h3>
  <div class="card"><div class="strip">${strip}</div>${L.length?'':`<p class="note" style="margin-top:10px">Cuando registres cómo te sientes, aquí aparecerá un punto por cada registro, del color de la emoción.</p>`}</div>
  ${bars?`<h3>Lo que más has sentido este mes</h3><div class="card bars">${bars}</div>`:''}
@@ -832,7 +838,7 @@ m.addEventListener('click',e=>{
 m.addEventListener('click',e=>{
  const em=e.target.closest('[data-emo]');
  if(em){const v=em.dataset.emo;ck=ck.e===v?{...ck,e:null,w:[]}:{...ck,e:v,w:[]};buzz(10);show();if(ck.e)setTimeout(()=>$('wheelbox')&&$('wheelbox').scrollIntoView({block:'start',behavior:'smooth'}),50);return}
- if(e.target.id==='cksave'){const L=(D.checkin=D.checkin||{}).list=(D.checkin.list||[]);L.unshift({t:stamp(),e:ck.e,w:ck.w,i:ck.i,b:ck.b,n:ck.n});const c=ECOL[ck.e];ck={e:null,w:[],i:3,b:[],n:''};persist('checkin');show();toast('Guardado. Gracias por sentir.',c);buzz([15,30,15]);return}
+ if(e.target.id==='cksave'||e.target.id==='cksave2'){const L=(D.checkin=D.checkin||{}).list=(D.checkin.list||[]);L.unshift({t:stamp(),e:ck.e,w:ck.w,i:ck.i,b:ck.b,n:ck.n});const c=ECOL[ck.e];ck={e:null,w:[],i:3,b:[],n:''};persist('checkin');show();toast('Guardado. Gracias por sentir.',c);buzz([15,30,15]);return}
  if(e.target.id==='ckreset'){ck={e:null,w:[],i:3,b:[],n:''};show();return}
  const cd=e.target.closest('[data-ckdel]');if(cd){if(cd.dataset.sure){D.checkin.list.splice(+cd.dataset.ckdel,1);persist('checkin');show()}else{cd.dataset.sure=1;cd.textContent='¿Seguro?'}return}
  if(e.target.id==='brbtn'){if(br.on){brStop()}else{br.on=true;br.k=0;br.ph=0;e.target.textContent='Parar';brStep()}}
@@ -897,13 +903,12 @@ show();drawLoom();$('save').textContent='Guardado en este teléfono';
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  let bip=null;
  if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('shNative').hidden=false;$('appLbl').textContent='Instalar'});
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('shNative').hidden=false});
  addEventListener('appinstalled',()=>{bip=null;$('shNative').hidden=true;toast('App instalada')});
- if(!standalone)$('appLbl').textContent='Instalar';
  const sh=$('sheet');
- const open=()=>{$('shOk').hidden=!standalone;$('shAnd').hidden=standalone||ios;$('shIos').hidden=standalone||!ios;sh.hidden=false;const pn=sh.firstElementChild;pn.scrollTop=0;pn.setAttribute('tabindex','-1');try{pn.focus({preventScroll:true})}catch(e){}};
+ const open=inst=>{$('shInstBox').hidden=standalone;$('shInstBox').open=inst===true;$('shOk').hidden=!standalone;$('shAnd').hidden=standalone||ios;$('shIos').hidden=standalone||!ios;sh.hidden=false;const pn=sh.firstElementChild;pn.scrollTop=0;pn.setAttribute('tabindex','-1');try{pn.focus({preventScroll:true})}catch(e){}};
  const close=()=>{sh.hidden=true};
- $('appBtn').addEventListener('click',open);$('shClose').addEventListener('click',close);
+ $('appBtn').addEventListener('click',()=>open());$('shClose').addEventListener('click',close);$('shX').addEventListener('click',close);window.openSettings=open;window.quickInstall=async()=>{if(!bip){open(true);return}bip.prompt();try{await bip.userChoice}catch(e){}bip=null;$('shNative').hidden=true};window.isStandalone=standalone;
  sh.addEventListener('click',e=>{if(e.target===sh)close()});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden)close()});
  $('doInstall').addEventListener('click',async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(e){}bip=null;$('shNative').hidden=true});

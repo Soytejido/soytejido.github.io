@@ -90,3 +90,47 @@
  @media (prefers-contrast:more){:root:root{--soft:#3a3248;--line:#b9b0c6}}
 }
 .sheet{--col:var(--c0)}
+/* ---- simplificación (2026-12): ajustes, inicio, copias ---- */
+.shhead{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--bg);margin:-20px -4px 0;padding:20px 4px 6px;z-index:1}
+.shhead h3{margin:0}
+.shx{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:26px;line-height:1}
+.shx:focus-visible,.sheet .b:focus-visible,.inst summary:focus-visible,.sosbtn:focus-visible{outline:3px solid #f0c24a;outline-offset:2px}
+.sosbtn{display:flex;align-items:center;gap:12px;min-height:56px;margin:12px 0 4px;padding:10px 16px;border-radius:16px;background:color-mix(in srgb,#ff7a9c 16%,var(--card));border:1px solid color-mix(in srgb,#ff7a9c 45%,var(--line));color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;line-height:1.3}
+.sosbtn svg{flex:none;color:#d9467c}
+.sosbtn small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.inst{margin:14px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 14px}
+.inst summary{min-height:52px;display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;list-style:none}
+.inst summary::-webkit-details-marker{display:none}
+.inst summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2.4px solid currentColor;border-bottom:2.4px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.inst[open] summary::after{transform:rotate(-135deg)}
+.inst[open]{padding-bottom:14px}
+/* interruptores que se ven como interruptores */
+.sw input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;height:30px;border-radius:15px;background:var(--line);border:0;margin:0;cursor:pointer;transition:background .2s}
+.sw input::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw input:checked{background:var(--c0)}
+.sw input:checked::after{transform:translateX(22px)}
+.sw input:focus-visible{outline:3px solid #f0c24a;outline-offset:2px}
+.sw span small{display:block;color:var(--soft);font-size:13px;font-weight:400}
+/* inicio: herramientas con una línea que explica cada una */
+.toolsh{font:600 22px/1.2 Gelasio,Georgia,serif;margin:26px 0 0}
+.homelinks a{align-items:flex-start;flex-direction:column;justify-content:center;gap:2px}
+.homelinks a b{display:flex;align-items:center;gap:10px}
+.homelinks a small{font-weight:400;color:var(--soft);font-size:14px;line-height:1.3;padding-left:22px}
+.instbar{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.instbar span{flex:1;font-size:15px;line-height:1.3}
+.instbar button{flex:none}
+.instbar .x{background:none;border:0;color:var(--soft);min-width:40px;min-height:40px;font-size:22px}
+/* pasos claros (terapeuta, copias) */
+.nsteps{counter-reset:n;list-style:none;padding:0;margin:12px 0}
+.nsteps li{counter-increment:n;position:relative;padding-left:38px;margin:10px 0;min-height:28px}
+.nsteps li::before{content:counter(n);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;background:var(--col,var(--c0));color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+.codebox{margin:12px 0;padding:16px;border-radius:18px;background:var(--night);color:#fff}
+.codebox p{font:800 28px/1.2 'Nunito Sans',sans-serif;letter-spacing:.08em;margin:6px 0}
+.codebox .row{margin-top:10px}
+.codebox .btn{background:#fff;color:var(--night);border-color:#fff}
+.picked{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--col,var(--c0)) 12%,var(--card))}
+.picked p{margin:0 0 10px}
+.opt{font:400 14px "Nunito Sans",system-ui,sans-serif;color:var(--soft)}
+.sw[hidden]{display:none}
+.ov input[type=password]{display:block;width:100%;min-height:48px;margin-top:6px;border-radius:14px;border:1px solid var(--line);padding:0 14px;font-size:17px;background:var(--card);color:var(--ink)}
+.ov .q{display:block;font-weight:700;margin-top:12px}
