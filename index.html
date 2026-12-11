@@ -657,7 +657,7 @@ function viewHoy(){
  ${L.length?`<h3>Registros</h3><div class="card"><ul class="hist">${L.slice(0,30).map((x,j)=>`<li><i style="background:${ECOL[x.e]||'#999'}"></i><div><b>${esc(x.e)}</b>${x.w&&x.w.length?' · '+esc(x.w.join(', ')):''} <small>· ${esc(INT[(x.i||3)-1])}</small><br><small>${esc(fmt(x.t.slice(0,10)))}, ${esc(x.t.slice(11))}${x.b&&x.b.length?' · '+esc(x.b.join(', ')):''}</small>${x.n?`<div>${esc(x.n)}</div>`:''}</div><button class="del" type="button" data-ckdel="${j}">Borrar</button></li>`).join('')}</ul></div>`:''}
  </div>`;
 }
-const RHY={calma:{l:'Calma (4-2-6)',p:[['Inhala',4,1],['Sostén',2,1],['Exhala',6,.55]]},cuadrada:{l:'Cuadrada (4-4-4-4)',p:[['Inhala',4,1],['Sostén',4,1],['Exhala',4,.55],['Sostén',4,.55]]},veinte:{l:'De 1 a 20',p:[['Inhala',4,1],['Exhala',5,.55]],n:20}};
+const RHY={calma:{l:'Calma (4-2-6)',p:[['Inhala',4,1],['Sostén',2,1],['Exhala',6,.55]]},cuadrada:{l:'Cuadrada (4-4-4)',p:[['Inhala',4,1],['Sostén',4,1],['Exhala',4,.55]]},veinte:{l:'De 1 a 20',p:[['Inhala',4,1],['Exhala',5,.55]],n:20}};
 let br={on:false,r:'calma',k:0,ph:0,t:null};
 function viewResp(){
  return head('Antes de cada ejercicio','Respira',`<span class="chip">Por la nariz, solo por la nariz</span>`,'var(--d0)','#c6a2f2',77)+`<div class="body" style="--col:var(--c0)">
