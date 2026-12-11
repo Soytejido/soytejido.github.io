@@ -83,10 +83,10 @@
 
 /* Respaldo para iPhone con iOS anterior a 17.5 (no entiende light-dark) */
 @supports not (color: light-dark(#000, #fff)){
- :root:root{--bg:#fffdfb;--ink:#22192e;--soft:#5f566f;--line:#e9e2ef;--card:#ffffff;--c1:#3346a8;--c2:#c4234f;--c3:#b07800;--c0:#6b3fa0}
- @media (prefers-color-scheme:dark){:root:root{--bg:#15121d;--ink:#efeaf6;--soft:#b2abc3;--line:#302a3d;--card:#1e1a29;--c1:#93a3ff;--c2:#ff7a9c;--c3:#f0c24a;--c0:#c6a2f2}}
- :root:root[data-theme=light]{--bg:#fffdfb;--ink:#22192e;--soft:#5f566f;--line:#e9e2ef;--card:#ffffff;--c1:#3346a8;--c2:#c4234f;--c3:#b07800;--c0:#6b3fa0}
- :root:root[data-theme=dark]{--bg:#15121d;--ink:#efeaf6;--soft:#b2abc3;--line:#302a3d;--card:#1e1a29;--c1:#93a3ff;--c2:#ff7a9c;--c3:#f0c24a;--c0:#c6a2f2}
+ :root:root{--bg:#fffdfb;--ink:#22192e;--soft:#5f566f;--line:#e9e2ef;--card:#ffffff;--c1:#3346a8;--c2:#a63d5a;--c3:#946400;--c0:#6b3fa0;--e0:#8a5f00;--e1:#1d6b52;--e2:#a3365a;--e3:#1f6684;--e4:#6a4bb0;--e5:#2e6aa8;--e6:#bf3a2b;--e7:#8a5a44;}
+ @media (prefers-color-scheme:dark){:root:root{--bg:#15121d;--ink:#efeaf6;--soft:#b2abc3;--line:#302a3d;--card:#1e1a29;--c1:#93a3ff;--c2:#f2a0b6;--c3:#f0c24a;--c0:#c6a2f2;--e0:#f5bd3c;--e1:#86c9a6;--e2:#f3a3ba;--e3:#93cfe6;--e4:#b9a5ec;--e5:#9cc1ea;--e6:#f2a094;--e7:#d9b19c;}}
+ :root:root[data-theme=light]{--bg:#fffdfb;--ink:#22192e;--soft:#5f566f;--line:#e9e2ef;--card:#ffffff;--c1:#3346a8;--c2:#a63d5a;--c3:#946400;--c0:#6b3fa0;--e0:#8a5f00;--e1:#1d6b52;--e2:#a3365a;--e3:#1f6684;--e4:#6a4bb0;--e5:#2e6aa8;--e6:#bf3a2b;--e7:#8a5a44;}
+ :root:root[data-theme=dark]{--bg:#15121d;--ink:#efeaf6;--soft:#b2abc3;--line:#302a3d;--card:#1e1a29;--c1:#93a3ff;--c2:#f2a0b6;--c3:#f0c24a;--c0:#c6a2f2;--e0:#f5bd3c;--e1:#86c9a6;--e2:#f3a3ba;--e3:#93cfe6;--e4:#b9a5ec;--e5:#9cc1ea;--e6:#f2a094;--e7:#d9b19c;}
  @media (prefers-contrast:more){:root:root{--soft:#3a3248;--line:#b9b0c6}}
 }
 .sheet{--col:var(--c0)}
@@ -95,8 +95,8 @@
 .shhead h3{margin:0}
 .shx{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:26px;line-height:1}
 .shx:focus-visible,.sheet .b:focus-visible,.inst summary:focus-visible,.sosbtn:focus-visible{outline:3px solid #f0c24a;outline-offset:2px}
-.sosbtn{display:flex;align-items:center;gap:12px;min-height:56px;margin:12px 0 4px;padding:10px 16px;border-radius:16px;background:color-mix(in srgb,#ff7a9c 16%,var(--card));border:1px solid color-mix(in srgb,#ff7a9c 45%,var(--line));color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;line-height:1.3}
-.sosbtn svg{flex:none;color:#d9467c}
+.sosbtn{display:flex;align-items:center;gap:12px;min-height:56px;margin:12px 0 4px;padding:10px 16px;border-radius:16px;background:color-mix(in srgb,#f2a0b6 16%,var(--card));border:1px solid color-mix(in srgb,#f2a0b6 45%,var(--line));color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;line-height:1.3}
+.sosbtn svg{flex:none;color:#a63d5a}
 .sosbtn small{display:block;font-weight:400;color:var(--soft);font-size:14px}
 .inst{margin:14px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 14px}
 .inst summary{min-height:52px;display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;list-style:none}
