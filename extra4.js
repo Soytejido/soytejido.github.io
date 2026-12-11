@@ -45,24 +45,48 @@ window.XHOME = window.XHOME || [];
     });
   }
 
+  // Guardar copia: contraseña opcional. Devuelve null (cancelar), '' (sin contraseña) o la contraseña.
+  function saveDialog() {
+    return new Promise(res => {
+      const o = window.XT.el(`<div class="ov" role="dialog" aria-modal="true" aria-labelledby="sdT"><div class="pane"><h3 id="sdT">${LL('Guardar una copia', 'Save a copy')}</h3>
+        <p class="note">${LL('Se crea un archivo con todo lo que has escrito. Guárdalo donde quieras: en el teléfono, en tu correo, en Google Drive o iCloud.', 'A file is created with everything you have written. Keep it wherever you like: on your phone, in your email, in Google Drive or iCloud.')}</p>
+        <label class="q" for="pp1">${LL('Contraseña (opcional)', 'Password (optional)')}</label><input type="password" id="pp1" autocomplete="new-password">
+        <p class="note" style="margin-top:6px">${LL('Recomendada si la guardas en internet: sin ella nadie podrá leerla. Si la olvidas, la copia no se podrá abrir.', 'Recommended if you keep it online: without it nobody can read it. If you forget it, the copy cannot be opened.')}</p>
+        <div id="pp2box" hidden><label class="q" for="pp2">${LL('Repite la contraseña', 'Repeat the password')}</label><input type="password" id="pp2" autocomplete="new-password"></div>
+        <p class="note" id="ppErr" style="color:var(--c2)"></p><div class="xrow"><button class="xb" type="button" data-n>${LL('Cancelar', 'Cancel')}</button><button class="xb pri" type="button" data-y>${LL('Guardar copia', 'Save copy')}</button></div></div></div>`);
+      document.body.appendChild(o);
+      const p1 = $('pp1'), p2 = $('pp2');
+      p1.addEventListener('input', () => { $('pp2box').hidden = !p1.value });
+      o.querySelector('[data-n]').onclick = () => { o.remove(); res(null) };
+      o.querySelector('[data-y]').onclick = () => {
+        const a = p1.value;
+        if (a && a.length < 6) { $('ppErr').textContent = LL('Usa al menos 6 caracteres, o deja la contraseña en blanco.', 'Use at least 6 characters, or leave the password blank.'); return }
+        if (a && a !== p2.value) { $('ppErr').textContent = LL('Las dos contraseñas no coinciden.', "The two passwords don't match."); return }
+        o.remove(); res(a);
+      };
+    });
+  }
+
   /* ---------- 2. Copia cifrada para tu nube ---------- */
   document.addEventListener('st:ready', () => {
     const imp = $('doImport'); if (!imp) return;
-    const row = $('doExport').closest('.row');
-    row.insertAdjacentElement('afterend', window.XT.el(`<div><div class="row"><button class="b" type="button" id="doSeal">${LL('Copia cifrada para mi nube', 'Encrypted copy for my cloud')}</button></div>
-      <p class="note">${LL('Queda protegida con una contraseña que solo tú sabes. Guárdala en Google Drive, iCloud o donde quieras: sin la contraseña nadie puede leerla. Si la olvidas, no se puede recuperar.', 'It is protected with a password only you know. Save it to Google Drive, iCloud or wherever you like: without the password nobody can read it. If you forget it, it cannot be recovered.')}</p></div>`));
-    $('doSeal').addEventListener('click', async () => {
-      const p = await ask(LL('Copia cifrada', 'Encrypted copy'), LL('Elige una contraseña para proteger tu copia.', 'Choose a password to protect your copy.'), true); if (!p) return;
-      const box = await seal({ datos: allData(), fecha: new Date().toString() }, p, 'backup');
-      if (await giveFile(stampName('soy-tejido-cifrada'), box, 'Sentir+')) { S().toast(LL('Copia cifrada lista', 'Encrypted copy ready'), '#c6a2f2'); window.XT.gc('copia-cifrada', 'Guardó una copia cifrada') }
-    });
+    // Un solo botón "Guardar una copia": la contraseña es opcional. Sin contraseña, copia simple; con contraseña, copia cifrada.
+    const exp = $('doExport'); let plain = false;
+    exp.addEventListener('click', async e => {
+      if (plain) { plain = false; return }
+      e.stopImmediatePropagation(); e.preventDefault();
+      const r = await saveDialog(); if (r === null) return;
+      if (!r) { plain = true; exp.click(); return }
+      const box = await seal({ datos: allData(), fecha: new Date().toString() }, r, 'backup');
+      if (await giveFile(stampName('soy-tejido-cifrada'), box, 'Sentir+')) { S().toast(LL('Copia con contraseña lista', 'Password-protected copy ready'), '#c6a2f2'); window.XT.gc('copia-cifrada', 'Guardó una copia cifrada') }
+    }, true);
     // restaurar: también acepta copias cifradas (se intercepta antes del manejador original)
     imp.addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
       let j; try { j = JSON.parse(await f.text()) } catch (err) { return }
       if (!j || j.app !== 'soy-tejido' || j.kind !== 'backup') return;
       e.stopImmediatePropagation(); e.target.value = '';
-      const p = await ask(LL('Restaurar copia cifrada', 'Restore encrypted copy'), LL('Escribe la contraseña de esta copia.', "Enter this copy's password.")); if (!p) return;
+      const p = await ask(LL('Recuperar tu copia', 'Restore your copy'), LL('Esta copia tiene contraseña. Escríbela para abrirla.', 'This copy has a password. Enter it to open it.')); if (!p) return;
       try { const o = await open(j, p); Object.entries(o.datos || {}).forEach(([k, v]) => { if (k.startsWith('soytejido:') && typeof v === 'string') localStorage.setItem(k, v) }); S().toast(LL('Copia restaurada', 'Copy restored')); setTimeout(() => location.reload(), 900) }
       catch (err) { S().toast(LL('Contraseña incorrecta', 'Wrong password'), '#ff7a9c') }
     }, true);
@@ -71,17 +95,18 @@ window.XHOME = window.XHOME || [];
   /* ---------- 9. Modo terapeuta ---------- */
   const code = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(10)); let s = ''; r.forEach((x, i) => { s += a[x % a.length]; if (i === 4) s += '-' }); return s };
   XV.compartir = () => S().head(LL('Modo terapeuta', 'Therapist mode'), LL('Compartir con mi terapeuta', 'Share with my therapist'), `<span class="chip">${LL('Tú decides qué se comparte', 'You decide what is shared')}</span>`, 'var(--d1)', '#93a3ff', 71) +
-    `<div class="body" style="--col:var(--c1)"><div class="card"><p>${LL('Crea un archivo protegido con las partes que quieras mostrar. Envíaselo a tu terapeuta por el medio que prefieras y dale el código en persona o por otro canal.', 'Create a protected file with the parts you want to show. Send it to your therapist however you like and give them the code in person or through another channel.')}</p>
+    `<div class="body" style="--col:var(--c1)"><div class="card"><p>${LL('Así funciona:', 'How it works:')}</p><ol class="nsteps"><li>${LL('Marca lo que quieres mostrar.', 'Tick what you want to show.')}</li><li>${LL('Toca <b>Crear archivo</b> y envíaselo a tu terapeuta (por WhatsApp, correo…).', 'Tap <b>Create file</b> and send it to your therapist (WhatsApp, email…).')}</li><li>${LL('Dale el código que aparece aquí. Sin él, nadie puede abrir el archivo.', 'Give them the code shown here. Without it, nobody can open the file.')}</li></ol>
     <h4>${LL('¿Qué quieres compartir?', 'What do you want to share?')}</h4><div class="chips" id="shParts" style="flex-direction:column;align-items:flex-start">${(window.XP ? XP.PARTS : []).map(([k, l]) => `<label><input type="checkbox" value="${k}" ${k === 'emociones' ? 'checked' : ''}>${l}</label>`).join('')}</div>
     <label class="q" for="shName">${LL('Tu nombre (opcional)', 'Your name (optional)')}</label><input type="text" id="shName" autocomplete="name">
-    <div class="row"><button class="btn fill" type="button" id="shGo">${LL('Crear archivo para mi terapeuta', 'Create file for my therapist')}</button></div>
-    <div id="shOut"></div><p class="note">${LL('El archivo no pasa por ningún servidor de Sentir+. Sin el código no se puede abrir.', 'The file does not go through any Sentir+ server. Without the code it cannot be opened.')}</p></div>
+    <div class="row"><button class="btn fill" type="button" id="shGo">${LL('Crear archivo', 'Create file')}</button></div>
+    <div id="shOut"></div><p class="note">${LL('El archivo no pasa por ningún servidor de Sentir+.', 'The file does not go through any Sentir+ server.')}</p></div>
     <div class="card"><h4>${LL('¿Eres terapeuta?', 'Are you a therapist?')}</h4><p class="note">${LL('Abre aquí el archivo que te envió tu paciente.', 'Open the file your client sent you here.')}</p><a class="btn" href="#terapeuta" style="display:inline-flex;align-items:center;text-decoration:none">${LL('Abrir un archivo compartido', 'Open a shared file')}</a></div></div>`;
   XV.terapeuta = () => S().head(LL('Modo terapeuta', 'Therapist mode'), LL('Leer lo que me compartieron', 'Read what was shared with me'), `<span class="chip">${LL('Solo en este teléfono', 'Only on this phone')}</span>`, 'var(--d1)', '#93a3ff', 73) +
-    `<div class="body" style="--col:var(--c1)"><div class="card"><label class="q" for="thFile">${LL('Archivo recibido', 'File received')}</label><input type="file" id="thFile" accept=".json,application/json">
-    <label class="q" for="thCode">${LL('Código', 'Code')}</label><input type="text" id="thCode" autocapitalize="characters" autocomplete="off" placeholder="ABCDE-FGHJK" style="max-width:14em">
+    `<div class="body" style="--col:var(--c1)"><div class="card"><ol class="nsteps"><li>${LL('Elige el archivo que te enviaron.', 'Choose the file you received.')}</li><li>${LL('Escribe el código que te dieron.', 'Type the code you were given.')}</li></ol><label class="q" for="thFile">${LL('Archivo recibido', 'File received')}</label><input type="file" id="thFile" accept=".json,application/json">
+    <label class="q" for="thCode">${LL('Código', 'Code')}</label><input type="text" id="thCode" autocapitalize="characters" autocomplete="off" placeholder="ABCDE-FGHJK" maxlength="13" style="max-width:14em;text-transform:uppercase">
     <div class="row"><button class="btn fill" type="button" id="thGo">${LL('Abrir', 'Open')}</button></div><p class="note">${LL('Lo que abras aquí no se guarda: al salir de esta pantalla desaparece.', 'What you open here is not saved: it disappears when you leave this screen.')}</p></div>
     <div class="card" id="thOut" hidden></div></div>`;
+  let lastShare = null;
   document.addEventListener('click', async e => {
     if (e.target.id === 'shGo') {
       const parts = [...document.querySelectorAll('#shParts input:checked')].map(i => i.value);
@@ -92,8 +117,16 @@ window.XHOME = window.XHOME || [];
       [1, 2, 3].forEach(ap => { if (parts.includes('ap' + ap)) S().A.filter(a => a.ap === ap && a.id !== 'examen').forEach(a => { if (SD[a.id]) D[a.id] = SD[a.id] }) });
       if (parts.includes('ap3') && SD.linea) D.linea = SD.linea;
       const c = code(), box = await seal({ parts, name: ($('shName').value || '').trim().slice(0, 80), D, fecha: new Date().toString() }, c, 'share');
-      $('shOut').innerHTML = `<div class="card" style="margin:12px 0;background:var(--night);color:#fff"><small>${LL('Código para tu terapeuta', 'Code for your therapist')}</small><p style="font:800 28px/1.2 'Nunito Sans',sans-serif;letter-spacing:.08em;margin:6px 0" data-user>${c}</p><small>${LL('Anótalo. No se vuelve a mostrar.', "Write it down. It won't be shown again.")}</small></div>`;
+      lastShare = { box, c };
+      $('shOut').innerHTML = `<div class="codebox"><small>${LL('Código para tu terapeuta', 'Code for your therapist')}</small><p data-user>${c}</p><small>${LL('Cópialo o anótalo antes de salir de esta pantalla.', 'Copy it or write it down before leaving this screen.')}</small>
+        <div class="row"><button class="btn" type="button" id="shCopy">${LL('Copiar código', 'Copy code')}</button><button class="btn" type="button" id="shSend">${LL('Enviar el archivo otra vez', 'Send the file again')}</button></div></div>`;
+      $('shOut').scrollIntoView({ behavior: 'smooth', block: 'center' });
       await giveFile(stampName('soy-tejido-para-terapeuta'), box, 'Sentir+'); window.XT.gc('compartir-terapeuta', 'Compartió con su terapeuta');
+    }
+    if (e.target.id === 'shCopy' && lastShare) {
+      try { await navigator.clipboard.writeText(lastShare.c); S().toast(LL('Código copiado', 'Code copied')) } catch (err) { S().toast(LL('No se pudo copiar. Anótalo.', "Couldn't copy. Write it down.")) }
+    }
+    if (e.target.id === 'shSend' && lastShare) { await giveFile(stampName('soy-tejido-para-terapeuta'), lastShare.box, 'Sentir+');
     }
     if (e.target.id === 'thGo') {
       const f = $('thFile').files[0], c = ($('thCode').value || '').trim().toUpperCase().replace(/\s/g, '');
@@ -115,10 +148,10 @@ window.XHOME = window.XHOME || [];
 
   /* ---------- 4. Recordatorios en el calendario ---------- */
   XV.recordatorios = () => S().head(LL('Para no olvidarlo', 'So you don\'t forget'), LL('Recordatorios', 'Reminders'), `<span class="chip">${LL('En el calendario de tu teléfono', "In your phone's calendar")}</span>`, 'var(--d0)', '#c6a2f2', 33) +
-    `<div class="body" style="--col:var(--c0)"><div class="card"><p>${LL('Crea un recordatorio diario en el calendario de tu teléfono. Te avisará a la hora que elijas, aunque la app esté cerrada.', 'Create a daily reminder in your phone calendar. It will notify you at the time you choose, even when the app is closed.')}</p>
+    `<div class="body" style="--col:var(--c0)"><div class="card"><p>${LL('Elige la hora y toca <b>Añadir a mi calendario</b>. Tu teléfono te avisará cada día, aunque la app esté cerrada.', 'Choose the time and tap <b>Add to my calendar</b>. Your phone will remind you every day, even when the app is closed.')}</p>
     ${[['dia', LL('Registro del día', 'Daily check-in'), '09:00', LL('¿Cómo te sientes hoy? Registra tu emoción en Sentir+.', 'How do you feel today? Record your emotion in Sentir+.'), 'hoy'], ['noche', LL('Examen nocturno', 'Nightly examination'), '21:30', LL('Es hora de tu examen de conciencia en Sentir+.', 'Time for your examination of conscience in Sentir+.'), 'noche']]
       .map(([k, t, h, d, hash]) => `<div class="card" style="margin:12px 0"><h4>${t}</h4><label class="q" for="rt-${k}">${LL('Hora', 'Time')}</label><input type="time" id="rt-${k}" value="${h}" style="max-width:9em"><div class="row"><button class="btn fill" type="button" data-ics="${k}" data-t="${S().esc(t)}" data-d="${S().esc(d)}" data-h="${hash}">${LL('Añadir a mi calendario', 'Add to my calendar')}</button></div></div>`).join('')}
-    <p class="note">${LL('Se abre un archivo de calendario: elige tu app de calendario y guarda el evento. Para quitarlo, bórralo desde el calendario.', 'A calendar file opens: choose your calendar app and save the event. To remove it, delete it from the calendar.')}</p></div></div>`;
+    <p class="note">${LL('Si tu teléfono pregunta con qué abrirlo, elige tu calendario y toca <b>Guardar</b>. Para quitar el aviso, bórralo desde el calendario.', 'If your phone asks what to open it with, choose your calendar and tap <b>Save</b>. To remove the reminder, delete it from the calendar.')}</p></div></div>`;
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-ics]'); if (!b) return;
     const [hh, mm] = ($('rt-' + b.dataset.ics).value || '09:00').split(':'), d = new Date(), z = n => String(n).padStart(2, '0');

@@ -8,6 +8,9 @@ window.XV = window.XV || {};
   const lsGet = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} };
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
+  const LL = window.L || (es => es);
+  const PHONE = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z" fill="currentColor"/></svg>';
+  const sosBtn = () => `<a class="sosbtn" href="#ayuda">${PHONE}<span>${LL('¿Necesitas ayuda ahora?', 'Do you need help now?')}<small>${LL('Líneas gratuitas 106 y 123, y respiración guiada', 'Free lines 106 and 123, and guided breathing')}</small></span></a>`;
   const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild };
   const gc = (path, title) => { try { window.goatcounter && goatcounter.count && goatcounter.count({ path, title, event: true }) } catch (e) {} };
 
@@ -100,7 +103,7 @@ window.XV = window.XV || {};
     const o = lockUI(); mode = m; entry = ''; dots(); o.hidden = false; document.body.style.overflow = 'hidden';
     const c = lockCfg();
     $('lkT').textContent = m === 'unlock' ? 'Tu bitácora está protegida' : 'Crea tu PIN';
-    $('lkP').textContent = m === 'unlock' ? 'Escribe tu PIN de 4 números' : 'Elige 4 números que recuerdes';
+    $('lkP').textContent = m === 'unlock' ? 'Escribe tu PIN de 4 números' : LL('Elige 4 números fáciles de recordar. Si lo olvidas, no se puede recuperar.', 'Choose 4 numbers that are easy to remember. If you forget it, it cannot be recovered.');
     $('lkBio').style.visibility = m === 'unlock' && c && c.bio ? 'visible' : 'hidden';
     $('lkForgot').hidden = m !== 'unlock'; $('lkCancel').hidden = m === 'unlock';
     if (m === 'unlock' && c && c.bio) setTimeout(tryBio, 300);
@@ -140,12 +143,14 @@ window.XV = window.XV || {};
   async function addSettings() {
     const sh = $('sheet'); if (!sh || $('setLock')) return;
     const box = sh.firstElementChild, close = $('shClose').closest('.row');
-    const sec = el(`<div><h4>Privacidad</h4>
-      <label class="sw" for="setLock"><span>Bloquear con PIN</span><input type="checkbox" id="setLock" role="switch"></label>
-      <label class="sw" for="setBio" id="setBioRow" hidden><span>Abrir con huella o rostro</span><input type="checkbox" id="setBio" role="switch"></label>
-      <p class="note">El bloqueo evita que otra persona abra tu bitácora en este teléfono. Si olvidas el PIN no se puede recuperar.</p>
-      <h4>Ayuda</h4><div class="xrow" style="margin-top:4px"><button class="xb" type="button" id="setOnb">Ver la bienvenida</button><a class="xb" href="#ayuda" style="display:inline-flex;align-items:center;text-decoration:none" id="setHelp">Si estás en crisis</a></div></div>`);
-    box.insertBefore(sec, close);
+    const put = (slot, node) => { const t = $(slot); t ? t.appendChild(node) : box.insertBefore(node, close) };
+    const help = el(`<div>${sosBtn()}</div>`); put('slotHelp', help);
+    const sec = el(`<div><h4>${LL('Privacidad', 'Privacy')}</h4>
+      <label class="sw" for="setLock"><span>${LL('Pedir un PIN al abrir', 'Ask for a PIN when opening')}<small>${LL('Así nadie más lee tu bitácora en este teléfono', 'So nobody else reads your journal on this phone')}</small></span><input type="checkbox" id="setLock" role="switch"></label>
+      <label class="sw" for="setBio" id="setBioRow" hidden><span>${LL('Abrir también con huella o rostro', 'Also open with fingerprint or face')}</span><input type="checkbox" id="setBio" role="switch"></label></div>`);
+    put('slotLock', sec);
+    const more = el(`<div><h4>${LL('¿Primera vez aquí?', 'First time here?')}</h4><div class="xrow" style="margin-top:4px"><button class="xb" type="button" id="setOnb">${LL('Ver otra vez la bienvenida', 'See the welcome again')}</button></div></div>`);
+    put('slotMore', more);
     $('setLock').addEventListener('change', e => {
       if (e.target.checked) { e.target.checked = false; sh.hidden = true; showLock('set1') }
       else { lsSet(LOCKK, null); S().toast('Bloqueo desactivado'); syncSettings() }
@@ -157,7 +162,7 @@ window.XV = window.XV || {};
       syncSettings();
     });
     $('setOnb').addEventListener('click', () => { sh.hidden = true; onboarding(true) });
-    $('setHelp').addEventListener('click', () => { sh.hidden = true });
+    help.querySelector('a').addEventListener('click', () => { sh.hidden = true });
     if (!(await bioOK())) $('setBioRow').classList.add('nobio');
     syncSettings();
   }
@@ -210,9 +215,17 @@ window.XV = window.XV || {};
     const h = document.querySelector('#main .homeg'); if (!h || h.querySelector('.foryou')) return;
     const m = MOT.find(x => x[0] === motives()[0]);
     if (m) { const a = (S().A.find(x => x.id === m[2]) || {}); h.querySelector('.tiles').insertAdjacentElement('beforebegin', el(`<a class="foryou" href="#${m[2]}"><i aria-hidden="true"></i><span><small>Para ti · ${m[1].toLowerCase()}</small><b>${S().esc(m[3])}</b></span></a>`)) }
-    const links = (window.XHOME || []).map(([href, label, c]) => `<a href="#${href}" style="--hc:${c}"><i aria-hidden="true"></i>${label}</a>`).join('');
-    if (links) h.appendChild(el(`<div class="homelinks">${links}</div>`));
-    h.appendChild(el(`<a class="helpl" href="#ayuda">¿Necesitas ayuda ahora? Líneas 106 y 123</a>`));
+    const DESC = { semana: LL('Un resumen de cómo te has sentido', 'A summary of how you have felt'), exportar: LL('Para imprimir o llevar a terapia', 'To print or take to therapy'), retos: LL('Un ejercicio corto cada día', 'One short exercise each day'),
+      recordatorios: LL('Un aviso diario en tu calendario', 'A daily alert in your calendar'), compartir: LL('Envíale solo lo que tú elijas', 'Send only what you choose') };
+    const links = (window.XHOME || []).map(([href, label, c]) => `<a href="#${href}" style="--hc:${c}"><b><i aria-hidden="true"></i>${label}</b>${DESC[href] ? `<small>${DESC[href]}</small>` : ''}</a>`).join('');
+    if (links) { h.appendChild(el(`<h3 class="toolsh">${LL('Más herramientas', 'More tools')}</h3>`)); h.appendChild(el(`<div class="homelinks">${links}</div>`)) }
+    h.appendChild(el(sosBtn()));
+    if (!window.isStandalone && !lsGet('soytejido-noinst')) {
+      const bar = el(`<div class="instbar"><span>${LL('Instala Sentir+ en tu teléfono para abrirlo como una app, incluso sin internet.', 'Install Sentir+ on your phone to open it like an app, even offline.')}</span><button class="xb pri" type="button">${LL('Instalar', 'Install')}</button><button class="x" type="button" aria-label="${LL('Ocultar', 'Hide')}">×</button></div>`);
+      bar.querySelector('.pri').onclick = () => window.quickInstall && quickInstall();
+      bar.querySelector('.x').onclick = () => { lsSet('soytejido-noinst', '1'); bar.remove() };
+      h.querySelector('.tiles').insertAdjacentElement('afterend', bar);
+    }
   });
 
   document.addEventListener('st:ready', () => {
