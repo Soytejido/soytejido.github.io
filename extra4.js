@@ -88,7 +88,7 @@ window.XHOME = window.XHOME || [];
       e.stopImmediatePropagation(); e.target.value = '';
       const p = await ask(LL('Recuperar tu copia', 'Restore your copy'), LL('Esta copia tiene contraseña. Escríbela para abrirla.', 'This copy has a password. Enter it to open it.')); if (!p) return;
       try { const o = await open(j, p); Object.entries(o.datos || {}).forEach(([k, v]) => { if (k.startsWith('soytejido:') && typeof v === 'string') localStorage.setItem(k, v) }); S().toast(LL('Copia restaurada', 'Copy restored')); setTimeout(() => location.reload(), 900) }
-      catch (err) { S().toast(LL('Contraseña incorrecta', 'Wrong password'), '#ff7a9c') }
+      catch (err) { S().toast(LL('Contraseña incorrecta', 'Wrong password'), '#f2a0b6') }
     }, true);
   });
 
@@ -137,7 +137,7 @@ window.XHOME = window.XHOME || [];
         const out = $('thOut'); out.hidden = false; out.setAttribute('data-user', '');
         out.scrollIntoView({ behavior: 'smooth', block: 'start' });
         out.innerHTML = `<div class="shared">${window.XP.buildPrint(o.parts, o.name, { D: o.D })}</div><div class="row"><button class="btn" type="button" id="thPrint">${LL('Imprimir o guardar en PDF', 'Print or save as PDF')}</button></div>`;
-      } catch (err) { S().toast(LL('El código no corresponde a este archivo', 'The code does not match this file'), '#ff7a9c') }
+      } catch (err) { S().toast(LL('El código no corresponde a este archivo', 'The code does not match this file'), '#f2a0b6') }
     }
     if (e.target.id === 'thPrint') {
       let doc = $('printdoc'); if (!doc) { doc = document.createElement('div'); doc.id = 'printdoc'; document.body.appendChild(doc) }

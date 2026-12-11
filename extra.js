@@ -22,7 +22,7 @@ window.XV = window.XV || {};
     <a class="call alt" href="#respirar"><b aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg></b><span>Respirar conmigo un minuto</span></a>
    </div>
    <p class="note">Fuera de Colombia, llama al número de emergencias de tu país o ve a urgencias. También puedes llamar a alguien de confianza y decirle: «no estoy bien, ¿puedes acompañarme?».</p>`;
-  XV.ayuda = () => S().head('Estamos contigo', 'Si estás en crisis', '<span class="chip">Pedir ayuda es un acto de cuidado</span>', 'var(--d2)', '#ff7a9c', 13) +
+  XV.ayuda = () => S().head('Estamos contigo', 'Si estás en crisis', '<span class="chip">Pedir ayuda es un acto de cuidado</span>', 'var(--d2)', '#f2a0b6', 13) +
     `<div class="body" style="--col:var(--c2)"><div class="card"><p>Si piensas en hacerte daño o sientes que ya no puedes sostenerte, no tienes que pasar por esto a solas. Hay personas preparadas para escucharte ahora mismo.</p>${HELP}</div>
     <div class="card"><h4>Mientras tanto</h4><ol class="steps"><li>Aléjate de cualquier cosa con la que puedas hacerte daño.</li><li>Busca un lugar donde haya otra persona.</li><li>Respira despacio: inhala por la nariz y suelta el aire más lento de lo que entró.</li><li>Recuerda: lo que sientes ahora es muy intenso, y también puede cambiar.</li></ol></div>
     <p class="note">Soy Tejido es una bitácora de acompañamiento. No reemplaza la atención de un profesional de la salud mental.</p></div>`;
@@ -70,7 +70,7 @@ window.XV = window.XV || {};
   function lockUI() {
     if ($('lock')) return $('lock');
     const o = el(`<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lkT" hidden>
-      <svg width="44" height="44" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l12 12-12 12L1 13z" fill="#93a3ff"/><path d="M13 7l6 6-6 6-6-6z" fill="#ff7a9c"/><circle cx="13" cy="13" r="2.4" fill="#f0c24a"/></svg>
+      <svg width="44" height="44" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l12 12-12 12L1 13z" fill="#93a3ff"/><path d="M13 7l6 6-6 6-6-6z" fill="#f2a0b6"/><circle cx="13" cy="13" r="2.4" fill="#f0c24a"/></svg>
       <h3 id="lkT">Tu bitácora está protegida</h3><p id="lkP">Escribe tu PIN de 4 números</p>
       <div class="pins" id="pins" aria-live="polite"><i></i><i></i><i></i><i></i></div>
       <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" class="ghost" id="lkBio" aria-label="Usar huella o rostro">Huella</button><button type="button" data-k="0">0</button><button type="button" class="ghost" data-k="del" aria-label="Borrar">Borrar</button></div>
@@ -114,7 +114,7 @@ window.XV = window.XV || {};
       <div class="xrow"><button class="xb pri" type="button" data-y>Sí, activar</button><button class="xb" type="button" data-n>Ahora no</button></div></div></div>`);
     document.body.appendChild(o);
     o.querySelector('[data-n]').onclick = () => o.remove();
-    o.querySelector('[data-y]').onclick = async () => { try { const id = await bioCreate(); const c = lockCfg(); c.bio = id; lsSet(LOCKK, JSON.stringify(c)); S().toast('Huella activada', '#c6a2f2') } catch (e) { S().toast('No se pudo activar. Sigue con tu PIN.', '#ff7a9c') } o.remove(); syncSettings() };
+    o.querySelector('[data-y]').onclick = async () => { try { const id = await bioCreate(); const c = lockCfg(); c.bio = id; lsSet(LOCKK, JSON.stringify(c)); S().toast('Huella activada', '#c6a2f2') } catch (e) { S().toast('No se pudo activar. Sigue con tu PIN.', '#f2a0b6') } o.remove(); syncSettings() };
   }
   function forgot() {
     const o = el(`<div class="ov" style="z-index:70" role="dialog" aria-modal="true"><div class="pane"><h3>¿Olvidaste tu PIN?</h3>
@@ -157,7 +157,7 @@ window.XV = window.XV || {};
     });
     $('setBio').addEventListener('change', async e => {
       const c = lockCfg(); if (!c) return;
-      if (e.target.checked) { try { c.bio = await bioCreate(); lsSet(LOCKK, JSON.stringify(c)) } catch (err) { S().toast('No se pudo activar la huella', '#ff7a9c') } }
+      if (e.target.checked) { try { c.bio = await bioCreate(); lsSet(LOCKK, JSON.stringify(c)) } catch (err) { S().toast('No se pudo activar la huella', '#f2a0b6') } }
       else { delete c.bio; lsSet(LOCKK, JSON.stringify(c)) }
       syncSettings();
     });
@@ -177,9 +177,9 @@ window.XV = window.XV || {};
     ['terapia', 'Acompañar mi terapia', 'guia', 'Crea tu guía emocional para llevar a sesión']];
   const motives = () => { try { return JSON.parse(lsGet('soytejido:motivo') || '[]') } catch (e) { return [] } };
   const ART = [
-    `<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<rect x="${i * 30 + 6}" y="0" width="14" height="170" rx="7" fill="${['#93a3ff', '#ff7a9c', '#f0c24a', '#c6a2f2'][i % 4]}" opacity="${i % 3 ? .35 : .9}"/>`).join('')}<path d="M200 40l45 45-45 45-45-45z" fill="#93a3ff"/><path d="M200 62l23 23-23 23-23-23z" fill="#ff7a9c"/><circle cx="200" cy="85" r="8" fill="#f0c24a"/></svg>`,
+    `<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<rect x="${i * 30 + 6}" y="0" width="14" height="170" rx="7" fill="${['#93a3ff', '#f2a0b6', '#f0c24a', '#c6a2f2'][i % 4]}" opacity="${i % 3 ? .35 : .9}"/>`).join('')}<path d="M200 40l45 45-45 45-45-45z" fill="#93a3ff"/><path d="M200 62l23 23-23 23-23-23z" fill="#f2a0b6"/><circle cx="200" cy="85" r="8" fill="#f0c24a"/></svg>`,
     `<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="110" cy="85" r="44" fill="#d9467c"/><circle cx="200" cy="85" r="44" fill="#1f9e8f"/><circle cx="290" cy="85" r="44" fill="#f0c24a"/><text x="110" y="92" text-anchor="middle" fill="#fff" font-size="22" font-family="Gelasio,serif">1</text><text x="200" y="92" text-anchor="middle" fill="#fff" font-size="22" font-family="Gelasio,serif">2</text><text x="290" y="92" text-anchor="middle" fill="#221a3d" font-size="22" font-family="Gelasio,serif">3</text></svg>`,
-    `<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<path d="M0 ${20 + i * 17}C120 ${i * 17} 280 ${40 + i * 17} 400 ${20 + i * 17}" stroke="${['#93a3ff', '#ff7a9c', '#f0c24a'][i % 3]}" stroke-width="5" fill="none" opacity=".75"/>`).join('')}</svg>`];
+    `<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<path d="M0 ${20 + i * 17}C120 ${i * 17} 280 ${40 + i * 17} 400 ${20 + i * 17}" stroke="${['#93a3ff', '#f2a0b6', '#f0c24a'][i % 3]}" stroke-width="5" fill="none" opacity=".75"/>`).join('')}</svg>`];
   function onboarding(force) {
     if ($('onb')) return;
     let step = 0;

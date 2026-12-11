@@ -27,8 +27,10 @@
 --bg:light-dark(#fffdfb,#15121d);--ink:light-dark(#22192e,#efeaf6);--soft:light-dark(#5f566f,#b2abc3);
 --line:light-dark(#e9e2ef,#302a3d);--card:light-dark(#ffffff,#1e1a29);
 --night:#221a3d;--night2:#2f2553;
---c1:light-dark(#3346a8,#93a3ff);--c2:light-dark(#c4234f,#ff7a9c);--c3:light-dark(#b07800,#f0c24a);--c0:light-dark(#6b3fa0,#c6a2f2);
---d1:#3346a8;--d2:#b81f4b;--d3:#8c5c00;--d0:#5b3590}
+--e0:light-dark(#8a5f00,#f5bd3c);--e1:light-dark(#1d6b52,#86c9a6);--e2:light-dark(#a3365a,#f3a3ba);--e3:light-dark(#1f6684,#93cfe6);--e4:light-dark(#6a4bb0,#b9a5ec);--e5:light-dark(#2e6aa8,#9cc1ea);--e6:light-dark(#bf3a2b,#f2a094);--e7:light-dark(#8a5a44,#d9b19c);
+
+--c1:light-dark(#3346a8,#93a3ff);--c2:light-dark(#a63d5a,#f2a0b6);--c3:light-dark(#946400,#f0c24a);--c0:light-dark(#6b3fa0,#c6a2f2);
+--d1:#3346a8;--d2:#95354f;--d3:#8c5c00;--d0:#5b3590}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -92,7 +94,7 @@ ul.lst li{padding:8px 14px;margin:8px 0;border-radius:14px;background:var(--card
 .card h4{margin:0 0 8px;font:600 19px Gelasio,Georgia,serif;color:var(--col)}
 label.q,.ql{display:block;font-weight:700;margin:14px 0 8px}
 .card>label.q:first-child,.card>.ql:first-child{margin-top:0}
-textarea,input[type=text],input[type=date],select{width:100%;font:16px/1.5 "Nunito Sans",sans-serif;color:var(--ink);background:color-mix(in srgb,var(--col) 5%,var(--bg));border:1.5px solid color-mix(in srgb,var(--col) 25%,var(--line));border-radius:14px;padding:11px 13px}
+textarea,input[type=text],input[type=date],select{width:100%;font:16px/1.5 "Nunito Sans",sans-serif;color:var(--ink);background:color-mix(in srgb,var(--col) 5%,var(--bg));border:1.5px solid color-mix(in srgb,var(--col) 30%,var(--soft) 55%);border-radius:14px;padding:11px 13px}
 textarea{min-height:100px;resize:vertical}
 textarea:focus,input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--col,var(--c1));outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -171,6 +173,7 @@ main.enter.l{animation-name:enterL}
 .wheel path{cursor:pointer;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .3s}
 .wheel text{font:700 13px "Nunito Sans",sans-serif;fill:#fff;pointer-events:none}
 .wheel .dim{opacity:.35}
+.wheel text.lt{fill:#22192e}.wheel text.dim{opacity:1;fill:var(--ink)}
 .range{width:100%;accent-color:var(--col);height:44px}
 .inten{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .inten b{font:600 22px Gelasio,Georgia,serif;color:var(--col)}
@@ -265,7 +268,7 @@ body.night main{--col:#c6a2f2;padding:0}
 <body>
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Saltar al contenido</a>
 <header class="top">
-  <a class="home" href="#inicio" aria-label="Ir al índice"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l12 12-12 12L1 13z" fill="#93a3ff"/><path d="M13 7l6 6-6 6-6-6z" fill="#ff7a9c"/><circle cx="13" cy="13" r="2.4" fill="#f0c24a"/></svg><h1>Soy Tejido<small>by Adrián Herrera</small></h1></a>
+  <a class="home" href="#inicio" aria-label="Ir al índice"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1l12 12-12 12L1 13z" fill="#93a3ff"/><path d="M13 7l6 6-6 6-6-6z" fill="#f2a0b6"/><circle cx="13" cy="13" r="2.4" fill="#f0c24a"/></svg><h1>Soy Tejido<small>by Adrián Herrera</small></h1></a>
   <span class="save" id="save">Cargando…</span>
   <button class="mbtn" id="appBtn" type="button" aria-label="Ajustes: idioma, letra, PIN, copias e instalar"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="appLbl">Ajustes</span></button>
 </header>
@@ -294,7 +297,7 @@ body.night main{--col:#c6a2f2;padding:0}
   <h2>Bitácora emocional</h2>
   <p>Cada ejercicio es un hilo. Cuando escribes en él, se tiñe del color de su apartado.</p>
   <div class="fig"><svg id="loom" role="img" aria-label="Tejido de progreso: cada hilo es un ejercicio"></svg></div>
-  <div class="legend"><span id="count"></span><span><b style="background:#93a3ff"></b>Día a Día</span><span><b style="background:#ff7a9c"></b>Sentir</span><span><b style="background:#f0c24a"></b>Biografía Emocional</span></div>
+  <div class="legend"><span id="count"></span><span><b style="background:#93a3ff"></b>Día a Día</span><span><b style="background:#f2a0b6"></b>Sentir</span><span><b style="background:#f0c24a"></b>Biografía Emocional</span></div>
 </section>
 <div class="wrap">
   <nav class="idx" id="idx" aria-label="Índice"></nav>
@@ -315,7 +318,7 @@ body.night main{--col:#c6a2f2;padding:0}
 {
 const AP=[
  {n:1,name:'Día a Día',sub:'A los otros les puedo mentir sobre cómo me siento, pero no puedo hacerlo conmigo.',col:'var(--c1)',dk:'var(--d1)',lc:'#93a3ff'},
- {n:2,name:'Sentir',sub:'Sentir sin reproche, sin culpa, sin huir.',col:'var(--c2)',dk:'var(--d2)',lc:'#ff7a9c'},
+ {n:2,name:'Sentir',sub:'Sentir sin reproche, sin culpa, sin huir.',col:'var(--c2)',dk:'var(--d2)',lc:'#f2a0b6'},
  {n:3,name:'Biografía Emocional',sub:'Depende mucho del punto adonde quieras ir.',col:'var(--c3)',dk:'var(--d3)',lc:'#f0c24a'}];
 const AP0={name:'Para empezar',sub:'El poema, la presentación y los conceptos.',col:'var(--c0)',dk:'var(--d0)',lc:'#c6a2f2'};
 const AFTER=(k)=>[{t:'h',x:'Escribir después de la lectura'},{t:'steps',items:['Adapta tu espacio, coge papel y lápiz.','Respira, una y otra vez.','Observa tu cuerpo.']},
@@ -606,14 +609,14 @@ function block(a,b){
   return `<div class="card"><h4>${b.l}</h4>${items||`<p class="note">Aún no hay nada aquí.</p>`}<div class="row">${full?`<span class="note">Ya tienes ${b.max}.</span>`:`<button class="btn" type="button" data-add="${b.k}">${b.add}</button>`}</div></div>`}
  }return '';
 }
-const EMO=[['Alegría','#e0a000',['contento','entusiasmado','agradecido','orgulloso','aliviado','esperanzado']],
- ['Calma','#1f9e8f',['tranquilo','sereno','en paz','relajado','centrado','satisfecho']],
- ['Amor','#d9467c',['cercano','tierno','querido','compasivo','acompañado','conectado']],
- ['Sorpresa','#8a5ae6',['asombrado','confundido','desconcertado','curioso','impactado']],
- ['Miedo','#4f63c9',['ansioso','inseguro','preocupado','asustado','vulnerable','abrumado']],
- ['Tristeza','#2f78b5',['nostálgico','solo','decepcionado','vacío','desanimado','dolido']],
- ['Rabia','#cc3a2c',['frustrado','irritado','impotente','resentido','celoso','indignado']],
- ['Vergüenza','#9a5d36',['culpable','avergonzado','expuesto','arrepentido','pequeño','juzgado']]];
+const EMO=[['Alegría','#f5bd3c',['contento','entusiasmado','agradecido','orgulloso','aliviado','esperanzado']],
+ ['Calma','#86c9a6',['tranquilo','sereno','en paz','relajado','centrado','satisfecho']],
+ ['Amor','#f3a3ba',['cercano','tierno','querido','compasivo','acompañado','conectado']],
+ ['Sorpresa','#93cfe6',['asombrado','confundido','desconcertado','curioso','impactado']],
+ ['Miedo','#6a4bb0',['ansioso','inseguro','preocupado','asustado','vulnerable','abrumado']],
+ ['Tristeza','#2e6aa8',['nostálgico','solo','decepcionado','vacío','desanimado','dolido']],
+ ['Rabia','#bf3a2b',['frustrado','irritado','impotente','resentido','celoso','indignado']],
+ ['Vergüenza','#8a5a44',['culpable','avergonzado','expuesto','arrepentido','pequeño','juzgado']]];
 const ECOL=Object.fromEntries(EMO.map(e=>[e[0],e[1]]));
 const BODY=['Cabeza','Garganta','Pecho','Estómago','Espalda','Hombros','Manos','Piernas','Todo el cuerpo'];
 const INT=['Muy leve','Leve','Media','Fuerte','Muy fuerte'];
@@ -635,12 +638,12 @@ function wheel(){
   const P=(rad,a)=>[(C+rad*Math.cos(a)).toFixed(1),(C+rad*Math.sin(a)).toFixed(1)];
   const [x0,y0]=P(R,a0),[x1,y1]=P(R,a1),[x2,y2]=P(r,a1),[x3,y3]=P(r,a0),[tx,ty]=P((R+r)/2,am);
   const sel=ck.e===name,off=sel?`transform="translate(${(8*Math.cos(am)).toFixed(1)} ${(8*Math.sin(am)).toFixed(1)})"`:'';
-  o+=`<g ${off}><path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z" fill="${c}" data-emo="${name}" class="${ck.e&&!sel?'dim':''}" role="button" tabindex="0" aria-label="${name}" aria-pressed="${sel}"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle">${name}</text></g>`});
+  o+=`<g ${off}><path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z" fill="${c}" data-emo="${name}" class="${ck.e&&!sel?'dim':''}" role="button" tabindex="0" aria-label="${name}" aria-pressed="${sel}"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle" class="${ck.e&&!sel?'dim':i<4?'lt':''}">${name}</text></g>`});
  o+=`<circle cx="${C}" cy="${C}" r="${r-8}" fill="var(--card)"/><text x="${C}" y="${C}" text-anchor="middle" dominant-baseline="middle" style="fill:var(--ink);font:600 ${ck.e?17:14}px Gelasio,serif">${ck.e||'¿Qué sientes?'}</text>`;
  return `<svg class="wheel" viewBox="0 0 300 300">${o}</svg>`;
 }
 function viewHoy(){
- const L=checks(),c=ck.e?ECOL[ck.e]:'var(--c0)';
+ const L=checks(),c=ck.e?`var(--e${EMO.findIndex(e=>e[0]===ck.e)})`:'var(--c0)';
  const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
  const strip=days.map((d,j)=>{const k=dayKey(d),es=L.filter(x=>x.t.startsWith(k)).slice(0,5);return `<div class="${j===13?'t':''}"><span>${'DLMXJVS'[d.getDay()]}</span>${es.map(x=>`<i style="background:${ECOL[x.e]||'#999'}" title="${esc(x.e)}"></i>`).join('')}</div>`}).join('');
  const cut=new Date();cut.setDate(cut.getDate()-30);const ck30=dayKey(cut);const cnt={};L.filter(x=>x.t.slice(0,10)>=ck30).forEach(x=>cnt[x.e]=(cnt[x.e]||0)+1);
@@ -681,8 +684,8 @@ function viewHome(){
  return `<div class="homeg"><p class="greet">${g}</p><p>${esc(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</p>
  <blockquote class="daily"><small>Para hoy</small>“${esc(FRASE)}”</blockquote>${isNight()?`<a class="nightb" href="#noche"><span class="moon" aria-hidden="true"></span><span><b>Es de noche</b><br>Haz tu examen de conciencia, una pregunta a la vez</span></a>`:''}
  <div class="tiles">
-  <a class="tile" href="#hoy" style="--tb:linear-gradient(150deg,#d9467c,#8a5ae6)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 2.5V12l6.7 6.7M12 12L5.3 18.7M12 12H2.5" stroke="#fff" stroke-width="2"/></svg><span>¿Cómo te sientes?<br><small>Rueda de emociones</small></span></a>
-  <a class="tile" href="#respirar" style="--tb:linear-gradient(150deg,#1f9e8f,#3346a8)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#fff"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/></svg><span>Respirar<br><small>1 minuto</small></span></a>
+  <a class="tile" href="#hoy" style="--tb:linear-gradient(150deg,#a63d5a,#6a4bb0)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 2.5V12l6.7 6.7M12 12L5.3 18.7M12 12H2.5" stroke="#fff" stroke-width="2"/></svg><span>¿Cómo te sientes?<br><small>Rueda de emociones</small></span></a>
+  <a class="tile" href="#respirar" style="--tb:linear-gradient(150deg,#17786c,#3346a8)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#fff"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/></svg><span>Respirar<br><small>1 minuto</small></span></a>
   <a class="tile" href="#${nx.id}" style="--tb:linear-gradient(150deg,${nx.lc},${nx.dk})">${shape(nx.kind,'#fff',true).replace('class="sh"','')}<span>${L?'Seguir con':'Empezar'}<br><small>${esc(nx.title)}</small></span></a>
  </div>
  <div class="stats"><div class="stat"><b>${streak()}</b><span>días seguidos</span></div><div class="stat"><b>${doneSet.size}</b><span>de ${A.length} hilos</span></div><div class="stat"><b>${regs}</b><span>registros</span></div></div></div>`;
@@ -775,7 +778,7 @@ function binBlock(){
 }
 function throwFrase(j,el){
  const o=D[cur.id]=D[cur.id]||{},bin=$('bin');bin.classList.add('open');buzz([10,30,40]);
- const go=()=>{o.frases=(o.frases||[]).filter((_,k)=>k!==j);o.tiradas=String(+(o.tiradas||0)+1);persist(cur.id);show();toast('Al basurero. Ya no te pertenece.','#ff7a9c')};
+ const go=()=>{o.frases=(o.frases||[]).filter((_,k)=>k!==j);o.tiradas=String(+(o.tiradas||0)+1);persist(cur.id);show();toast('Al basurero. Ya no te pertenece.','#f2a0b6')};
  if(el&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const r=el.getBoundingClientRect(),b=bin.getBoundingClientRect();el.style.transition='transform .45s cubic-bezier(.5,0,.8,.4),opacity .45s';el.style.transform=`translate(${b.left+b.width/2-r.left-r.width/2}px,${b.top+20-r.top-r.height/2}px) scale(.1) rotate(25deg)`;el.style.opacity='0';setTimeout(go,460)}else go();
 }
 
@@ -924,7 +927,7 @@ show();drawLoom();$('save').textContent='Guardado en este teléfono';
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());if(!j||j.app!=='soy-tejido'||!j.datos)throw 0;
    Object.entries(j.datos).forEach(([k,v])=>{if(k.startsWith(LS)&&typeof v==='string')localStorage.setItem(k,v)});
-   toast('Copia restaurada');setTimeout(()=>location.reload(),900)}catch(err){toast('Ese archivo no es una copia de Soy Tejido','#ff7a9c')}});
+   toast('Copia restaurada');setTimeout(()=>location.reload(),900)}catch(err){toast('Ese archivo no es una copia de Soy Tejido','#f2a0b6')}});
 }
 }
 </script>
