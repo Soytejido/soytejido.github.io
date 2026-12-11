@@ -1,3 +1,4 @@
+/* © 2026 Adrián Herrera. Todos los derechos reservados. Soy Tejido by Adrián Herrera. Prohibida su copia, modificación o redistribución sin autorización escrita. Ver LICENSE. */
 /* Soy Tejido · copia cifrada (para guardar en tu nube), modo terapeuta (#compartir y #terapeuta),
    recordatorios en el calendario (#recordatorios) y voz del autor (audio/voces.json). Se carga antes del guion principal. */
 window.XV = window.XV || {};
