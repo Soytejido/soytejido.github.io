@@ -135,3 +135,33 @@
 .sw[hidden]{display:none}
 .ov input[type=password]{display:block;width:100%;min-height:48px;margin-top:6px;border-radius:14px;border:1px solid var(--line);padding:0 14px;font-size:17px;background:var(--card);color:var(--ink)}
 .ov .q{display:block;font-weight:700;margin-top:12px}
+/* Etapa 4 · biografía por capítulos */
+details.ref summary{cursor:pointer;font-weight:700;list-style-position:outside}
+details.ref[open] summary{margin-bottom:6px}
+details.ref .refp h4{margin:14px 0 4px}
+details.ref .refp h4 a{color:inherit}
+details.ref .lst li{margin:6px 0}
+details.ref small{color:var(--soft)}
+.biohub .biofig{background:#221a3d;border-radius:14px;padding:12px}
+.biostrip{display:block;width:100%;height:auto}
+.biolist{list-style:none;padding:0;margin:0}
+.biolist a.card{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
+.biolist a.card.on{border-left:6px solid #f0c24a}
+.biolist .bnum{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--col);color:#221a3d;font-weight:700}
+.biolist b{display:block}.biolist small{color:var(--soft)}
+.bioend p{font:500 17px/1.5 Gelasio,Georgia,serif}
+@media print{
+ #printdoc.book .bk-cover{min-height:230mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;break-after:page}
+ #printdoc.book .bk-cover h1{font:600 30pt/1.15 Gelasio,Georgia,serif;margin:18px 0 10px}
+ #printdoc.book .bk-name{font:500 16pt Gelasio,Georgia,serif}
+ #printdoc.book .bk-sub{margin-top:28px;color:#555}
+ #printdoc.book .bk-ded{min-height:200mm;display:flex;flex-direction:column;justify-content:center;text-align:center;font:italic 13pt/1.6 Gelasio,Georgia,serif;break-after:page}
+ #printdoc.book .bk-ch{break-before:page}
+ #printdoc.book .bk-ch h2{font-size:20pt;margin-bottom:12px}
+ #printdoc.book .bk-when{color:#666;font-style:italic}
+ #printdoc.book .bk-story{margin-top:12px}
+ #printdoc.book .bk-story p,#printdoc.book .bk-letter p{text-align:justify;margin:0 0 8px}
+ #printdoc.book .bk-letter{font:italic 12pt/1.6 Gelasio,Georgia,serif}
+ #printdoc.book .bk-end{break-before:page;min-height:200mm;display:flex;flex-direction:column;justify-content:center;text-align:center}
+ #printdoc.book .bk-soy{font:italic 600 17pt/1.4 Gelasio,Georgia,serif;margin-top:24px}
+}
