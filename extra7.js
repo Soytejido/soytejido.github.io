@@ -37,10 +37,13 @@
     let bh = 0;
     if (tabs && !tabs.hidden && getComputedStyle(tabs).display !== 'none') bh = Math.max(bh, innerHeight - tabs.getBoundingClientRect().top + 6);
     if (pg && !pg.hidden) bh = Math.max(bh, pg.getBoundingClientRect().height);
+    // con «tamaño de letra» la página usa zoom: las medidas de pantalla se pasan a la escala de la página
+    const z = parseFloat(document.documentElement.style.zoom) || 1;
     const vh = (window.visualViewport ? visualViewport.height : innerHeight);
-    document.documentElement.style.setProperty('--pgtop', th + 'px');
-    document.documentElement.style.setProperty('--pgbot', (bh + 34) + 'px');
-    document.documentElement.style.setProperty('--pgh', Math.max(260, vh - th - bh - 34) + 'px');
+    document.documentElement.style.setProperty('--pgtop', th / z + 'px');
+    document.documentElement.style.setProperty('--pgw', box.clientWidth + 'px');
+    document.documentElement.style.setProperty('--pgbot', (bh + 34) / z + 'px');
+    document.documentElement.style.setProperty('--pgh', Math.max(260, vh - th - bh - 34) / z + 'px');
     upd();
   }
   function upd() {
@@ -56,13 +59,20 @@
   function apply() {
     const p = on();
     document.body.classList.toggle('paged', p);
+    order(p);
     if (!p) { if (ind) ind.hidden = true; return }
     build(); requestAnimationFrame(() => { size(); box.scrollLeft = 0; upd() });
+  }
+  // Safari no reparte bien en páginas una caja flexible: en modo páginas, la lista va después del contenido en el orden normal
+  function order(p) {
+    const w = document.querySelector('.wrap'), ix = document.getElementById('idx'), m = document.getElementById('main'); if (!w || !ix || !m) return;
+    if (p && ix.nextElementSibling !== null && ix.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING) w.appendChild(ix);
+    else if (!p && m.compareDocumentPosition(ix) & Node.DOCUMENT_POSITION_FOLLOWING) w.insertBefore(ix, m);
   }
   window.SoyPaginas = { apply, go, size, set: v => { set('soytejido-paginas', v ? '1' : '0'); apply() }, on };
 
   document.addEventListener('st:ready', apply);
-  document.addEventListener('st:view', () => { document.body.classList.toggle('paged', on()); if (!on()) { if (ind) ind.hidden = true; return } build(); requestAnimationFrame(() => { size(); box.scrollLeft = 0; upd(); setTimeout(() => { size() }, 350) }) });
+  document.addEventListener('st:view', () => { document.body.classList.toggle('paged', on()); order(on()); if (!on()) { if (ind) ind.hidden = true; return } build(); requestAnimationFrame(() => { size(); box.scrollLeft = 0; upd(); setTimeout(() => { size() }, 350) }) });
   addEventListener('resize', () => { if (on()) size() });
   mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (on()) size() });
@@ -89,5 +99,17 @@
     d.innerHTML = `<h4>${LL('Cómo pasar las páginas', 'How to turn pages')}</h4><p class="note">${LL('En el teléfono, la app se recorre deslizando de derecha a izquierda, sin bajar.', 'On the phone, the app is browsed by swiping right to left, without scrolling down.')}</p><div class="row"><label class="b" style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="pgchk" ${get('soytejido-paginas') !== '0' ? 'checked' : ''}>${LL('Deslizar de lado', 'Swipe sideways')}</label></div>`;
     slot.parentNode.insertBefore(d, slot);
     d.querySelector('#pgchk').addEventListener('change', e => window.SoyPaginas.set(e.target.checked));
+    // Versión instalada y botón para traer la última (no borra lo escrito: solo la copia de la app)
+    const u = document.createElement('div'); u.id = 'updopt';
+    u.innerHTML = `<h4>${LL('Versión de la app', 'App version')}</h4><p class="note" id="appver">…</p><div class="row"><button class="b" type="button" id="appupd">${LL('Buscar la versión más nueva', 'Get the newest version')}</button></div>`;
+    slot.parentNode.insertBefore(u, slot);
+    const ver = u.querySelector('#appver');
+    (window.caches ? caches.keys() : Promise.resolve([])).then(k => { const v = (k.find(x => /^soy-tejido-v/.test(x)) || '').replace('soy-tejido-', ''); ver.textContent = (v || '—') + ' · ' + (window.isStandalone ? LL('instalada', 'installed') : LL('en el navegador', 'in the browser')) });
+    u.querySelector('#appupd').addEventListener('click', async () => {
+      ver.textContent = LL('Actualizando…', 'Updating…');
+      try { if (navigator.serviceWorker) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())) } } catch (e) {}
+      try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))) } } catch (e) {}
+      location.replace(location.pathname + '?v=' + Date.now() + location.hash);
+    });
   });
 })();

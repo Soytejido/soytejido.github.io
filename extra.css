@@ -256,3 +256,26 @@ body.paged .hero .hsign b{font-size:36px}
 body.paged .hero h2{font-size:34px}
 .hgo{white-space:nowrap;flex:none}
 .hsos{font-size:13px}
+/* Páginas sin cortes (también en iPhone y con letra grande):
+   columnas del ancho real de la caja, y sin cajas flexibles o de cuadrícula altas, que Safari no parte entre páginas */
+body.paged .pgbox{column-width:var(--pgw,100vw)}
+body.paged .wrap{display:block}
+body.paged .hero{display:block}
+body.paged .hero .hsign{margin-top:0}
+body.paged .apcar{display:block;font-size:0}
+body.paged .apc{display:inline-flex;vertical-align:top;width:calc(50% - 4px);margin:0 8px 8px 0;font-size:16px}
+body.paged .apc:nth-child(2n){margin-right:0}
+body.paged .htools .homelinks{display:block}
+body.paged .htools .homelinks a{display:flex;margin:0 0 8px}
+body.paged .chips{display:block}
+body.paged .chips label{display:inline-flex;margin:0 6px 8px 0;vertical-align:top}
+body.paged details.ref .refp{max-height:none;overflow:visible}
+body.paged .hero{position:relative;padding-top:calc(var(--pgh,600px)*.08);padding-bottom:84px}
+body.paged .hcover{position:absolute;left:max(20px,6vw);right:max(20px,6vw);bottom:18px;margin:0;padding:0}
+body.paged .hero[hidden]{display:none}
+/* la portada no fija el botón abajo: va en el flujo, así nunca se corta con letra grande */
+body.paged .hero{padding-bottom:20px}
+body.paged .hcover{position:static;flex-wrap:wrap;margin-top:26px;justify-content:flex-start;gap:6px 18px}
+.hsos{text-align:left}
+html[style*="zoom: 1.3"] body.paged .hero,html[style*="zoom: 1.15"] body.paged .hero{padding-top:4px}
+html[style*="zoom: 1.3"] body.paged .hfrase{margin:10px 0 12px}
