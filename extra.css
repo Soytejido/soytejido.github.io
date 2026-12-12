@@ -200,3 +200,36 @@ details.ref small{color:var(--soft)}
 .homeg>.sosbtn small{font-size:12.5px}
 .homeg>.sosbtn{border:0;border-radius:0;margin-top:14px;padding:4px 2px}
 #idx>.htools{margin-top:4px}
+/* Modo páginas (teléfono): todo se recorre de derecha a izquierda */
+html:has(body.paged),body.paged{overflow:hidden;height:100%;overscroll-behavior:none}
+body.paged .pgbox{position:fixed;top:var(--pgtop,60px);left:0;right:0;height:var(--pgh,70vh);overflow-x:auto;overflow-y:hidden;column-width:100vw;column-gap:0;column-fill:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+body.paged .pgbox::-webkit-scrollbar{display:none}
+body.paged main,body.paged main.home{padding-bottom:12px}
+body.paged nav.idx{padding-bottom:12px}
+body.paged .hmain,body.paged .hsec,body.paged .homeg>.sosbtn,body.paged .apc,body.paged .it,body.paged .et,body.paged .homelinks a,body.paged .htools summary,body.paged .idxh,body.paged blockquote,body.paged .stat,body.paged h3,body.paged h4,body.paged .q,body.paged .ql,body.paged .row,body.paged .chips label,body.paged .orb,body.paged .breath,body.paged li{break-inside:avoid}
+body.paged h3,body.paged h4,body.paged .et,body.paged .idxh,body.paged label.q,body.paged .ql{break-after:avoid}
+body.paged .apcar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;margin:10px 0 0;padding:0;gap:8px}
+body.paged .apc{min-height:0;padding:10px 12px;gap:4px;border-radius:18px}
+body.paged .apc>svg.deco,body.paged .apc .apt small{display:none}
+body.paged .apc .num{width:30px;height:30px;font-size:15px}
+body.paged .apt b{font-size:16px}
+body.paged .apt .apn{font-size:13px}
+body.paged .apdots,body.paged .idxh small{display:none}
+body.paged .htools .homelinks{flex-wrap:wrap;overflow:visible;margin:10px 0 0;padding:0}
+body.paged .htools .homelinks a{flex:1 1 140px;min-height:64px}
+.pgind{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--pgbot,120px) - 32px);z-index:8;display:flex;align-items:center;gap:8px;width:min(calc(100% - 32px),420px);height:28px;font-size:13px;font-weight:700;color:var(--soft)}
+.pgind[hidden],body:not(.paged) .pgind{display:none}
+.pgind button{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;line-height:1;padding:0;display:grid;place-items:center}
+.pgind button:disabled{opacity:.3}
+.pgbar{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.pgbar i{display:block;height:100%;width:0;background:var(--c0);border-radius:2px;transition:width .25s}
+.pgl{min-width:3.2em;text-align:center}
+body.night .pgind{color:#cfc6ea}
+body.paged #sheet>div{height:86vh;max-height:none;overflow-x:auto;overflow-y:hidden;column-width:100vw;column-gap:0;column-fill:auto;padding:20px 0 56px;scrollbar-width:none}
+body.paged #sheet>div::-webkit-scrollbar{display:none}
+body.paged #sheet>div>*{padding-left:max(20px,env(safe-area-inset-left));padding-right:20px;break-inside:avoid}
+body.paged #sheet>div>.row{margin-left:0;margin-right:0}
+.shpg{margin:0;position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:13px;font-weight:700;color:var(--soft);pointer-events:none;z-index:21}
+body:not(.paged) .shpg{display:none}
+/* donde el navegador lo permite, el propio teléfono ajusta cada página */
+@supports selector(::column){body.paged .pgbox{scroll-snap-type:x mandatory}body.paged .pgbox::column{scroll-snap-align:start}}

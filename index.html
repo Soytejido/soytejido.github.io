@@ -379,6 +379,7 @@ body.night main{--col:#c6a2f2;padding:0}
 <script src="extra4.js"></script>
 <script src="extra5.js"></script>
 <script src="extra6.js"></script>
+<script src="extra7.js"></script>
 <script>
 {
 const AP=[
@@ -744,7 +745,7 @@ function renderIdx(cur){
  let st=null;car.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const mid=car.scrollLeft+car.clientWidth/2;let best=0,bd=1e9;[...car.children].forEach((c,k)=>{const d=Math.abs(c.offsetLeft-car.offsetLeft+c.clientWidth/2-mid);if(d<bd){bd=d;best=k}});if(best!==apSel)apSelect(best)},90)},{passive:true});
  const p=$('apPanel');let tx=0,ty=0;
  p.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
- p.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dy)<45)apSelect(apSel+(dx<0?1:-1),true)},{passive:true});
+ p.addEventListener('touchend',e=>{if(document.body.classList.contains('paged'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dy)<45)apSelect(apSel+(dx<0?1:-1),true)},{passive:true});
  const s=apSel;apSel=null;apSelect(s,false);requestAnimationFrame(()=>apSelect(apSel,'now'));
 }
 
