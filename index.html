@@ -372,6 +372,7 @@ body.night main{--col:#c6a2f2;padding:0}
  <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l10 10-10 10L2 12z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 8l4 4-4 4-4-4z" fill="currentColor"/></svg>Tejido</a>
  <a href="#hoy" data-tab="hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.5V12l6.7 6.7M12 12L5.3 18.7M12 12H2.5" stroke="currentColor" stroke-width="2"/></svg>Sentir hoy</a>
  <a href="#respirar" data-tab="respirar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg>Respirar</a>
+ <a href="#claridad" data-tab="claridad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.7 5.2 2.3 6.8 7.5 7.5-5.2.7-6.8 2.3-7.5 7.5-.7-5.2-2.3-6.8-7.5-7.5 5.2-.7 6.8-2.3 7.5-7.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="19" cy="19" r="1.8" fill="currentColor"/><circle cx="5" cy="4.5" r="1.3" fill="currentColor"/></svg>Claridad</a>
 </nav>
 <div class="toast2" id="toast" role="status" aria-live="polite"><i></i><span></span></div>
 <script src="lineas.js"></script>
@@ -382,6 +383,7 @@ body.night main{--col:#c6a2f2;padding:0}
 <script src="extra5.js"></script>
 <script src="extra6.js"></script>
 <script src="extra7.js"></script>
+<script src="extra8.js"></script>
 <script>
 {
 const AP=[
@@ -678,7 +680,7 @@ const $=id=>document.getElementById(id);
 let db=null,col=null;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmt=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
-const EXTRA=['checkin','linea'];
+const EXTRA=['checkin','linea','claridad'];
 try{[...A.map(a=>a.id),...EXTRA].forEach(k=>{const v=localStorage.getItem(LS+k);if(v)D[k]=JSON.parse(v)})}catch(e){}
 const filled=v=>v==null?false:Array.isArray(v)?v.some(filled):typeof v==='object'?Object.values(v).some(filled):String(v).trim()!=='';
 const done=a=>a.close?filled((D[a.id]||{}).cierre):filled(D[a.id]);

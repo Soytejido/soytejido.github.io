@@ -12,3 +12,5 @@ Object.assign(window.EN.ui,{"El poema, la presentación, los conceptos y las ind
 Object.assign(window.EN.ui,{"Nombra tu emoción en la rueda":"Name your emotion on the wheel","Tu bitácora":"Your journal","Desliza para ver los apartados":"Swipe to see the sections","Examen de conciencia":"Examination of conscience","1 minuto":"1 minute","Más herramientas":"More tools","Tu semana, retos, PDF, terapeuta y más":"Your week, challenges, PDF, therapist and more"});
 Object.assign(window.EN.ui,{"Te doy la bienvenida a tu":"Welcome to your"});
 Object.assign(window.EN.ui,{"Desliza para empezar":"Swipe to begin"});
+/* Momentos de claridad (traducción preliminar de Claude). */
+Object.assign(window.EN.ui,{"Claridad":"Clarity","Momentos de claridad":"Moments of clarity"});
