@@ -72,6 +72,8 @@ nav.idx{padding:16px max(16px,4vw) 48px;display:grid;gap:18px}
 .hmain b{display:block;font:600 22px/1.15 Gelasio,Georgia,serif}
 .hmain small{display:block;font-size:15px;opacity:.9;margin-top:3px}
 .hsec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.hsec.one{grid-template-columns:minmax(0,1fr)}
+.homeg{padding-top:22px}
 .hsec a{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:68px;padding:10px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--hc,var(--c0));color:var(--ink);text-decoration:none;line-height:1.25}
 .hsec small{font-size:13px;color:var(--soft);font-weight:700}
 .hsec b{font-weight:700;font-size:15px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -99,8 +101,14 @@ nav.idx{padding:16px max(16px,4vw) 48px;display:grid;gap:18px}
 .apdots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .2s,width .2s}
 .apdots i.on{width:20px;border-radius:4px;background:var(--ink)}
 #apPanel{padding:8px 14px 12px}
-@media(min-width:900px){.apc{flex-basis:88%}.apcar{margin:0;padding:2px 0 4px;scroll-padding:0}}
-@media(max-width:899px){.hero{padding-bottom:16px}.hero h2{font-size:26px;margin:4px 0 8px}.hero>p{display:none}.fig{height:84px}.legend{font-size:12px;padding-top:8px}}
+@media(min-width:900px){.fig{height:110px}.apc{flex-basis:88%}.apcar{margin:0;padding:2px 0 4px;scroll-padding:0}}
+.hero .hhi{margin:8px 0 18px;font-size:14px;font-weight:700;letter-spacing:.02em;color:#bdb3e0}
+.hero .hhi:empty{display:none}
+.hero .hwel{margin:0;font:italic 500 17px/1.3 Gelasio,Georgia,serif;color:#cfc6ea}
+.hero h2{margin-top:2px}
+.hfrase{margin:14px 0 18px;padding:0;font:italic 500 17px/1.5 Gelasio,Georgia,serif;color:#e9e3ff;opacity:.88;max-width:40ch}
+.hfrase:empty{display:none}
+@media(max-width:899px){.hero{padding:4px max(20px,6vw) 18px;background:radial-gradient(120% 90% at 85% 0%,#3a2d6b 0%,var(--night) 60%)}.hero h2{font-size:32px;margin:2px 0 0}.hero>.hdesc{display:none}.fig{height:34px;opacity:.9}.legend{padding-top:8px;font-size:13px}.legend>span:not(#count){display:none}}
 @media(prefers-reduced-motion:reduce){.hmain,.apdots i{transition:none}}
 
 .num{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--dk);color:#fff;font:600 26px Gelasio,Georgia,serif}
@@ -345,8 +353,11 @@ body.night main{--col:#c6a2f2;padding:0}
  <p class="note legal">Los textos, ejercicios, diseño y código de esta app son obra del autor. Prohibido copiarlos, modificarlos o distribuirlos sin su autorización escrita.</p>
 </div></div>
 <section class="hero" id="hero" aria-label="Tu tejido">
+  <p class="hhi" id="hhi"></p>
+  <p class="hwel">Te doy la bienvenida a tu</p>
   <h2>Bitácora emocional</h2>
-  <p>Cada ejercicio es un hilo. Cuando escribes en él, se tiñe del color de su apartado.</p>
+  <p class="hdesc">Cada ejercicio es un hilo. Cuando escribes en él, se tiñe del color de su apartado.</p>
+  <blockquote class="hfrase" id="hfrase"></blockquote>
   <div class="fig"><svg id="loom" role="img" aria-label="Tejido de progreso: cada hilo es un ejercicio"></svg></div>
   <div class="legend"><span id="count"></span><span><b style="background:#93a3ff"></b>Día a Día</span><span><b style="background:#f2a0b6"></b>Sentir</span><span><b style="background:#f0c24a"></b>Biografía Emocional</span></div>
 </section>
@@ -852,14 +863,16 @@ function viewHome(){
  const L=lastId(),nx=L?A.find(a=>a.id===L):(A.find(a=>!done(a))||A[0]);
  const regs=checks().length+A.reduce((s,a)=>s+Object.values(D[a.id]||{}).filter(Array.isArray).reduce((t,v)=>t+v.filter(x=>x&&typeof x==='object').length,0),0);
  const nt=isNight();
- return `<div class="homeg"><p class="greet">${g}</p><p class="hdate">${esc(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</p>
+ const hi=$('hhi');if(hi)hi.textContent=g+' · '+new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
+ const hf=$('hfrase');if(hf)hf.textContent='“'+FRASE+'”';
+ const sk=streak();
+ return `<div class="homeg">
  <a class="hmain" href="#hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 2.5V12l6.7 6.7M12 12L5.3 18.7M12 12H2.5" stroke="#fff" stroke-width="2"/></svg><span><b>¿Cómo te sientes hoy?</b><small>Nombra tu emoción en la rueda</small></span></a>
- <div class="hsec">
+ <div class="hsec${nt?'':' one'}">
   <a id="hnext" href="#${nx.id}" style="--hc:${nx.col}"${L?' data-last="1"':''}><small>${L?'Seguir con':'Empezar'}</small><b>${esc(nx.title)}</b></a>
-  ${nt?`<a class="hnight" href="#noche"><small>Es de noche</small><b>Examen de conciencia</b></a>`:`<a href="#respirar" style="--hc:var(--c1)"><small>Respirar</small><b>1 minuto</b></a>`}
+  ${nt?`<a class="hnight" href="#noche"><small>Es de noche</small><b>Examen de conciencia</b></a>`:''}
  </div>
- <p class="daily"><small>Para hoy</small>“${esc(FRASE)}”</p>
- ${regs?`<p class="hstats"><span><b>${streak()}</b> días seguidos</span><span><b>${regs}</b> registros</span></p>`:''}</div>`;
+ ${regs&&sk?`<p class="hstats"><span><b>${sk}</b> días seguidos</span><span><b>${regs}</b> registros</span></p>`:''}</div>`;
 }
 const FRASES=['Uno puede mentir por la boca, pero el gesto que le acompaña dice la verdad.','Soy caminante, porque hago camino al andar.','Lo que se calla lo revela el cuerpo.','Vida, mueves lo que tiene que ser movido, cambias en silencio lo que no vemos.','Cuando tengas que elegir entre los otros y tú, elígete siempre.','Construye lugares sacros donde descanses de ti y del mundo.','Cierra muy bien los ciclos para que no te corresponda regresar al pasado.','Ámate y ama, porque quien lo hace vive la vida con sentido.','Que tu palabra sea sincera, tus gestos naturales y tu tono de voz amable.','Mientras la noche transcurre, el dolor mengua, las lágrimas paran y yo puedo decir: gracias.','El miedo siempre apunta hacia aquello que necesita ser atendido.','Amar es tan simple como ser. Ser implica sentir.','Hay días en que nadie nos salva y tampoco sabemos salvarnos. Pero siempre podemos ir más allá.','Menos drama: representar mi vida en su justa proporción.','Ante el abismo hay una invitación que requiere valor.','Nadie tiene la potestad moral para dictaminar cómo los demás navegan su existencia.','Las preguntas abren caminos; las respuestas detienen la búsqueda.','A los otros les puedo mentir sobre cómo me siento, pero no puedo hacerlo conmigo.','Sentir, sin reproche, sin culpa, sin huir.','Soy tejido, construido por diferentes manos a través de la historia.'];
 const FRASE=FRASES[Math.floor(Math.random()*FRASES.length)];
