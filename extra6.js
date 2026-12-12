@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id);
   const LL = (es, en, pt) => (window.L ? window.L(es, en, pt) : es);
   const KEY = 'soytejido-musica';
-  const pref = (() => { try { return Object.assign({ on: true, vol: 55 }, JSON.parse(localStorage.getItem(KEY) || '{}')) } catch (e) { return { on: true, vol: 55 } } })();
+  const pref = (() => { try { return Object.assign({ on: true, vol: 70 }, JSON.parse(localStorage.getItem(KEY) || '{}')) } catch (e) { return { on: true, vol: 70 } } })();
   const savePref = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)) } catch (e) {} };
 
   // Acordes (Hz) que cambian lentamente en cada ciclo: Re mayor 9, Si menor 7, Sol mayor 7, La sus
@@ -67,7 +67,7 @@
     return true;
   }
 
-  const vol = () => Math.pow(pref.vol / 100, 1.6) * .9;
+  const vol = () => Math.pow(pref.vol / 100, 1.3) * 2.4;
   function setChord(i) {
     if (!ac) return; const now = ac.currentTime;
     CH[i].forEach((f, v) => voices[v].forEach(o => o.frequency.setTargetAtTime(f, now, 1.4)));
