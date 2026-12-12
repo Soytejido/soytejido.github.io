@@ -279,3 +279,24 @@ body.paged .hcover{position:static;flex-wrap:wrap;margin-top:26px;justify-conten
 .hsos{text-align:left}
 html[style*="zoom: 1.3"] body.paged .hero,html[style*="zoom: 1.15"] body.paged .hero{padding-top:4px}
 html[style*="zoom: 1.3"] body.paged .hfrase{margin:10px 0 12px}
+/* Momentos de claridad: cada momento como bloque (Safari no parte cajas flexibles altas entre páginas) */
+.hist.cll li{display:block;position:relative;padding:12px 0 4px 24px}
+.hist.cll li>i{position:absolute;left:0;top:17px;margin:0}
+.hist.cll li:first-child{border-top:0;padding-top:2px}
+.hist.cll li:first-child>i{top:7px}
+.cll .clx p{margin:4px 0 0;white-space:pre-line}
+.hist.cll .del{display:block;margin:2px 0 0 -8px;min-height:36px}
+.clform .ql{margin:14px 0 6px;font-weight:700;font-size:15px}
+.clsm label{min-height:40px;padding:4px 12px;font-size:14px}
+.clsm input[type=radio],.clemo input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.clemo{margin-top:12px}
+.clemo summary{cursor:pointer;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center;gap:6px}
+.clemo .chips{margin-top:6px}
+.clemo label i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+.clsm label:has(input:focus-visible){outline:2px solid var(--col);outline-offset:2px}
+.clsm label{position:relative}
+/* Barra de abajo con cuatro pestañas: que quepan también en teléfonos pequeños y con letra grande */
+.tabs a{min-width:0;text-align:center;line-height:1.1;padding:0 2px}
+@media(max-width:420px){.tabs{width:calc(100% - 20px);gap:2px;padding:5px}.tabs a{font-size:12px}}
+@media(max-width:300px){.tabs a{font-size:11px;letter-spacing:-.01em}.tabs a svg{width:20px;height:20px}}
+@media(max-width:420px){html[data-letra=grande] .tabs a,html[data-letra=muy-grande] .tabs a{font-size:11px;padding:0}html[data-letra=muy-grande] .tabs{width:calc(100% - 12px);padding:4px}}

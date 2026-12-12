@@ -115,6 +115,7 @@ window.XHOME = window.XHOME || [];
       const SD = S().D, D = {};
       if (parts.includes('emociones') && SD.checkin) D.checkin = SD.checkin;
       if (parts.includes('noches') && SD.examen) D.examen = SD.examen;
+      if (parts.includes('claridad') && SD.claridad) D.claridad = SD.claridad;
       [1, 2, 3].forEach(ap => { if (parts.includes('ap' + ap)) S().A.filter(a => a.ap === ap && a.id !== 'examen').forEach(a => { if (SD[a.id]) D[a.id] = SD[a.id] }) });
       if (parts.includes('ap3') && SD.linea) D.linea = SD.linea;
       const c = code(), box = await seal({ parts, name: ($('shName').value || '').trim().slice(0, 80), D, fecha: new Date().toString() }, c, 'share');

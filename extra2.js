@@ -76,7 +76,7 @@ window.XHOME = window.XHOME || [];
   addEventListener('hashchange', () => { if (location.hash !== '#semana') wk = 0 });
 
   /* ---------- 8. Exportar en PDF ---------- */
-  const PARTS = [['emociones', 'Registro de emociones (rueda)'], ['noches', 'Examen de conciencia nocturno'], ['ap1', 'Apartado 1 · Día a Día'], ['ap2', 'Apartado 2 · Sentir'], ['ap3', 'Apartado 3 · Biografía Emocional y línea de vida']];
+  const PARTS = [['emociones', 'Registro de emociones (rueda)'], ['noches', 'Examen de conciencia nocturno'], ['claridad', 'Momentos de claridad'], ['ap1', 'Apartado 1 · Día a Día'], ['ap2', 'Apartado 2 · Sentir'], ['ap3', 'Apartado 3 · Biografía Emocional y línea de vida']];
   XV.exportar = () => S().head('Para llevar a terapia o guardar', 'Exportar en PDF', '<span class="chip">Tú eliges qué incluir</span>', 'var(--d3)', '#f0c24a', 61) +
     `<div class="body" style="--col:var(--c3)"><div class="card"><h4>¿Qué quieres incluir?</h4><div class="chips" id="xpParts" style="flex-direction:column;align-items:flex-start">${PARTS.map(([k, l]) => `<label><input type="checkbox" value="${k}" checked>${l}</label>`).join('')}</div>
     <label class="q" for="xpName">Nombre en la portada (opcional)</label><input type="text" id="xpName" autocomplete="name">
@@ -102,6 +102,7 @@ window.XHOME = window.XHOME || [];
     const st = S(), esc = st.esc, fmt = st.fmt, DD = (src && src.D) || st.D; let h = '';
     if (parts.includes('emociones')) { const L = (DD.checkin || {}).list || []; if (L.length) h += `<section><h2>Registro de emociones</h2>${L.map(c => `<div class="pe"><p class="pd">${esc(fmt(c.t.slice(0, 10)))}, ${esc(c.t.slice(11))} · <b style="color:${st.ECOL[c.e] || '#333'}">${esc(c.e)}</b>${(c.w || []).length ? ' · ' + esc(c.w.join(', ')) : ''} · ${esc(st.INT[(c.i || 3) - 1])}</p>${(c.b || []).length ? `<p class="pq">En el cuerpo: ${esc(c.b.join(', '))}</p>` : ''}${c.n ? `<p>${P(esc, c.n)}</p>` : ''}</div>`).join('')}</section>` }
     if (parts.includes('noches')) { const N = (DD.examen || {}).noches || []; if (N.length) h += `<section><h2>Examen de conciencia nocturno</h2>${N.map(n => `<div class="pe"><p class="pd">${esc(fmt(n.d))}</p>${st.NIGHT.filter(q => q.k && vtext(n[q.k])).map(q => `<p class="pq">${q.x}</p><p>${P(esc, n[q.k])}</p>`).join('')}</div>`).join('')}</section>` }
+    if (parts.includes('claridad') && window.XCLAR) h += XCLAR.html(DD, esc, fmt);
     [1, 2, 3].forEach(ap => { if (parts.includes('ap' + ap)) st.A.filter(a => a.ap === ap).forEach(a => h += activityHTML(a, esc, fmt, DD)) });
     if (parts.includes('ap3')) { const hu = (DD.linea || {}).huellas || []; if (hu.length) h += `<section><h2>Mi línea de vida · huellas</h2>${hu.map(x => `<p>${esc(x.cuando || 's. f.')} · <b>${esc(x.que)}</b> · ${esc(x.int || '')}</p>`).join('')}</section>` }
     const d = new Date().toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });

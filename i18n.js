@@ -17,7 +17,7 @@
 
   /* Tamaño de letra */
   const SIZES = { normal: 1, grande: 1.15, 'muy-grande': 1.3 };
-  const applySize = s => { document.documentElement.style.zoom = SIZES[s] || 1 };
+  const applySize = s => { document.documentElement.style.zoom = SIZES[s] || 1; document.documentElement.dataset.letra = s };
   applySize(get('soytejido-letra') || 'normal');
 
   if (lang === 'en') document.write('<script src="en.js"><\/script>');
