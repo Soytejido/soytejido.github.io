@@ -22,7 +22,7 @@ window.XV = window.XV || {};
     <a class="call" href="tel:192"><b>192</b><span>SAMU, emergências médicas no Brasil. Se você está em perigo agora.</span></a>` : ''}
     <a class="call" href="tel:106"><b>106</b><span>Línea de salud mental. Escucha y orientación gratis, 24 horas, en Colombia.</span></a>
     <a class="call" href="tel:123"><b>123</b><span>Emergencias en Colombia. Si estás en peligro ahora.</span></a>
-    <a class="call alt" href="#respirar"><b aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg></b><span>Respirar conmigo un minuto</span></a>
+    <a class="call alt" href="#respirar-suspiro"><b aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg></b><span>Respirar conmigo 30 segundos<small>Suspiro fisiológico, para la ansiedad o la rabia</small></span></a>
    </div>
    <p class="note">Fuera de Colombia, llama al número de emergencias de tu país o ve a urgencias. También puedes llamar a alguien de confianza y decirle: «no estoy bien, ¿puedes acompañarme?».</p>`;
   XV.ayuda = () => S().head('Estamos contigo', 'Si estás en crisis', '<span class="chip">Pedir ayuda es un acto de cuidado</span>', 'var(--d2)', '#f2a0b6', 13) +
@@ -175,7 +175,7 @@ window.XV = window.XV || {};
   /* ---------- 5. Bienvenida de 3 pantallas ---------- */
   const MOT = [
     ['conocerme', 'Conocerme mejor', 'presentacion', 'Empieza por el principio: qué es esta bitácora'],
-    ['ansiedad', 'Calmar la ansiedad o el estrés', 'respirar', 'Un minuto de respiración guiada'],
+    ['ansiedad', 'Calmar la ansiedad o el estrés', 'respirar-suspiro', 'Respiración guiada de 30 segundos'],
     ['perdida', 'Atravesar una pérdida', 'hoy-te-recuerdo', 'Una lectura para quien extraña: Hoy te recuerdo'],
     ['relaciones', 'Entender cómo reacciono', 'comportamiento', 'Identifica tu comportamiento emocional'],
     ['historia', 'Sanar mi historia', 'de-donde-vengo', 'Biografía emocional: de dónde vengo yo'],

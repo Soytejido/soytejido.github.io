@@ -203,6 +203,7 @@ main.enter.l{animation-name:enterL}
 .orb{width:min(70vw,260px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative}
 .orb::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6 0,transparent 45%),var(--c0);transform:scale(var(--s,.55));transition:transform var(--d,1s) ease-in-out;box-shadow:0 0 0 12px color-mix(in srgb,var(--c0) 18%,transparent)}
 .orb b{position:relative;font:600 26px Gelasio,Georgia,serif;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.rgrp+.rgrp{margin-top:12px}.rf{margin:0 0 6px;font-weight:700;font-size:15px}.rsel .chips label span small{margin-left:6px;opacity:.75;font-size:13px}
 .orb small{position:absolute;bottom:-34px;font-size:15px;color:var(--soft)}
 .ahead .go{position:relative;display:inline-flex;margin-left:8px;color:#fff;font-size:14px;font-weight:700;text-decoration:underline;min-height:32px;align-items:center}
 @media(max-width:899px){.wrap{display:flex;flex-direction:column}main{order:-1}main.home{padding-bottom:0}nav.idx{padding-bottom:110px}}
@@ -752,22 +753,34 @@ function viewHoy(){
  ${L.length?`<h3>Registros</h3><div class="card"><ul class="hist">${L.slice(0,30).map((x,j)=>`<li><i style="background:${ECOL[x.e]||'#999'}"></i><div><b>${esc(x.e)}</b>${x.w&&x.w.length?' · '+esc(x.w.join(', ')):''} <small>· ${esc(INT[(x.i||3)-1])}</small><br><small>${esc(fmt(x.t.slice(0,10)))}, ${esc(x.t.slice(11))}${x.b&&x.b.length?' · '+esc(x.b.join(', ')):''}</small>${x.n?`<div>${esc(x.n)}</div>`:''}</div><button class="del" type="button" data-ckdel="${j}">Borrar</button></li>`).join('')}</ul></div>`:''}
  </div>`;
 }
-const RHY={calma:{l:'Calma (4-2-6)',p:[['Inhala',4,1],['Sostén',2,1],['Exhala',6,.55]]},cuadrada:{l:'Cuadrada (4-4-4)',p:[['Inhala',4,1],['Sostén',4,1],['Exhala',4,.55]]},veinte:{l:'De 1 a 20',p:[['Inhala',4,1],['Exhala',5,.55]],n:20}};
-let br={on:false,r:'calma',k:0,ph:0,t:null};
+const RHY={
+ suspiro:{f:'Siento ansiedad o pánico',l:'Suspiro fisiológico',d:'Dos inhalaciones seguidas por la nariz y una exhalación larga por la boca. Calma el cuerpo en segundos.',p:[['Inhala',2,.85],['Inhala más',1,1],['Exhala lento',6,.55]],n:3,du:'30 s'},
+ exhala:{f:'Tengo rabia',l:'Exhalación prolongada',d:'Inhala en 4 y exhala en 6. Soltar el aire más despacio de lo que entra baja la ira y el estrés.',p:[['Inhala',4,1],['Exhala',6,.55]],s:240,du:'4 min'},
+ dormir:{f:'No puedo dormir',l:'4-7-8',d:'Inhala en 4, sostén en 7 y exhala en 8. Hazlo ya acostado, con la luz apagada.',p:[['Inhala',4,1],['Sostén',7,1],['Exhala',8,.55]],n:4,du:'4 ciclos'},
+ cuadrada:{f:'Estoy disperso',l:'Cuadrada',d:'Inhala, sostén, exhala y sostén, 4 tiempos cada uno. Ayuda a concentrarte antes de una reunión o un examen.',p:[['Inhala',4,1],['Sostén',4,1],['Exhala',4,.55],['Sostén',4,.55]],s:180,du:'3 min'},
+ coherente:{f:'Quiero conectar conmigo',l:'Coherente',d:'Inhala en 5 y exhala en 5. Práctica diaria de equilibrio.',p:[['Inhala',5,1],['Exhala',5,.55]],s:300,du:'5 min'},
+ diafragma:{f:'Quiero conectar conmigo',l:'Diafragmática',d:'Pon una mano en el abdomen: al inhalar se infla, al exhalar baja. Lento y sin forzar. Es el primer ejercicio para aprender a respirar.',p:[['Inhala',4,1],['Exhala',6,.55]],s:180,du:'3 min'},
+ veinte:{f:'Antes de un ejercicio del libro',l:'De 1 a 20',d:'Respira profundamente contando de 1 a 20, como indica el libro.',p:[['Inhala',4,1],['Exhala',5,.55]],n:20,du:'20 respiraciones'}};
+let br={on:false,r:'diafragma',k:0,ph:0,t:null,iv:null,t0:0};
+const mmss=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
 function viewResp(){
+ const groups=[];Object.entries(RHY).forEach(([k,v])=>{let g=groups.find(x=>x.f===v.f);if(!g)groups.push(g={f:v.f,o:[]});g.o.push([k,v])});
  return head('Antes de cada ejercicio','Respira',`<span class="chip">Por la nariz, solo por la nariz</span>`,'var(--d0)','#c6a2f2',77)+`<div class="body" style="--col:var(--c0)">
- <div class="card"><div class="chips" role="radiogroup" aria-label="Ritmo">${Object.entries(RHY).map(([k,v])=>`<label><input type="radio" name="rhy" data-rhy="${k}" ${br.r===k?'checked':''}>${v.l}</label>`).join('')}</div>
+ <div class="card"><h4>¿Cómo te sientes?</h4><div class="rsel" role="radiogroup" aria-label="Cómo te sientes">${groups.map(g=>`<div class="rgrp"><p class="rf">${g.f}</p><div class="chips">${g.o.map(([k,v])=>`<label><input type="radio" name="rhy" data-rhy="${k}" ${br.r===k?'checked':''}><span>${v.l}<small>${v.du}</small></span></label>`).join('')}</div></div>`).join('')}</div>
+ <p class="note" id="rdesc" style="scroll-margin-top:80px">${RHY[br.r].d}</p>
  <div class="breath"><div class="orb" id="orb"><b id="orbt">Listo</b><small id="orbc"></small></div></div>
  <div class="row" style="justify-content:center;margin-top:42px"><button class="btn fill" type="button" id="brbtn">Empezar</button></div></div>
  <div class="card"><h4>Al terminar</h4><ol class="steps"><li>Recorre tu cuerpo de la cabeza a los pies y de los pies a la cabeza.</li><li>Identifica tensiones, dolores y sensaciones.</li><li>Agradece y vuelve a tu ejercicio.</li></ol>${lastId()?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#${lastId()}">Volver a ${esc(A.find(a=>a.id===lastId()).title)}</a>`:''}</div></div>`;
 }
 const brEv=d=>{try{document.dispatchEvent(new CustomEvent('st:breath',{detail:d}))}catch(e){}};
-function brStop(){if(br.on)brEv({on:false});br.on=false;clearTimeout(br.t);const o=$('orb');if(o){o.style.setProperty('--d','1.2s');o.style.setProperty('--s','.55');$('orbt').textContent='Listo';$('brbtn').textContent='Empezar'}}
+function brStop(){if(br.on)brEv({on:false});br.on=false;clearTimeout(br.t);clearInterval(br.iv);const o=$('orb');if(o){o.style.setProperty('--d','1.2s');o.style.setProperty('--s','.55');$('orbt').textContent='Listo';$('brbtn').textContent='Empezar'}}
+function brCount(){const R=RHY[br.r],c=$('orbc');if(!c||!br.on)return;c.textContent=R.n?('Ciclo '+(br.k+1)+' de '+R.n):('Quedan '+mmss(Math.max(0,R.s-Math.floor((Date.now()-br.t0)/1000))))}
+function brStart(){br.on=true;br.k=0;br.ph=0;br.t0=Date.now();clearInterval(br.iv);if(RHY[br.r].s)br.iv=setInterval(brCount,1000);brStep()}
 function brStep(){
- if(!br.on)return;const R=RHY[br.r],[name,sec,sc]=R.p[br.ph],o=$('orb');if(!o){br.on=false;return}
+ if(!br.on)return;const R=RHY[br.r],[name,sec,sc]=R.p[br.ph],o=$('orb');if(!o){br.on=false;clearInterval(br.iv);return}
  o.style.setProperty('--d',sec+'s');o.style.setProperty('--s',sc);$('orbt').textContent=name;buzz(15);brEv({on:true,ph:name,sec,sc,r:br.r,k:br.k});
- $('orbc').textContent=R.n?('Respiración '+(br.k+1)+' de '+R.n):('Ciclo '+(br.k+1));
- br.t=setTimeout(()=>{br.ph++;if(br.ph>=R.p.length){br.ph=0;br.k++;if(R.n&&br.k>=R.n){brEv({on:false,done:true});br.on=false;brStop();$('orbc').textContent='Hecho. Agradece.';toast('Respiración completa','#c6a2f2');return}}brStep()},sec*1000);
+ brCount();
+ br.t=setTimeout(()=>{br.ph++;if(br.ph>=R.p.length){br.ph=0;br.k++;if(R.n?br.k>=R.n:(Date.now()-br.t0)/1000>=R.s-1){brEv({on:false,done:true});br.on=false;brStop();$('orbc').textContent='Hecho. Agradece.';toast('Respiración completa','#c6a2f2');return}}brStep()},sec*1000);
 }
 const lastId=()=>{try{const v=localStorage.getItem(LS+'last');return A.some(a=>a.id===v)?v:null}catch(e){return null}};
 function viewHome(){
@@ -902,7 +915,8 @@ function throwFrase(j,el){
 
 let cur=null,prevIdx=-1;
 function show(){
- const id=location.hash.slice(1)||'inicio';const a=A.find(x=>x.id===id);
+ let id=location.hash.slice(1)||'inicio';
+ if(id.startsWith('respirar-')){const r=id.slice(9);if(RHY[r]&&!br.on){br.r=r;setTimeout(()=>{const d=$('rdesc');if(d)d.scrollIntoView({block:'start'})},60)}id='respirar'}const a=A.find(x=>x.id===id);
  if(br.on&&id!=='respirar')brStop();
  cur=a||null;renderIdx(a&&a.id);
  const m=$('main'),idx=$('idx'),pg=$('pager'),tabs=$('tabs');
@@ -962,13 +976,13 @@ m.addEventListener('click',e=>{
  if(e.target.id==='cksave'||e.target.id==='cksave2'){const L=(D.checkin=D.checkin||{}).list=(D.checkin.list||[]);L.unshift({t:stamp(),e:ck.e,w:ck.w,i:ck.i,b:ck.b,n:ck.n});const c=ECOL[ck.e];ck={e:null,w:[],i:3,b:[],n:''};persist('checkin');show();toast('Guardado. Gracias por sentir.',c);buzz([15,30,15]);return}
  if(e.target.id==='ckreset'){ck={e:null,w:[],i:3,b:[],n:''};show();return}
  const cd=e.target.closest('[data-ckdel]');if(cd){if(cd.dataset.sure){D.checkin.list.splice(+cd.dataset.ckdel,1);persist('checkin');show()}else{cd.dataset.sure=1;cd.textContent='¿Seguro?'}return}
- if(e.target.id==='brbtn'){if(br.on){brStop()}else{br.on=true;br.k=0;br.ph=0;e.target.textContent='Parar';brStep()}}
+ if(e.target.id==='brbtn'){if(br.on){brStop()}else{e.target.textContent='Parar';brStart()}}
 });
 m.addEventListener('keydown',e=>{const em=e.target.closest&&e.target.closest('[data-emo]');if(em&&(e.key==='Enter'||e.key===' ')){e.preventDefault();em.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 m.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.ckw){ck.w=t.checked?[...ck.w,t.dataset.ckw]:ck.w.filter(x=>x!==t.dataset.ckw)}
  if(t.dataset.ckb){ck.b=t.checked?[...ck.b,t.dataset.ckb]:ck.b.filter(x=>x!==t.dataset.ckb)}
- if(t.dataset.rhy){brStop();br.r=t.dataset.rhy;$('orbc').textContent=''}});
+ if(t.dataset.rhy){brStop();br.r=t.dataset.rhy;$('orbc').textContent='';$('rdesc').textContent=RHY[br.r].d;$('rdesc').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}});
 m.addEventListener('input',e=>{const t=e.target;if(t.id==='cki'){ck.i=+t.value;$('intl').textContent=INT[ck.i-1];buzz(5)}if(t.id==='ckn')ck.n=t.value});
 let tx0=null,ty0=0;
 m.addEventListener('touchstart',e=>{if(!cur||e.target.closest('textarea,input,.chips,.wheel')){tx0=null;return}tx0=e.touches[0].clientX;ty0=e.touches[0].clientY},{passive:true});
