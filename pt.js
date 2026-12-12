@@ -13,3 +13,4 @@ Object.assign(window.PT.ui,{"El poema, la presentación, los conceptos y las ind
 Object.assign(window.PT.ui,{"Nombra tu emoción en la rueda":"Dê nome à sua emoção na roda","Tu bitácora":"Sua bitácora","Desliza para ver los apartados":"Deslize para ver as seções","Examen de conciencia":"Exame de consciência","1 minuto":"1 minuto","Tu semana, retos, PDF, terapeuta y más":"Sua semana, desafios, PDF, terapeuta e mais"});
 Object.assign(window.PT.ui,{"Te doy la bienvenida a tu":"Boas-vindas à sua"});
 Object.assign(window.PT.ui,{"Página anterior":"Página anterior","Página siguiente":"Próxima página","Cómo pasar las páginas":"Como passar as páginas","En el teléfono, la app se recorre deslizando de derecha a izquierda, sin bajar.":"No celular, o app é percorrido deslizando da direita para a esquerda, sem rolar para baixo.","Deslizar de lado":"Deslizar para o lado","desliza":"deslize"});
+Object.assign(window.PT.ui,{"Desliza para empezar":"Deslize para começar"});
