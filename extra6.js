@@ -15,7 +15,7 @@
     [49.00, 98.00, 146.83, 185.00, 246.94, 293.66],
     [55.00, 82.41, 146.83, 164.81, 220.00, 246.94]
   ];
-  const BELL = { Inhala: 587.33, 'Sostén': 440.00, Exhala: 369.99 };
+  const BELL = { Inhala: 587.33, 'Inhala más': 659.25, 'Sostén': 440.00, Exhala: 369.99, 'Exhala lento': 369.99 };
 
   let ac = null, echo, master, padF, padG, voices = [], waveF, waveG, playing = false, chord = 0, stopT = null;
 
@@ -95,11 +95,12 @@
   }
   function phase(d) {
     if (!ac || !playing) return; const now = ac.currentTime, s = d.sec;
-    const up = d.ph === 'Inhala', down = d.ph === 'Exhala';
-    if (up && d.k > 0 && (d.k % 2 === 0)) { chord = (chord + 1) % CH.length; setChord(chord) }
+    const up = /^Inhala/.test(d.ph), down = /^Exhala/.test(d.ph);
+    if (d.ph === 'Inhala' && d.k > 0 && (d.k % 2 === 0)) { chord = (chord + 1) % CH.length; setChord(chord) }
     const ramp = (p, v) => { p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); p.linearRampToValueAtTime(v, now + s) };
     if (up) { ramp(waveG.gain, .5); ramp(waveF.frequency, 1500); ramp(padG.gain, .3) }
     else if (down) { ramp(waveG.gain, .04); ramp(waveF.frequency, 260); ramp(padG.gain, .2) }
+    else if (d.sc < 1) { ramp(waveG.gain, .04); ramp(waveF.frequency, 260) }
     else { ramp(waveG.gain, .3); ramp(waveF.frequency, 900) }
     bell(BELL[d.ph]);
   }

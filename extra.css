@@ -169,3 +169,4 @@ details.ref small{color:var(--soft)}
 .stmus .mvol{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:15px}
 .stmus .mvol[hidden]{display:none}
 .stmus .mvol .range{flex:1}
+.call span small{display:block;opacity:.8;font-size:13px;margin-top:2px}
