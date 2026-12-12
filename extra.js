@@ -269,14 +269,9 @@ window.XV = window.XV || {};
       const d = el(`<details class="htools"><summary><span><b>${LL('Más herramientas', 'More tools')}</b><small>${LL('Tu semana, retos, PDF, terapeuta y más', 'Your week, challenges, PDF, therapist and more', 'Sua semana, desafios, PDF, terapeuta e mais')}</small></span></summary><div class="homelinks">${links}</div></details>`);
       try { d.open = sessionStorage.getItem('soytejido-tools') === '1' } catch (e) {}
       d.addEventListener('toggle', () => { try { sessionStorage.setItem('soytejido-tools', d.open ? '1' : '') } catch (e) {} });
-      h.appendChild(d);
+      const ix = document.getElementById('idx'); (ix && matchMedia('(max-width:899px)').matches ? ix : h).appendChild(d);
     }
-    if (!window.isStandalone && !lsGet('soytejido-noinst')) {
-      const bar = el(`<div class="instbar"><span>${LL('Instala Soy Tejido en tu teléfono para abrirlo como una app, incluso sin internet.', 'Install Soy Tejido on your phone to open it like an app, even offline.')}</span><button class="xb pri" type="button">${LL('Instalar', 'Install')}</button><button class="x" type="button" aria-label="${LL('Ocultar', 'Hide')}">×</button></div>`);
-      bar.querySelector('.pri').onclick = () => window.quickInstall && quickInstall();
-      bar.querySelector('.x').onclick = () => { lsSet('soytejido-noinst', '1'); bar.remove() };
-      h.appendChild(bar);
-    }
+    // Instalar: vive en Ajustes (Instalar Soy Tejido en mi teléfono) para que el inicio quede limpio
   });
 
   document.addEventListener('st:ready', () => {
