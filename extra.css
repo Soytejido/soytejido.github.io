@@ -165,3 +165,7 @@ details.ref small{color:var(--soft)}
  #printdoc.book .bk-end{break-before:page;min-height:200mm;display:flex;flex-direction:column;justify-content:center;text-align:center}
  #printdoc.book .bk-soy{font:italic 600 17pt/1.4 Gelasio,Georgia,serif;margin-top:24px}
 }
+/* Música de fondo en Respirar (extra6.js) */
+.stmus .mvol{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:15px}
+.stmus .mvol[hidden]{display:none}
+.stmus .mvol .range{flex:1}

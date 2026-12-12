@@ -326,6 +326,7 @@ body.night main{--col:#c6a2f2;padding:0}
 <script src="extra3.js"></script>
 <script src="extra4.js"></script>
 <script src="extra5.js"></script>
+<script src="extra6.js"></script>
 <script>
 {
 const AP=[
@@ -760,12 +761,13 @@ function viewResp(){
  <div class="row" style="justify-content:center;margin-top:42px"><button class="btn fill" type="button" id="brbtn">Empezar</button></div></div>
  <div class="card"><h4>Al terminar</h4><ol class="steps"><li>Recorre tu cuerpo de la cabeza a los pies y de los pies a la cabeza.</li><li>Identifica tensiones, dolores y sensaciones.</li><li>Agradece y vuelve a tu ejercicio.</li></ol>${lastId()?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#${lastId()}">Volver a ${esc(A.find(a=>a.id===lastId()).title)}</a>`:''}</div></div>`;
 }
-function brStop(){br.on=false;clearTimeout(br.t);const o=$('orb');if(o){o.style.setProperty('--d','1.2s');o.style.setProperty('--s','.55');$('orbt').textContent='Listo';$('brbtn').textContent='Empezar'}}
+const brEv=d=>{try{document.dispatchEvent(new CustomEvent('st:breath',{detail:d}))}catch(e){}};
+function brStop(){if(br.on)brEv({on:false});br.on=false;clearTimeout(br.t);const o=$('orb');if(o){o.style.setProperty('--d','1.2s');o.style.setProperty('--s','.55');$('orbt').textContent='Listo';$('brbtn').textContent='Empezar'}}
 function brStep(){
  if(!br.on)return;const R=RHY[br.r],[name,sec,sc]=R.p[br.ph],o=$('orb');if(!o){br.on=false;return}
- o.style.setProperty('--d',sec+'s');o.style.setProperty('--s',sc);$('orbt').textContent=name;buzz(15);
+ o.style.setProperty('--d',sec+'s');o.style.setProperty('--s',sc);$('orbt').textContent=name;buzz(15);brEv({on:true,ph:name,sec,sc,r:br.r,k:br.k});
  $('orbc').textContent=R.n?('Respiración '+(br.k+1)+' de '+R.n):('Ciclo '+(br.k+1));
- br.t=setTimeout(()=>{br.ph++;if(br.ph>=R.p.length){br.ph=0;br.k++;if(R.n&&br.k>=R.n){brStop();$('orbc').textContent='Hecho. Agradece.';toast('Respiración completa','#c6a2f2');return}}brStep()},sec*1000);
+ br.t=setTimeout(()=>{br.ph++;if(br.ph>=R.p.length){br.ph=0;br.k++;if(R.n&&br.k>=R.n){brEv({on:false,done:true});br.on=false;brStop();$('orbc').textContent='Hecho. Agradece.';toast('Respiración completa','#c6a2f2');return}}brStep()},sec*1000);
 }
 const lastId=()=>{try{const v=localStorage.getItem(LS+'last');return A.some(a=>a.id===v)?v:null}catch(e){return null}};
 function viewHome(){
