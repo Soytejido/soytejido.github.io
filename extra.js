@@ -262,7 +262,7 @@ window.XV = window.XV || {};
     if (m && nx && !nx.dataset.last) { nx.href = '#' + m[2]; nx.classList.add('foryou2'); nx.innerHTML = `<small>${LL('Para ti', 'For you')} · ${m[1].toLowerCase()}</small><b>${S().esc(m[3])}</b>` }
     // Capa 2: herramientas plegadas
     const DESC = { semana: LL('Un resumen de cómo te has sentido', 'A summary of how you have felt'), exportar: LL('Para imprimir o llevar a terapia', 'To print or take to therapy'), retos: LL('Un ejercicio corto cada día', 'One short exercise each day'),
-      recordatorios: LL('Un aviso diario en tu calendario', 'A daily alert in your calendar'), compartir: LL('Envíale solo lo que tú elijas', 'Send only what you choose'), biografia: LL('Escríbela y descárgala en PDF', 'Write it and download it as a PDF', 'Escreva-a e baixe-a em PDF') };
+      recordatorios: LL('Un aviso diario en tu calendario', 'A daily alert in your calendar'), compartir: LL('Envíale solo lo que tú elijas', 'Send only what you choose'), biografia: LL('Escríbela y descárgala en PDF', 'Write it and download it as a PDF', 'Escreva-a e baixe-a em PDF'), cuentanos: LL('Dinos cómo te va, sin dar tu nombre', 'Tell us how it is going, without your name', 'Diga como está indo, sem dar seu nome') };
     const XH = window.XHOME || [];
     const links = XH.map(([href, label, c]) => `<a href="#${href}" style="--hc:${c}"><b><i aria-hidden="true"></i>${label}</b>${DESC[href] ? `<small>${DESC[href]}</small>` : ''}</a>`).join('');
     if (links) {

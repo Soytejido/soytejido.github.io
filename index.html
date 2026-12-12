@@ -170,7 +170,7 @@ textarea:focus,input:focus,select:focus,button:focus-visible,a:focus-visible{out
 .pager a small{color:var(--col);font-size:13px;font-weight:700}
 .pager a.nx{text-align:right;margin-left:auto;background:var(--col);color:var(--bg)}
 .pager a.nx small{color:inherit;opacity:.85}
-.pager a[hidden]{display:none}
+.pager a[hidden],.pager[hidden]{display:none}
 .burn textarea{min-height:180px;color:transparent;text-shadow:0 0 9px var(--soft);caret-color:var(--ink)}
 .ash{transition:opacity 1.6s,filter 1.6s,transform 1.6s}
 .ash.go{opacity:0;filter:blur(6px) sepia(1);transform:translateY(-30px) scale(.97)}
@@ -252,7 +252,7 @@ main.enter.l{animation-name:enterL}
 .orb b{position:relative;font:600 26px Gelasio,Georgia,serif;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
 .rgrp+.rgrp{margin-top:12px}.rf{margin:0 0 6px;font-weight:700;font-size:15px}.rsel .chips label span small{margin-left:6px;opacity:.75;font-size:13px}
 .orb small{position:absolute;bottom:-34px;font-size:15px;color:var(--soft)}
-.ahead .go{position:relative;display:inline-flex;margin-left:8px;color:#fff;font-size:14px;font-weight:700;text-decoration:underline;min-height:32px;align-items:center}
+.ahead .go{position:relative;display:inline-flex;margin-left:8px;color:#fff;font-size:14px;font-weight:700;text-decoration:underline;min-height:44px;align-items:center}
 @media(max-width:899px){.wrap{display:flex;flex-direction:column}main{order:-1}main.home{padding-bottom:0}nav.idx{padding-bottom:110px}}
 @media(min-width:900px){main.home{padding-top:0}.homeg{padding:16px 0 0 24px}.pager{margin-bottom:90px}}
 @media(prefers-reduced-motion:reduce){main.enter{animation:none}.orb::before{transition:none}.tile,.toast2{transition:none}}
@@ -359,7 +359,7 @@ body.night main{--col:#c6a2f2;padding:0}
   <h2>Bitácora emocional</h2>
   <p class="hdesc">Cada ejercicio es un hilo. Cuando escribes en él, se tiñe del color de su apartado.</p>
   <blockquote class="hfrase" id="hfrase"></blockquote>
-  <div class="fig"><svg id="loom" role="img" aria-label="Tejido de progreso: cada hilo es un ejercicio"></svg></div>
+  <div class="fig"><svg id="loom" aria-hidden="true" focusable="false"></svg></div>
   <div class="legend"><span id="count"></span><span><b style="background:#93a3ff"></b>Día a Día</span><span><b style="background:#f2a0b6"></b>Sentir</span><span><b style="background:#f0c24a"></b>Biografía Emocional</span></div>
   <div class="hcover"><a class="hgo" href="#" data-pgnext>Desliza para empezar <span aria-hidden="true">←</span></a><a class="hsos" href="#ayuda">¿Necesitas ayuda ahora?</a></div>
 </section>
@@ -367,7 +367,7 @@ body.night main{--col:#c6a2f2;padding:0}
   <nav class="idx" id="idx" aria-label="Índice"></nav>
   <main id="main" tabindex="-1" hidden></main>
 </div>
-<div class="pager" id="pager" hidden><a id="pv" href="#"></a><a id="nx" class="nx" href="#"></a></div>
+<nav class="pager" id="pager" hidden><a id="pv" href="#"></a><a id="nx" class="nx" href="#"></a></nav>
 <nav class="tabs" id="tabs" aria-label="Secciones">
  <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l10 10-10 10L2 12z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 8l4 4-4 4-4-4z" fill="currentColor"/></svg>Tejido</a>
  <a href="#hoy" data-tab="hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.5V12l6.7 6.7M12 12L5.3 18.7M12 12H2.5" stroke="currentColor" stroke-width="2"/></svg>Sentir hoy</a>
@@ -384,6 +384,7 @@ body.night main{--col:#c6a2f2;padding:0}
 <script src="extra6.js"></script>
 <script src="extra7.js"></script>
 <script src="extra8.js"></script>
+<script src="extra9.js"></script>
 <script>
 {
 const AP=[
@@ -692,7 +693,7 @@ function drawLoom(){
  const CL=checks(),wc=r=>CL.length?(ECOL[CL[r%CL.length].e]||"#fff"):"#fff",wo=CL.length?.6:.07;
  for(let r=0;r<rows;r++)o+=`<rect x="0" y="${r*rh+rh*.18}" width="${W}" height="${rh*.64}" rx="${rh*.3}" fill="${wc(r)}" opacity="${wo}"/>`;
  A.forEach((a,i)=>{const x=i*gap+(gap-tw)/2,d=done(a),c=d?a.lc:'rgba(255,255,255,.16)';
-  o+=`<a href="#${a.id}" aria-label="${esc(a.title)}"><rect x="${x}" y="0" width="${tw}" height="${H}" fill="${c}" rx="${tw/2}"/>`;
+  o+=`<a href="#${a.id}" tabindex="-1"><rect x="${x}" y="0" width="${tw}" height="${H}" fill="${c}" rx="${tw/2}"/>`;
   if(d)o+=`<rect x="${x+tw*.18}" y="0" width="${tw*.16}" height="${H}" fill="#fff" opacity=".35"/>`;
   for(let r=(i%2);r<rows;r+=2)o+=`<rect x="${x-1.5}" y="${r*rh+rh*.18}" width="${tw+3}" height="${rh*.64}" rx="${rh*.25}" fill="#3a2f66"/><rect x="${x-1.5}" y="${r*rh+rh*.18}" width="${tw+3}" height="${rh*.64}" rx="${rh*.25}" fill="${wc(r)}" opacity="${CL.length?.85:0}"/><rect x="${x-1.5}" y="${r*rh+rh*.18}" width="${tw+3}" height="${rh*.16}" rx="${rh*.08}" fill="#fff" opacity=".12"/>`;
   o+='</a>'});
