@@ -217,19 +217,28 @@ window.XV = window.XV || {};
   /* ---------- Inicio: sugerencia y accesos ---------- */
   document.addEventListener('st:view', e => {
     if (e.detail !== 'inicio') return;
-    const h = document.querySelector('#main .homeg'); if (!h || h.querySelector('.foryou')) return;
-    const m = MOT.find(x => x[0] === motives()[0]);
-    if (m) { const a = (S().A.find(x => x.id === m[2]) || {}); h.querySelector('.tiles').insertAdjacentElement('beforebegin', el(`<a class="foryou" href="#${m[2]}"><i aria-hidden="true"></i><span><small>Para ti · ${m[1].toLowerCase()}</small><b>${S().esc(m[3])}</b></span></a>`)) }
+    const h = document.querySelector('#main .homeg'); if (!h || h.querySelector('.htools')) return;
+    // Capa 1: ayuda siempre a la vista, justo bajo las acciones principales
+    h.querySelector('.hsec').insertAdjacentElement('afterend', el(sosBtn()));
+    // "Para ti": mientras no haya empezado nada, la sugerencia según su motivo ocupa el lugar de "Empezar"
+    const m = MOT.find(x => x[0] === motives()[0]), nx = h.querySelector('#hnext');
+    if (m && nx && !nx.dataset.last) { nx.href = '#' + m[2]; nx.classList.add('foryou2'); nx.innerHTML = `<small>${LL('Para ti', 'For you')} · ${m[1].toLowerCase()}</small><b>${S().esc(m[3])}</b>` }
+    // Capa 2: herramientas plegadas
     const DESC = { semana: LL('Un resumen de cómo te has sentido', 'A summary of how you have felt'), exportar: LL('Para imprimir o llevar a terapia', 'To print or take to therapy'), retos: LL('Un ejercicio corto cada día', 'One short exercise each day'),
       recordatorios: LL('Un aviso diario en tu calendario', 'A daily alert in your calendar'), compartir: LL('Envíale solo lo que tú elijas', 'Send only what you choose'), biografia: LL('Escríbela y descárgala en PDF', 'Write it and download it as a PDF', 'Escreva-a e baixe-a em PDF') };
-    const links = (window.XHOME || []).map(([href, label, c]) => `<a href="#${href}" style="--hc:${c}"><b><i aria-hidden="true"></i>${label}</b>${DESC[href] ? `<small>${DESC[href]}</small>` : ''}</a>`).join('');
-    if (links) { h.appendChild(el(`<h3 class="toolsh">${LL('Más herramientas', 'More tools')}</h3>`)); h.appendChild(el(`<div class="homelinks">${links}</div>`)) }
-    h.appendChild(el(sosBtn()));
+    const XH = window.XHOME || [];
+    const links = XH.map(([href, label, c]) => `<a href="#${href}" style="--hc:${c}"><b><i aria-hidden="true"></i>${label}</b>${DESC[href] ? `<small>${DESC[href]}</small>` : ''}</a>`).join('');
+    if (links) {
+      const d = el(`<details class="htools"><summary><span><b>${LL('Más herramientas', 'More tools')}</b><small>${LL('Tu semana, retos, PDF, terapeuta y más', 'Your week, challenges, PDF, therapist and more', 'Sua semana, desafios, PDF, terapeuta e mais')}</small></span></summary><div class="homelinks">${links}</div></details>`);
+      try { d.open = sessionStorage.getItem('soytejido-tools') === '1' } catch (e) {}
+      d.addEventListener('toggle', () => { try { sessionStorage.setItem('soytejido-tools', d.open ? '1' : '') } catch (e) {} });
+      h.appendChild(d);
+    }
     if (!window.isStandalone && !lsGet('soytejido-noinst')) {
       const bar = el(`<div class="instbar"><span>${LL('Instala Soy Tejido en tu teléfono para abrirlo como una app, incluso sin internet.', 'Install Soy Tejido on your phone to open it like an app, even offline.')}</span><button class="xb pri" type="button">${LL('Instalar', 'Install')}</button><button class="x" type="button" aria-label="${LL('Ocultar', 'Hide')}">×</button></div>`);
       bar.querySelector('.pri').onclick = () => window.quickInstall && quickInstall();
       bar.querySelector('.x').onclick = () => { lsSet('soytejido-noinst', '1'); bar.remove() };
-      h.querySelector('.tiles').insertAdjacentElement('afterend', bar);
+      h.appendChild(bar);
     }
   });
 

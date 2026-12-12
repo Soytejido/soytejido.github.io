@@ -170,3 +170,22 @@ details.ref small{color:var(--soft)}
 .stmus .mvol[hidden]{display:none}
 .stmus .mvol .range{flex:1}
 .call span small{display:block;opacity:.8;font-size:13px;margin-top:2px}
+
+/* Inicio por capas: herramientas en una fila que se desliza */
+.htools{margin-top:18px}
+.htools summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);cursor:pointer;list-style:none}
+.htools summary::-webkit-details-marker{display:none}
+.htools summary span{flex:1}
+.htools summary b{display:block;font-weight:700;font-size:16px}
+.htools summary small{display:block;color:var(--soft);font-size:14px}
+.htools summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);transition:transform .2s}
+.htools[open] summary::after{transform:rotate(-135deg)}
+.htools .homelinks{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:10px calc(-1*max(16px,4vw)) 0;padding:0 max(16px,4vw) 4px}
+.htools .homelinks::-webkit-scrollbar{display:none}
+.htools .homelinks a{flex:0 0 62%;scroll-snap-align:start;min-height:84px}
+@media(min-width:900px){.htools .homelinks{flex-wrap:wrap;margin:10px 0 0;padding:0}.htools .homelinks a{flex:1 1 150px}}
+.homeg>.sosbtn{margin:10px 0 0;min-height:48px;padding:8px 14px;font-size:15px}
+.homeg>.sosbtn small{font-size:13px}
+.htools .homelinks{scroll-padding:0 max(16px,4vw)}
+.homeg>.instbar{padding:8px 12px}
+.homeg>.instbar span{font-size:14px}
