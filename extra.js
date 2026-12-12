@@ -261,12 +261,12 @@ window.XV = window.XV || {};
     const m = MOT.find(x => x[0] === motives()[0]), nx = h.querySelector('#hnext');
     if (m && nx && !nx.dataset.last) { nx.href = '#' + m[2]; nx.classList.add('foryou2'); nx.innerHTML = `<small>${LL('Para ti', 'For you')} · ${m[1].toLowerCase()}</small><b>${S().esc(m[3])}</b>` }
     // Capa 2: herramientas plegadas
-    const DESC = { semana: LL('Un resumen de cómo te has sentido', 'A summary of how you have felt'), exportar: LL('Para imprimir o llevar a terapia', 'To print or take to therapy'), retos: LL('Un ejercicio corto cada día', 'One short exercise each day'),
+    const DESC = { semana: LL('Qué se repite en tu semana y tu mes, y qué te ayudó', 'What repeats in your week and month, and what helped you', 'O que se repete na sua semana e no seu mês, e o que te ajudou'), buscar: LL('Encuentra lo que escribiste por palabra o emoción', 'Find what you wrote by word or emotion', 'Encontre o que você escreveu por palavra ou emoção'), exportar: LL('Para imprimir o llevar a terapia', 'To print or take to therapy'), retos: LL('Un ejercicio corto cada día', 'One short exercise each day'),
       recordatorios: LL('Un aviso diario en tu calendario', 'A daily alert in your calendar'), compartir: LL('Envíale solo lo que tú elijas', 'Send only what you choose'), biografia: LL('Escríbela y descárgala en PDF', 'Write it and download it as a PDF', 'Escreva-a e baixe-a em PDF') };
     const XH = window.XHOME || [];
     const links = XH.map(([href, label, c]) => `<a href="#${href}" style="--hc:${c}"><b><i aria-hidden="true"></i>${label}</b>${DESC[href] ? `<small>${DESC[href]}</small>` : ''}</a>`).join('');
     if (links) {
-      const d = el(`<details class="htools"><summary><span><b>${LL('Más herramientas', 'More tools')}</b><small>${LL('Tu semana, retos, PDF, terapeuta y más', 'Your week, challenges, PDF, therapist and more', 'Sua semana, desafios, PDF, terapeuta e mais')}</small></span></summary><div class="homelinks">${links}</div></details>`);
+      const d = el(`<details class="htools"><summary><span><b>${LL('Más herramientas', 'More tools')}</b><small>${LL('Tus patrones, buscar, retos, PDF, terapeuta y más', 'Your patterns, search, challenges, PDF, therapist and more', 'Seus padrões, busca, desafios, PDF, terapeuta e mais')}</small></span></summary><div class="homelinks">${links}</div></details>`);
       try { d.open = sessionStorage.getItem('soytejido-tools') === '1' } catch (e) {}
       d.addEventListener('toggle', () => { try { sessionStorage.setItem('soytejido-tools', d.open ? '1' : '') } catch (e) {} });
       const ix = document.getElementById('idx'); (ix && matchMedia('(max-width:899px)').matches ? ix : h).appendChild(d);
