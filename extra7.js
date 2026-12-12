@@ -89,5 +89,17 @@
     d.innerHTML = `<h4>${LL('Cómo pasar las páginas', 'How to turn pages')}</h4><p class="note">${LL('En el teléfono, la app se recorre deslizando de derecha a izquierda, sin bajar.', 'On the phone, the app is browsed by swiping right to left, without scrolling down.')}</p><div class="row"><label class="b" style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="pgchk" ${get('soytejido-paginas') !== '0' ? 'checked' : ''}>${LL('Deslizar de lado', 'Swipe sideways')}</label></div>`;
     slot.parentNode.insertBefore(d, slot);
     d.querySelector('#pgchk').addEventListener('change', e => window.SoyPaginas.set(e.target.checked));
+    // Versión instalada y botón para traer la última (no borra lo escrito: solo la copia de la app)
+    const u = document.createElement('div'); u.id = 'updopt';
+    u.innerHTML = `<h4>${LL('Versión de la app', 'App version')}</h4><p class="note" id="appver">…</p><div class="row"><button class="b" type="button" id="appupd">${LL('Buscar la versión más nueva', 'Get the newest version')}</button></div>`;
+    slot.parentNode.insertBefore(u, slot);
+    const ver = u.querySelector('#appver');
+    (window.caches ? caches.keys() : Promise.resolve([])).then(k => { const v = (k.find(x => /^soy-tejido-v/.test(x)) || '').replace('soy-tejido-', ''); ver.textContent = (v || '—') + ' · ' + (window.isStandalone ? LL('instalada', 'installed') : LL('en el navegador', 'in the browser')) });
+    u.querySelector('#appupd').addEventListener('click', async () => {
+      ver.textContent = LL('Actualizando…', 'Updating…');
+      try { if (navigator.serviceWorker) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())) } } catch (e) {}
+      try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))) } } catch (e) {}
+      location.replace(location.pathname + '?v=' + Date.now() + location.hash);
+    });
   });
 })();
