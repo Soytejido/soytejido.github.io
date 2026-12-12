@@ -361,6 +361,7 @@ body.night main{--col:#c6a2f2;padding:0}
  <a href="#respirar" data-tab="respirar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg>Respirar</a>
 </nav>
 <div class="toast2" id="toast" role="status" aria-live="polite"><i></i><span></span></div>
+<script src="lineas.js"></script>
 <script src="extra.js"></script>
 <script src="extra2.js"></script>
 <script src="extra3.js"></script>
@@ -753,7 +754,7 @@ function block(a,b){
  case 'steps':return `<ol class="steps">${b.items.map(x=>`<li>${x}</li>`).join('')}</ol>`;
  case 'list':return `<ul class="lst">${b.items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
  case 'dl':return `<div class="txt dl">${b.items.map(([t,d])=>`<p><b>${t}.</b> ${d}</p>`).join('')}</div>`;
- case 'help':return `<div class="help">Si al leer esto sientes que estás en uno de esos días y te cuesta sostenerte, no lo cargues a solas: habla con alguien de confianza o con un profesional. En Colombia puedes llamar a la Línea 106 de salud mental o, en una emergencia, al 123.</div>`;
+ case 'help':return window.XHELP?`<div class="help" data-user>${esc(XHELP())}</div>`:`<div class="help">Si al leer esto sientes que estás en uno de esos días y te cuesta sostenerte, no lo cargues a solas: habla con alguien de confianza o con un profesional. En Colombia puedes llamar a la Línea 106 de salud mental o, en una emergencia, al 123.</div>`;
  case 'q':return `<div class="card">${field({type:b.one?'text':'area',l:b.l,big:b.big},val(a,b.k),[b.k])}</div>`;
  case 'pick':return `<div class="card">${field({type:'pick',l:b.l,opts:b.opts},val(a,b.k),[b.k])}</div>`;
  case 'ref':return refBlock(b.src);

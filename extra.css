@@ -189,3 +189,9 @@ details.ref small{color:var(--soft)}
 .htools .homelinks{scroll-padding:0 max(16px,4vw)}
 .homeg>.instbar{padding:8px 12px}
 .homeg>.instbar span{font-size:14px}
+/* Líneas de ayuda por país */
+.call b.long{font-size:17px;line-height:1.15;min-width:0;flex:0 0 6.4em}
+.call span{min-width:0}
+.paissel{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 0;font-size:15px;font-weight:700}
+.paissel select{font:inherit;font-weight:600;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.paisset .paissel{margin:8px 0 4px}

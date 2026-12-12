@@ -11,22 +11,59 @@ window.XV = window.XV || {};
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
   const LL = window.L || (es => es);
   const PHONE = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z" fill="currentColor"/></svg>';
-  const sosBtn = () => `<a class="sosbtn" href="#ayuda">${PHONE}<span>${LL('¿Necesitas ayuda ahora?', 'Do you need help now?')}<small>${LL('Líneas gratuitas 106 y 123, y respiración guiada', 'Free lines 106 and 123, and guided breathing')}</small></span></a>`;
+  const PA = () => window.PAIS;
+  const sosSub = () => {
+    const d = PA() && PA().data();
+    if (!d) return LL('Líneas de ayuda y respiración guiada', 'Help lines and guided breathing', 'Linhas de ajuda e respiração guiada');
+    const a = d.l[0].show.split(' · ')[0], b = d.e[0].show;
+    return LL(`Línea ${a} y emergencias ${b}, y respiración guiada`, `Line ${a}, emergencies ${b}, and guided breathing`, `Linha ${a}, emergências ${b} e respiração guiada`);
+  };
+  const sosBtn = () => `<a class="sosbtn" href="#ayuda">${PHONE}<span>${LL('¿Necesitas ayuda ahora?', 'Do you need help now?')}<small data-user>${sosSub()}</small></span></a>`;
   const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild };
   const gc = (path, title) => { try { window.goatcounter && goatcounter.count && goatcounter.count({ path, title, event: true }) } catch (e) {} };
 
   /* ---------- 1. Ayuda en crisis ---------- */
-  const HELP = `
-   <div class="callrow">${window.LANG === 'pt' ? `
-    <a class="call" href="tel:188"><b>188</b><span>CVV, Centro de Valorização da Vida. Apoio emocional gratuito, 24 horas, no Brasil. Também por chat em cvv.org.br.</span></a>
-    <a class="call" href="tel:192"><b>192</b><span>SAMU, emergências médicas no Brasil. Se você está em perigo agora.</span></a>` : ''}
-    <a class="call" href="tel:106"><b>106</b><span>Línea de salud mental. Escucha y orientación gratis, 24 horas, en Colombia.</span></a>
-    <a class="call" href="tel:123"><b>123</b><span>Emergencias en Colombia. Si estás en peligro ahora.</span></a>
-    <a class="call alt" href="#respirar-suspiro"><b aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg></b><span>Respirar conmigo 30 segundos<small>Suspiro fisiológico, para la ansiedad o la rabia</small></span></a>
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const callA = (x, cls) => `<a class="call${cls || ''}" href="tel:${x.tel}"><b class="${x.show.length > 4 ? 'long' : ''}">${esc(x.show)}</b><span>${esc(PA().desc(x))}</span></a>`;
+  // Selector del país: cambia las líneas sin internet; se guarda solo en este teléfono
+  const paisSel = () => {
+    const c = PA().chosen() ? PA().code() : 'auto';
+    const opt = (v, t) => `<option value="${v}"${v === c ? ' selected' : ''}>${esc(t)}</option>`;
+    return `<label class="paissel" data-user><span>${LL('Líneas para', 'Lines for', 'Linhas para')}</span><select data-pais aria-label="${LL('País para las líneas de ayuda', 'Country for the help lines', 'País para as linhas de ajuda')}">` +
+      opt('auto', LL('Automático', 'Automatic', 'Automático') + ' · ' + PA().name(PA().detect())) + PA().list().map(([k, n]) => opt(k, n)).join('') + opt('XX', LL('Otro país', 'Another country', 'Outro país')) + '</select></label>';
+  };
+  const HELP = () => {
+    const d = PA().data();
+    const calls = d ? d.l.map(x => callA(x)).join('') + d.e.map(x => callA(x)).join('') : '';
+    const none = d ? '' : `<p data-user>${LL('Llama al número de emergencias del país donde estás o ve a urgencias. En casi toda Europa es el 112 y en buena parte de América el 911. En <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a> encuentras líneas gratuitas de casi todos los países.',
+      'Call the emergency number of the country you are in or go to an emergency room. In most of Europe it is 112 and in much of the Americas 911. At <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a> you can find free helplines for almost every country.',
+      'Ligue para o número de emergência do país onde você está ou vá a um pronto-socorro. Em quase toda a Europa é o 112 e em boa parte das Américas o 911. Em <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a> você encontra linhas gratuitas de quase todos os países.')}</p>`;
+    return `${paisSel()}${none}
+   <div class="callrow" data-user>${calls}
+    <a class="call alt" href="#respirar-suspiro"><b aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg></b><span>${LL('Respirar conmigo 30 segundos', 'Breathe with me for 30 seconds', 'Respirar comigo 30 segundos')}<small>${LL('Suspiro fisiológico, para la ansiedad o la rabia', 'Physiological sigh, for anxiety or anger', 'Suspiro fisiológico, para ansiedade ou raiva')}</small></span></a>
    </div>
-   <p class="note">Fuera de Colombia, llama al número de emergencias de tu país o ve a urgencias. También puedes llamar a alguien de confianza y decirle: «no estoy bien, ¿puedes acompañarme?».</p>`;
+   <p class="note" data-user>${LL('Si estás en otro país, elígelo arriba. También puedes llamar a alguien de confianza y decirle: «no estoy bien, ¿puedes acompañarme?».', 'If you are in another country, choose it above. You can also call someone you trust and tell them: "I\'m not okay, can you stay with me?"', 'Se você está em outro país, escolha-o acima. Você também pode ligar para alguém de confiança e dizer: «não estou bem, você pode ficar comigo?».')}</p>`;
+  };
+  // Para el texto de ayuda de las lecturas (index.html, bloque 'help')
+  window.XHELP = () => {
+    const d = PA() && PA().data(), lead = LL('Si al leer esto sientes que estás en uno de esos días y te cuesta sostenerte, no lo cargues a solas: habla con alguien de confianza o con un profesional.',
+      'If while reading this you feel you are in one of those days and it is hard to hold on, don\'t carry it alone: talk to someone you trust or to a professional.',
+      'Se ao ler isto você sente que está em um desses dias e tem dificuldade de se sustentar, não carregue isso sozinho: fale com alguém de confiança ou com um profissional.');
+    if (!d) return lead + ' ' + LL('Si lo necesitas, llama al número de emergencias de tu país.', 'If you need to, call your country\'s emergency number.', 'Se precisar, ligue para o número de emergência do seu país.');
+    const a = d.l[0].show.split(' · ')[0], b = d.e[0].show, inN = PA().inName();
+    return lead + ' ' + LL(`${inN[0].toUpperCase() + inN.slice(1)} puedes llamar gratis al ${a} o, en una emergencia, al ${b}.`, `${inN[0].toUpperCase() + inN.slice(1)} you can call ${a} for free or, in an emergency, ${b}.`, `${inN[0].toUpperCase() + inN.slice(1)}, você pode ligar gratuitamente para ${a} ou, em uma emergência, para ${b}.`);
+  };
+  document.addEventListener('change', e => {
+    const t = e.target; if (!t || !t.matches || !t.matches('select[data-pais]')) return;
+    PA().set(t.value);
+    gc('pais-ayuda', 'Cambió el país de las líneas de ayuda');
+    // repintar donde haya líneas: la vista de ayuda, la hoja de crisis y el botón de ajustes
+    document.querySelectorAll('.helpbox').forEach(b => { b.innerHTML = HELP(); const s = b.querySelector('select[data-pais]'); s && s.focus() });
+    document.querySelectorAll('.sosbtn small').forEach(x => { x.textContent = sosSub() });
+    document.querySelectorAll('.paisset select[data-pais]').forEach(s => { s.value = PA().chosen() ? PA().code() : 'auto' });
+  });
   XV.ayuda = () => S().head('Estamos contigo', 'Si estás en crisis', '<span class="chip">Pedir ayuda es un acto de cuidado</span>', 'var(--d2)', '#f2a0b6', 13) +
-    `<div class="body" style="--col:var(--c2)"><div class="card"><p>Si piensas en hacerte daño o sientes que ya no puedes sostenerte, no tienes que pasar por esto a solas. Hay personas preparadas para escucharte ahora mismo.</p>${HELP}</div>
+    `<div class="body" style="--col:var(--c2)"><div class="card"><p>Si piensas en hacerte daño o sientes que ya no puedes sostenerte, no tienes que pasar por esto a solas. Hay personas preparadas para escucharte ahora mismo.</p><div class="helpbox">${HELP()}</div></div>
     <div class="card"><h4>Mientras tanto</h4><ol class="steps"><li>Aléjate de cualquier cosa con la que puedas hacerte daño.</li><li>Busca un lugar donde haya otra persona.</li><li>Respira despacio: inhala por la nariz y suelta el aire más lento de lo que entró.</li><li>Recuerda: lo que sientes ahora es muy intenso, y también puede cambiar.</li></ol></div>
     <p class="note">Soy Tejido es una bitácora de acompañamiento. No reemplaza la atención de un profesional de la salud mental.</p></div>`;
 
@@ -44,7 +81,7 @@ window.XV = window.XV || {};
     try { sessionStorage.setItem('st-crisis', Date.now()) } catch (e) {}
     const o = el(`<div class="ov" id="crisis" role="dialog" aria-modal="true" aria-labelledby="crT"><div class="pane">
       <h3 id="crT">Gracias por escribirlo</h3>
-      <p>Lo que acabas de escribir importa. Si estás pensando en hacerte daño o en no seguir, mereces que alguien te escuche ahora, no solo esta página.</p>${HELP}
+      <p>Lo que acabas de escribir importa. Si estás pensando en hacerte daño o en no seguir, mereces que alguien te escuche ahora, no solo esta página.</p><div class="helpbox">${HELP()}</div>
       <div class="xrow"><button class="xb pri" type="button" data-crclose>Seguir escribiendo</button></div></div></div>`);
     document.body.appendChild(o);
     o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-crclose]') || e.target.closest('a[href^="#"]')) o.remove() });
@@ -149,7 +186,7 @@ window.XV = window.XV || {};
     const sh = $('sheet'); if (!sh || $('setLock')) return;
     const box = sh.firstElementChild, close = $('shClose').closest('.row');
     const put = (slot, node) => { const t = $(slot); t ? t.appendChild(node) : box.insertBefore(node, close) };
-    const help = el(`<div>${sosBtn()}</div>`); put('slotHelp', help);
+    const help = el(`<div>${sosBtn()}<div class="paisset">${paisSel()}</div></div>`); put('slotHelp', help);
     const sec = el(`<div><h4>${LL('Privacidad', 'Privacy')}</h4>
       <label class="sw" for="setLock"><span>${LL('Pedir un PIN al abrir', 'Ask for a PIN when opening')}<small>${LL('Así nadie más lee tu bitácora en este teléfono', 'So nobody else reads your journal on this phone')}</small></span><input type="checkbox" id="setLock" role="switch"></label>
       <label class="sw" for="setBio" id="setBioRow" hidden><span>${LL('Abrir también con huella o rostro', 'Also open with fingerprint or face')}</span><input type="checkbox" id="setBio" role="switch"></label></div>`);
