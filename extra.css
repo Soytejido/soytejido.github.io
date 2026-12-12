@@ -242,3 +242,17 @@ body:not(.paged) .shpg{display:none}
 .hero .hsign+.hhi{margin-top:14px}
 body:has(main.home) .top h1{display:none}
 }
+/* Portada: al abrir, la bienvenida ocupa toda la primera pantalla del teléfono */
+.hcover{display:none}
+body.paged .hero{min-height:var(--pgh);break-after:column;display:flex;flex-direction:column;justify-content:center;padding-top:10px;padding-bottom:10px}
+body.paged .hero .fig{flex:none}
+body.paged .hcover{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:22px}
+body.paged .hero .hsign{margin-top:auto}
+.hgo{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;background:#fff;color:var(--night);font-weight:700;text-decoration:none}
+.hsos{color:#f2c2cf;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;text-align:right}
+body.paged:has(main.home) .pgind{color:#cfc6ea}
+body.paged .apb{overflow:visible}
+body.paged .hero .hsign b{font-size:36px}
+body.paged .hero h2{font-size:34px}
+.hgo{white-space:nowrap;flex:none}
+.hsos{font-size:13px}

@@ -20,6 +20,7 @@
     document.body.appendChild(ind);
     lbl = ind.querySelector('.pgl'); bar = ind.querySelector('.pgbar i'); prev = ind.querySelector('.pgp'); next = ind.querySelector('.pgn');
     prev.onclick = () => go(page - 1); next.onclick = () => go(page + 1);
+    box.addEventListener('click', e => { if (e.target.closest('[data-pgnext]')) { e.preventDefault(); go(page + 1) } });
     let t = null;
     box.addEventListener('scroll', () => { upd(); clearTimeout(t); t = setTimeout(snap, 110) }, { passive: true });
     box.addEventListener('focusin', e => { if (e.target.matches('textarea,input[type=text],input[type=date],select,input:not([type])')) typing = true });
