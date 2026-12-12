@@ -37,10 +37,13 @@
     let bh = 0;
     if (tabs && !tabs.hidden && getComputedStyle(tabs).display !== 'none') bh = Math.max(bh, innerHeight - tabs.getBoundingClientRect().top + 6);
     if (pg && !pg.hidden) bh = Math.max(bh, pg.getBoundingClientRect().height);
+    // con «tamaño de letra» la página usa zoom: las medidas de pantalla se pasan a la escala de la página
+    const z = parseFloat(document.documentElement.style.zoom) || 1;
     const vh = (window.visualViewport ? visualViewport.height : innerHeight);
-    document.documentElement.style.setProperty('--pgtop', th + 'px');
-    document.documentElement.style.setProperty('--pgbot', (bh + 34) + 'px');
-    document.documentElement.style.setProperty('--pgh', Math.max(260, vh - th - bh - 34) + 'px');
+    document.documentElement.style.setProperty('--pgtop', th / z + 'px');
+    document.documentElement.style.setProperty('--pgw', box.clientWidth + 'px');
+    document.documentElement.style.setProperty('--pgbot', (bh + 34) / z + 'px');
+    document.documentElement.style.setProperty('--pgh', Math.max(260, vh - th - bh - 34) / z + 'px');
     upd();
   }
   function upd() {
@@ -56,13 +59,20 @@
   function apply() {
     const p = on();
     document.body.classList.toggle('paged', p);
+    order(p);
     if (!p) { if (ind) ind.hidden = true; return }
     build(); requestAnimationFrame(() => { size(); box.scrollLeft = 0; upd() });
+  }
+  // Safari no reparte bien en páginas una caja flexible: en modo páginas, la lista va después del contenido en el orden normal
+  function order(p) {
+    const w = document.querySelector('.wrap'), ix = document.getElementById('idx'), m = document.getElementById('main'); if (!w || !ix || !m) return;
+    if (p && ix.nextElementSibling !== null && ix.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING) w.appendChild(ix);
+    else if (!p && m.compareDocumentPosition(ix) & Node.DOCUMENT_POSITION_FOLLOWING) w.insertBefore(ix, m);
   }
   window.SoyPaginas = { apply, go, size, set: v => { set('soytejido-paginas', v ? '1' : '0'); apply() }, on };
 
   document.addEventListener('st:ready', apply);
-  document.addEventListener('st:view', () => { document.body.classList.toggle('paged', on()); if (!on()) { if (ind) ind.hidden = true; return } build(); requestAnimationFrame(() => { size(); box.scrollLeft = 0; upd(); setTimeout(() => { size() }, 350) }) });
+  document.addEventListener('st:view', () => { document.body.classList.toggle('paged', on()); order(on()); if (!on()) { if (ind) ind.hidden = true; return } build(); requestAnimationFrame(() => { size(); box.scrollLeft = 0; upd(); setTimeout(() => { size() }, 350) }) });
   addEventListener('resize', () => { if (on()) size() });
   mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (on()) size() });
