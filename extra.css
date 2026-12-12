@@ -233,3 +233,12 @@ body.paged #sheet>div>.row{margin-left:0;margin-right:0}
 body:not(.paged) .shpg{display:none}
 /* donde el navegador lo permite, el propio teléfono ajusta cada página */
 @supports selector(::column){body.paged .pgbox{scroll-snap-type:x mandatory}body.paged .pgbox::column{scroll-snap-align:start}}
+/* Firma del autor en la bienvenida (teléfono) */
+.hsign{display:none}
+@media(max-width:899px){
+.hero .hsign{display:block;margin:10px 0 0;line-height:1.1}
+.hsign b{display:block;font:600 30px/1.05 Gelasio,Georgia,serif;color:#fff;letter-spacing:-.01em}
+.hsign small{display:block;margin-top:4px;font-size:14px;font-weight:600;color:#bdb3e0;letter-spacing:.02em}
+.hero .hsign+.hhi{margin-top:14px}
+body:has(main.home) .top h1{display:none}
+}
