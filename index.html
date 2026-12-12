@@ -325,6 +325,7 @@ body.night main{--col:#c6a2f2;padding:0}
 <script src="extra2.js"></script>
 <script src="extra3.js"></script>
 <script src="extra4.js"></script>
+<script src="extra5.js"></script>
 <script>
 {
 const AP=[
@@ -337,6 +338,8 @@ const AFTER=(k)=>[{t:'h',x:'Escribir después de la lectura'},{t:'steps',items:[
  {t:'q',k:k+'-4',l:'Mi texto: escribe uno similar al leído, con el estado emocional que te generó, el momento y las personas con quienes te conectó.',big:1}];
 const REG={t:'rep',k:'reg',l:'Registro',add:'Nueva entrada',date:1,fields:[{k:'x',type:'area',l:'Escribe, describe un dibujo o pega lo que quieras guardar'}]};
 const HELP={t:'help'};
+const PREP={t:'p',x:'Prepárate: adecua tu espacio, respira una y otra vez y observa tu cuerpo, de la cabeza a los pies, de los pies a la cabeza. Ten a mano lo que registraste antes: aquí abajo lo encuentras.'};
+const CIERRE=[{t:'h',x:'Lee y cierra'},{t:'steps',items:['Lee lo escrito en voz alta.','Pregúntate: ¿esta es la historia que me he contado o la que de verdad viví? Si quieres, cambia lo que ya no sientes como tuyo.','Respira. Agradece a las personas que aparecen en tu capítulo.','Date las gracias por haberte atrevido.']},{t:'pick',k:'cierre',l:'Cuando termines',opts:['Cerré este capítulo']}];
 const TABLE=(kind,opts,m3)=>[
  {t:'rep',k:'tab',l:kind==='h'?'Identificación de mis heridas':'Identificación de mis estados emocionales',add:'Añadir',fields:[
   {k:'e',type:'pick1',l:kind==='h'?'Herida emocional':'Estado emocional',opts},
@@ -526,8 +529,78 @@ const A=[
  {t:'q',k:'1',l:'¿Qué hay detrás de lo que estoy sintiendo?'},{t:'q',k:'2',l:'¿Qué fantasma se esconde detrás de mi herida?'},{t:'q',k:'3',l:'¿En qué momento de mi vida sucedió?'},{t:'q',k:'4',l:'¿Soy el mismo o la misma de ese momento? Si no, ¿por qué sigo anclado a él? ¿Qué se rompió en mí?'},{t:'q',k:'5',l:'Lee tus respuestas: ¿cuál es la historia que me he contado?'},{t:'q',k:'6',l:'Respira. ¿Qué otras formas veo para quitarle su peso emocional?'}]},
 {id:'mi-biografia',ap:3,et:'Etapa 3 · Manos a la escritura',title:'Mi biografía emocional',kind:'Escritura',b:[
  {t:'p',x:'Ha llegado el momento de comunicar, expresar y exteriorizar tus vivencias a través de la escritura, desde el amor. Escríbela por capítulos: cada uno con sus Momentos de Verdad, las huellas, heridas y estados emocionales que lo marcaron. Usa lo que registraste en los ejercicios anteriores.'},
+ {t:'p',x:'Si quieres que te guiemos paso a paso, la Etapa 4 te acompaña capítulo por capítulo, del prólogo a la carta a ti mismo, y te muestra lo que ya escribiste.'},
+ {t:'p',x:'<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#linea">Ver mi línea de vida</a> <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#bio-indicaciones">Escribir con capítulos guiados</a>'},
+ {t:'rep',k:'caps',l:'Capítulos',add:'Nuevo capítulo',cap:1,fields:[{k:'t',type:'text',l:'Título del capítulo (una etapa, un lugar, una persona)'},{k:'v',type:'area',l:'Momentos de Verdad: huellas, heridas y estados emocionales'},{k:'x',type:'area',l:'El relato',big:1}]}]},
+{id:'bio-indicaciones',ap:3,et:'Etapa 4 · Tejiendo mis capítulos',title:'Indicaciones para tu biografía',kind:'Lectura',b:[
+ {t:'quote',x:'Quien tiene un porqué para vivir puede soportar casi cualquier cómo.',by:'Nietzsche'},
+ {t:'p',x:'Llegamos al último tramo del camino. Hasta aquí hemos recogido los hilos: de dónde venimos, las heridas que nos marcaron, los momentos en que nos sentimos bien con la vida, lo que hicimos y lo que dejamos de hacer, y los días en que todo pesaba más de la cuenta. Ahora es el momento de tejerlos.'},
+ {t:'p',x:'La biografía emocional se construye por capítulos. Cada capítulo es una etapa de nuestra vida, y cada uno está atravesado por Momentos de Verdad: esos instantes en los que algo se movió por dentro y ya no volvimos a ser los mismos. Darle una estructura a nuestra historia no es ponerle una camisa de fuerza; es darle un cauce, para que lo que está ahí, silenciado, oculto o desorganizado, pueda fluir con orden y con sentido.'},
+ {t:'p',x:'No se trata de escribir bonito, se trata de escribir verdadero.'},
+ {t:'h',x:'Indicaciones para escribir tu biografía emocional'},
+ {t:'steps',items:['Escribe en primera persona y desde el presente: eres tú, hoy, quien mira hacia atrás.','Escribe a mano, en papel, como en los demás ejercicios, o aquí, en cada capítulo.','Date tiempo: un capítulo por semana es un buen ritmo. No hay prisa.','Usa lo que ya registraste. Todo lo que escribiste en los apartados anteriores es tu materia prima: en cada capítulo lo verás de nuevo.','No juzgues, no te critiques, no culpes a los demás. Solo narra lo que pasó y lo que sentiste.','Si un recuerdo duele demasiado, detente, respira una y otra vez, y vuelve cuando estés listo o lista.','Sé honesto. Si no recuerdas algo o no sabes qué sentiste, escribe: no sé.','Al terminar cada capítulo, respira y agradece.']},
+ {t:'h',x:'Estructura sugerida'},
+ {t:'p',x:'Te proponemos esta estructura. Tómala como una guía, no como una regla: puedes cambiar el orden, unir capítulos o crear otros nuevos.'},
+ {t:'dl',items:[['Portada','El título que le darías a tu historia, tu nombre y la fecha en que empiezas a escribirla'],['Dedicatoria','A tu guía emocional, la que creaste en el Apartado 1, o a quien tú quieras'],['Prólogo: ¿Quién soy hoy?','Cómo te sientes hoy, aquí y ahora. Apóyate en el ejercicio “¿Cómo te sientes?”'],['Capítulo 1: De dónde vengo yo','Tus orígenes emocionales: las personas que te marcaron y lo que aprendiste de ellas'],['Capítulos de tu vida','Uno por cada etapa: infancia, adolescencia, juventud, adultez… o como tú decidas dividirla. Cada capítulo tiene cinco partes'],['Capítulo de los abismos','Los momentos en que estuviste ante el abismo, lo que te llevó a ellos y lo que te sacó de ahí'],['Capítulo final: Lo que suelto y lo que elijo','Lo que ya entregaste a la hoguera, lo que decides dejar de cargar y lo que eliges cultivar desde hoy'],['Carta a mí mismo o a mí misma','Una carta corta, escrita desde el amor, para la persona que eres hoy']]},
+ {t:'h',x:'Tejiendo mis capítulos: antes de empezar'},
+ {t:'steps',items:['Prepárate: adecua tu espacio, respira una y otra vez y observa tu cuerpo, de la cabeza a los pies, de los pies a la cabeza.','Traza tu línea de vida, desde tu nacimiento hasta hoy. Marca tus huellas emocionales: los momentos de Bien-SER y las heridas. Señala tus Momentos de Verdad.','Divide en capítulos: mira la línea y encuentra dónde termina una etapa y empieza otra. Ponle un nombre a cada capítulo. Que el nombre diga cómo te sentías, no solo cuántos años tenías.']},
+ {t:'p',x:'<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#linea">Ver mi línea de vida</a> <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#biografia">Ver mi biografía por capítulos</a>'}]},
+{id:'bio-portada',ap:3,et:'Etapa 4 · Tejiendo mis capítulos',title:'Portada y dedicatoria',kind:'Escritura',close:1,b:[
+ {t:'p',x:'Tu historia merece una portada. Dale un título, firma con tu nombre y anota la fecha en que empiezas a escribirla.'},
+ {t:'q',k:'titulo',one:1,l:'El título que le darías a tu historia'},
+ {t:'q',k:'nombre',one:1,l:'Tu nombre'},
+ {t:'q',k:'fecha',one:1,l:'La fecha en que empiezas a escribirla'},
+ {t:'h',x:'Dedicatoria'},
+ {t:'p',x:'Dedícala a tu guía emocional, la que creaste en el Apartado 1, o a quien tú quieras.'},
+ {t:'ref',src:['guia']},
+ {t:'q',k:'dedicatoria',l:'Mi dedicatoria'},
+ {t:'pick',k:'cierre',l:'Cuando termines',opts:['Cerré este capítulo']}]},
+{id:'bio-prologo',ap:3,et:'Etapa 4 · Tejiendo mis capítulos',title:'Prólogo: ¿Quién soy hoy?',kind:'Escritura',close:1,b:[
+ {t:'p',x:'Cómo te sientes hoy, aquí y ahora. Apóyate en el ejercicio “¿Cómo te sientes?” y en tus registros de la rueda.'},
+ PREP,{t:'ref',src:['como-te-sientes','checkin']},
+ {t:'q',k:'x',big:1,l:'Mi prólogo: ¿quién soy hoy?'},
+ ...CIERRE]},
+{id:'bio-origenes',ap:3,et:'Etapa 4 · Tejiendo mis capítulos',title:'Capítulo 1: De dónde vengo yo',kind:'Escritura',close:1,b:[
+ {t:'p',x:'Tus orígenes emocionales: las personas que te marcaron y lo que aprendiste de ellas.'},
+ PREP,{t:'ref',src:['de-donde-vengo']},
+ {t:'q',k:'x',big:1,l:'Mi capítulo: de dónde vengo yo'},
+ ...CIERRE]},
+{id:'bio-capitulos',ap:3,et:'Etapa 4 · Tejiendo mis capítulos',title:'Capítulos de mi vida',kind:'Escritura',close:1,b:[
+ {t:'p',x:'Uno por cada etapa: infancia, adolescencia, juventud, adultez… o como tú decidas dividirla. Mira tu línea de vida, encuentra dónde termina una etapa y empieza otra, y ponle un nombre a cada capítulo. Que el nombre diga cómo te sentías, no solo cuántos años tenías.'},
  {t:'p',x:'<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#linea">Ver mi línea de vida</a>'},
- {t:'rep',k:'caps',l:'Capítulos',add:'Nuevo capítulo',fields:[{k:'t',type:'text',l:'Título del capítulo (una etapa, un lugar, una persona)'},{k:'v',type:'area',l:'Momentos de Verdad: huellas, heridas y estados emocionales'},{k:'x',type:'area',l:'El relato',big:1}]}]},
+ PREP,{t:'ref',src:['heridas','bien-ser','mi-actuar','linea','mi-biografia']},
+ {t:'rep',k:'caps',l:'Mis capítulos',add:'Nuevo capítulo',cap:1,fields:[
+  {k:'t',type:'text',l:'Nombre del capítulo (que diga cómo te sentías)'},
+  {k:'cuando',type:'text',l:'Etapa o edades (por ejemplo: infancia, de 0 a 12 años)'},
+  {k:'paso',type:'area',l:'Lo que pasó: ¿dónde estaba? ¿Con quiénes? ¿Qué estaba viviendo?'},
+  {k:'verdad',type:'area',l:'Mi Momento de Verdad: ¿cuál fue el instante que lo cambió todo en esta etapa?'},
+  {k:'senti',type:'area',l:'Lo que sentí: ¿qué heridas se abrieron? ¿Qué momentos de Bien-SER viví? ¿Con qué intensidad?'},
+  {k:'hice',type:'area',l:'Lo que hice o dejé de hacer: ¿cómo actué? ¿Qué callé? ¿Qué decidí a partir de lo que sentía?'},
+  {k:'queda',type:'area',l:'Lo que hoy me queda: ¿me sigue acompañando? ¿Qué aprendí? ¿Qué quiero soltar?'},
+  {k:'x',type:'area',big:1,l:'Escribe el capítulo, sin detenerte a corregir. Respira cada vez que lo necesites.'}]},
+ ...CIERRE.slice(0,2),{t:'pick',k:'cierre',l:'Cuando termines todos tus capítulos',opts:['Cerré mis capítulos']}]},
+{id:'bio-abismos',ap:3,et:'Etapa 4 · Tejiendo mis capítulos',title:'Capítulo de los abismos',kind:'Escritura',close:1,b:[
+ {t:'p',x:'Los momentos en que estuviste ante el abismo, lo que te llevó a ellos y lo que te sacó de ahí. Apóyate en “Ante el abismo” y en “Días de días”.'},
+ {t:'p',x:'Si un recuerdo duele demasiado, detente, respira una y otra vez, y vuelve cuando estés listo o lista.'},
+ HELP,{t:'ref',src:['ante-el-abismo','dias-de-dias']},
+ {t:'q',k:'momentos',l:'Los momentos en que estuve ante el abismo'},
+ {t:'q',k:'llevo',l:'Lo que me llevó a ellos'},
+ {t:'q',k:'saco',l:'Lo que me sacó de ahí'},
+ {t:'q',k:'x',big:1,l:'Mi capítulo de los abismos'},
+ ...CIERRE]},
+{id:'bio-final',ap:3,et:'Etapa 4 · Tejiendo mis capítulos',title:'Capítulo final: Lo que suelto y lo que elijo',kind:'Escritura',close:1,b:[
+ {t:'p',x:'Lo que ya entregaste a la hoguera, lo que decides dejar de cargar y lo que eliges cultivar desde hoy.'},
+ PREP,{t:'ref',src:['basurero','escribe-y-quema','examen']},
+ {t:'q',k:'suelto',l:'Lo que ya entregué a la hoguera'},
+ {t:'q',k:'cargar',l:'Lo que decido dejar de cargar'},
+ {t:'q',k:'elijo',l:'Lo que elijo cultivar desde hoy'},
+ {t:'q',k:'x',big:1,l:'Mi capítulo final'},
+ ...CIERRE]},
+{id:'bio-carta',ap:3,et:'Etapa 4 · Tejiendo mis capítulos',title:'Carta a mí mismo o a mí misma',kind:'Escritura',close:1,b:[
+ {t:'p',x:'Una carta corta, escrita desde el amor, para la persona que eres hoy.'},
+ {t:'q',k:'x',big:1,l:'Mi carta'},
+ ...CIERRE,
+ {t:'p',x:'<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#biografia">Ver mi biografía por capítulos</a>'}]},
 {id:'menos-drama',ap:3,et:'Epílogo',title:'Menos drama',kind:'Lectura',b:[
  {t:'p',x:'Siguiendo a Goethe, la vida es una obra de arte y en ella cada persona es el actor principal, encargado de representar lo escrito, lo imaginado, lo sentido, las paradojas y las contradicciones de su libreto. La fuerza del drama está en quien lo personifica más que en quien lo escribe. ¿Quién representa el drama? Yo. ¿Qué es el drama? Mi vida. ¿Quién lo escribe y le da fuerza? Yo.'},
  {t:'steps',items:['No teatralizar el drama que no ha sido escrito para mí.','Tener claros los momentos de intensidad: no desgastar mis fuerzas en una escena que no lo necesita.','Conocer bien las líneas narrativas: todo tiene un momento para ser dicho.','Considerar los momentos de los demás y guardar la compostura cuando no me toca.','Tener clara la emocionalidad (fuerza, duración, momento) de la representación.','Respetar la compostura que implica estar en el drama.','Poner límites entre mis escenas y las de los demás.']},
@@ -546,7 +619,7 @@ const fmt=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new D
 const EXTRA=['checkin','linea'];
 try{[...A.map(a=>a.id),...EXTRA].forEach(k=>{const v=localStorage.getItem(LS+k);if(v)D[k]=JSON.parse(v)})}catch(e){}
 const filled=v=>v==null?false:Array.isArray(v)?v.some(filled):typeof v==='object'?Object.values(v).some(filled):String(v).trim()!=='';
-const done=a=>filled(D[a.id]);
+const done=a=>a.close?filled((D[a.id]||{}).cierre):filled(D[a.id]);
 
 function drawLoom(){
  const s=$('loom'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
@@ -587,7 +660,7 @@ function renderIdx(cur){
   items.forEach(a=>{
    if(gi&&a.et!==lastEt){lastEt=a.et;inner+=`<div class="et">${a.et}</div>`}
    inner+=`<a class="it${done(a)?' done':''}${a.id===cur?' on':''}" href="#${a.id}">${shape(a.kind,a.col,done(a))}<span>${a.title}</span><em>${done(a)?'Tejido':a.kind}</em></a>`});
-  if(gi===3)inner+=`<a class="it" href="#linea">${shape('Escritura','var(--c3)',false)}<span>Mi línea de vida</span><em>Mapa</em></a>`;
+  if(gi===3)inner+=`<a class="it" href="#linea">${shape('Escritura','var(--c3)',false)}<span>Mi línea de vida</span><em>Mapa</em></a>`+`<a class="it" href="#biografia">${shape('Escritura','var(--c3)',false)}<span>Mi biografía por capítulos</span><em>PDF</em></a>`;
   h+=`<section class="apb" style="--col:${g.col};--dk:${g.dk}"><svg class="deco" viewBox="0 0 150 150" aria-hidden="true"><path d="M75 10l55 55-55 55-55-55z" fill="${g.col}" opacity=".16"/><path d="M75 40l25 25-25 25-25-25z" fill="${g.col}" opacity=".3"/><circle cx="118" cy="110" r="14" fill="none" stroke="${g.col}" stroke-width="5" opacity=".35"/></svg><div class="aph"><span class="num">${gi||'✦'}</span><div><b>${gi?'Apartado '+gi+': ':''}${g.name}</b><small>${g.sub}</small></div></div>${inner}</section>`});
  $('idx').innerHTML=h;
 }
@@ -612,10 +685,11 @@ function block(a,b){
  case 'help':return `<div class="help">Si al leer esto sientes que estás en uno de esos días y te cuesta sostenerte, no lo cargues a solas: habla con alguien de confianza o con un profesional. En Colombia puedes llamar a la Línea 106 de salud mental o, en una emergencia, al 123.</div>`;
  case 'q':return `<div class="card">${field({type:b.one?'text':'area',l:b.l,big:b.big},val(a,b.k),[b.k])}</div>`;
  case 'pick':return `<div class="card">${field({type:'pick',l:b.l,opts:b.opts},val(a,b.k),[b.k])}</div>`;
+ case 'ref':return refBlock(b.src);
  case 'bin':return binBlock();
  case 'burn':return `<div class="card burn"><div class="ash" id="ash"><label class="q" for="burnt">Escribe sin mirar</label><textarea id="burnt" autocomplete="off" spellcheck="false" placeholder="Empieza aquí…"></textarea></div><div class="row"><button class="btn fill" id="burnbtn" type="button">Quemar lo escrito</button><span class="toast" id="burnmsg" aria-live="polite"></span></div></div>`;
  case 'rep':{const list=val(a,b.k)||[];
-  const items=list.map((e,j)=>`<div class="entry"><div class="ehead"><strong>${b.date?esc(fmt(e.d)):(b.l==='Capítulos'?'Capítulo '+(j+1):'#'+(j+1))}</strong><button class="del" type="button" data-del="${b.k}|${j}">Borrar</button></div>${b.date?`<label class="q" for="d-${b.k}-${j}">Fecha</label><input type="date" id="d-${b.k}-${j}" data-p="${b.k}|${j}|d" value="${esc(e.d)}">`:''}${b.fields.map(f=>field(f,e[f.k],[b.k,j,f.k])).join('')}</div>`).join('');
+  const items=list.map((e,j)=>`<div class="entry"><div class="ehead"><strong>${b.date?esc(fmt(e.d)):(b.cap?'Capítulo '+(j+1):'#'+(j+1))}</strong><button class="del" type="button" data-del="${b.k}|${j}">Borrar</button></div>${b.date?`<label class="q" for="d-${b.k}-${j}">Fecha</label><input type="date" id="d-${b.k}-${j}" data-p="${b.k}|${j}|d" value="${esc(e.d)}">`:''}${b.fields.map(f=>field(f,e[f.k],[b.k,j,f.k])).join('')}</div>`).join('');
   const full=b.max&&list.length>=b.max;
   return `<div class="card"><h4>${b.l}</h4>${items||`<p class="note">Aún no hay nada aquí.</p>`}<div class="row">${full?`<span class="note">Ya tienes ${b.max}.</span>`:`<button class="btn" type="button" data-add="${b.k}">${b.add}</button>`}</div></div>`}
  }return '';
@@ -779,6 +853,31 @@ function drawTL(){
  s.innerHTML='<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c2)"/></marker></defs>'+links.map(([a,b],k)=>{const A1=P[a],B1=P[b];if(!A1||!B1)return'';const bend=Math.min(A1[0]-6,14+Math.abs(B1[1]-A1[1])*.12+k%3*4);return `<path d="M${A1[0]} ${A1[1]}C${A1[0]-bend-20} ${A1[1]},${B1[0]-bend-20} ${B1[1]},${B1[0]-6} ${B1[1]}" fill="none" stroke="var(--c2)" stroke-width="2" stroke-dasharray="5 4" opacity=".8" marker-end="url(#ar)"/>`}).join('');
 }
 const tlObs=new ResizeObserver(()=>drawTL());
+const clip=(s,n)=>{s=String(s??'').trim();return s.length>(n||400)?s.slice(0,n||400).trimEnd()+'…':s};
+const vtx=v=>Array.isArray(v)?v.filter(Boolean).join(', '):String(v??'').trim();
+const U=s=>`<span data-user>${esc(s).replace(/\n/g,'<br>')}</span>`;
+function refItems(id){
+ if(id==='checkin')return checks().slice(0,6).map(c=>`<li><b>${esc(c.e)}</b>${(c.w||[]).length?' · '+esc(c.w.join(', ')):''} <small>· ${esc(fmt(c.t.slice(0,10)))}</small>${c.n?'<br>'+U(clip(c.n,240)):''}</li>`);
+ if(id==='linea')return ((D.linea||{}).huellas||[]).filter(h=>(h.que||'').trim()).map(h=>`<li>${U(h.que)} <small>· ${esc(h.cuando||'')}${h.int?' · '+esc(h.int):''}</small></li>`);
+ if(id==='examen')return ((D.examen||{}).noches||[]).filter(n=>vtx(n.entrego)||vtx(n.sigue)).slice(0,5).map(n=>`<li><small>${esc(fmt(n.d))}</small>${vtx(n.sigue)?'<br>'+U(clip(n.sigue,240)):''}${vtx(n.entrego)?'<br>'+U(clip(n.entrego,240)):''}</li>`);
+ const a=A.find(x=>x.id===id);if(!a)return[];const o=D[id]||{},out=[];
+ if(id==='escribe-y-quema'&&+o.veces)out.push(`<li>${window.L(`Has quemado lo escrito ${o.veces} ${+o.veces===1?'vez':'veces'}.`,`You have burned what you wrote ${o.veces} ${+o.veces===1?'time':'times'}.`,`Você queimou o que escreveu ${o.veces} ${+o.veces===1?'vez':'vezes'}.`)}</li>`);
+ a.b.forEach(b=>{
+  if(b.t==='q'&&vtx(o[b.k]))out.push(`<li><small>${b.l}</small><br>${U(clip(vtx(o[b.k])))}</li>`);
+  if(b.t==='rep')(o[b.k]||[]).forEach(e=>{const fs=b.fields.filter(f=>vtx(e[f.k]));if(!fs.length)return;
+   out.push(`<li>${b.date&&e.d?`<small>${esc(fmt(e.d))}</small><br>`:''}${fs.map((f,i)=>f.type!=='area'&&i<2?`<b>${f.type==='text'?U(vtx(e[f.k])):esc(vtx(e[f.k]))}</b>`:`<small>${f.l}</small> ${f.type==='area'?U(clip(vtx(e[f.k]),260)):esc(vtx(e[f.k]))}`).join('<br>')}</li>`)});
+  if(b.t==='bin'&&(o.frases||[]).length)out.push(`<li>${(o.frases||[]).map(U).join(' · ')}</li>`);
+  if(b.t==='bin'&&+o.tiradas)out.push(`<li>${window.L(`Frases que ya tiraste al basurero: ${o.tiradas}.`,`Phrases you already threw in the bin: ${o.tiradas}.`,`Frases que você já jogou no lixo: ${o.tiradas}.`)}</li>`);
+ });
+ return out;
+}
+function refBlock(src){
+ const name=id=>id==='checkin'?window.L('Rueda de emociones','Emotion wheel','Roda de emoções'):id==='linea'?window.L('Mi línea de vida','My lifeline','Minha linha da vida'):esc((A.find(x=>x.id===id)||{}).title||id);
+ const href=id=>id==='checkin'?'hoy':id;
+ const parts=src.map(id=>{const it=refItems(id);return `<div class="refp"><h4><a href="#${href(id)}">${name(id)}</a></h4>${it.length?`<ul class="lst">${it.join('')}</ul>`:`<p class="note">${window.L('Aún no escribiste aquí.','You have not written here yet.','Você ainda não escreveu aqui.')}</p>`}</div>`});
+ const any=src.some(id=>refItems(id).length);
+ return `<details class="card ref"${any?' open':''}><summary>${window.L('Lo que ya escribiste y te sirve para este capítulo','What you already wrote that helps with this chapter','O que você já escreveu e que ajuda neste capítulo')}</summary>${parts.join('')}</details>`;
+}
 function binBlock(){
  const o=val(cur,'frases')||[];
  return `<h3>Tira tu ruido interno</h3><div class="card"><p class="note">Escribe las frases que te repites ("yo soy así", "¿qué dirán?") y arrástralas a la papelera. También puedes tocar la × para tirarlas.</p>
