@@ -332,8 +332,8 @@ const AP=[
  {n:1,name:'Día a Día',sub:'A los otros les puedo mentir sobre cómo me siento, pero no puedo hacerlo conmigo.',col:'var(--c1)',dk:'var(--d1)',lc:'#93a3ff'},
  {n:2,name:'Sentir',sub:'Sentir sin reproche, sin culpa, sin huir.',col:'var(--c2)',dk:'var(--d2)',lc:'#f2a0b6'},
  {n:3,name:'Biografía Emocional',sub:'Depende mucho del punto adonde quieras ir.',col:'var(--c3)',dk:'var(--d3)',lc:'#f0c24a'}];
-const AP0={name:'Para empezar',sub:'El poema, la presentación y los conceptos.',col:'var(--c0)',dk:'var(--d0)',lc:'#c6a2f2'};
-const AFTER=(k)=>[{t:'h',x:'Escribir después de la lectura'},{t:'steps',items:['Adapta tu espacio, coge papel y lápiz.','Respira, una y otra vez.','Observa tu cuerpo.']},
+const AP0={name:'Para empezar',sub:'El poema, la presentación, los conceptos y las indicaciones generales.',col:'var(--c0)',dk:'var(--d0)',lc:'#c6a2f2'};
+const AFTER=(k)=>[{t:'h',x:'Escribir después de la lectura'},{t:'p',x:'Prepárate como te indicamos en <a href="#indicaciones">Indicaciones generales</a>, en Para empezar, y responde.'},
  {t:'q',k:k+'-1',l:'¿Cómo me hace sentir la lectura?'},{t:'q',k:k+'-2',l:'¿A qué momento de mi vida me lleva?'},{t:'q',k:k+'-3',l:'¿A quiénes me recuerda?'},
  {t:'q',k:k+'-4',l:'Mi texto: escribe uno similar al leído, con el estado emocional que te generó, el momento y las personas con quienes te conectó.',big:1}];
 const REG={t:'rep',k:'reg',l:'Registro',add:'Nueva entrada',date:1,fields:[{k:'x',type:'area',l:'Escribe, describe un dibujo o pega lo que quieras guardar'}]};
@@ -386,14 +386,20 @@ const A=[
  ['Conciencia emocional','Darnos cuenta de qué sentimos, con quién nos conecta, de dónde procede y qué impacto tiene en el presente.'],
  ['Ejercicios','Momentos de respiración, contemplación, visualización y escritura que permiten reconocer, plasmar y entregar los estados emocionales ocultos o silenciados.']]}]},
 
-{id:'habitos',ap:1,et:'Etapa 1 · Día a día',title:'Hábitos, recomendaciones y pautas',kind:'Guía',b:[
+{id:'indicaciones',ap:0,et:'Para empezar',title:'Indicaciones generales',kind:'Guía',b:[
+ {t:'p',x:'Estas indicaciones valen para todo el recorrido: para los tres apartados, sus ejercicios, lecturas y registros. Léelas antes de empezar y vuelve a ellas cuando lo necesites.'},
+ {t:'h',x:'Recomendaciones para los ejercicios'},{t:'steps',items:['Respira.','No te juzgues, ni lo hagas con los demás.','No te critiques, ni lo hagas con los demás.','No vuelvas a interpretar lo ocurrido.','Escribe.','Respira nuevamente.','Permanece en presencia (aquí y ahora).','Comprométete.','Ten dedicación.']},
+ {t:'h',x:'Indicaciones para tu bitácora'},{t:'steps',items:['Dedícale tiempo.','Respira.','Escribe desde el amor.','Siente una y otra vez.','Observa en todo momento.','Registra tus descubrimientos.','Ve siempre del presente al pasado: en el presente te das cuenta si lo vivido sigue contigo.']},
+ {t:'h',x:'Para responder las preguntas'},{t:'steps',items:['Siéntate.','Toma papel y lápiz, o escribe aquí.','Respira una y otra vez.','Siente tu cuerpo, de la cabeza a los pies y de los pies a la cabeza.','Lee las preguntas una y otra vez.','Sé honesto. Si no sabes, responde: no sé.']},
+ {t:'h',x:'Escribir después de cada lectura'},{t:'p',x:'Después de cada lectura encontrarás unas preguntas. Antes de responderlas:'},{t:'steps',items:['Adapta tu espacio, coge papel y lápiz.','Respira, una y otra vez.','Observa tu cuerpo.']}]},
+
+{id:'habitos',ap:1,et:'Etapa 1 · Día a día',title:'Hábitos y pautas',kind:'Guía',b:[
  {t:'p',x:'Estas acciones crean hábitos para la sanación emocional y dan elementos para actuar en los momentos de tensión y en la toma de decisiones.'},
  {t:'h',x:'Hábitos para tu día a día'},{t:'steps',items:['Vivir en presencia (aquí y ahora).','Respirar.','Observación constante.','Escucha permanente.','Evitar juicios y críticas.','Ser consciente de la intensidad y durabilidad de las emociones.','No crear escenarios trágicos de los momentos de tensión.']},
- {t:'h',x:'Recomendaciones para los ejercicios'},{t:'steps',items:['Respira.','No te juzgues, ni lo hagas con los demás.','No te critiques, ni lo hagas con los demás.','No vuelvas a interpretar lo ocurrido.','Escribe.','Respira nuevamente.','Permanece en presencia (aquí y ahora).','Comprométete.','Ten dedicación.']},
  {t:'h',x:'Pautas para cultivar tus habilidades emocionales'},{t:'steps',items:['Reconoce lo que estás sintiendo.','Comprende el estado emocional: ¿qué sientes y por qué?','Etiqueta correctamente tus emociones, con sus matices.','Expresa tus sentimientos, primero a ti mismo y luego, cuando sea propicio, a los demás.','Regúlate para alcanzar tus objetivos.','Deja tu registro.']},
  {t:'q',k:'compromiso',l:'¿Qué hábito quieres empezar a cultivar esta semana?'}]},
 {id:'guia',ap:1,et:'Etapa 1 · Día a día',title:'Crear tu guía emocional',kind:'Ejercicio',b:[
- {t:'h',x:'Indicaciones para tu bitácora'},{t:'steps',items:['Dedícale tiempo.','Respira.','Escribe desde el amor.','Siente una y otra vez.','Observa en todo momento.','Registra tus descubrimientos.','Ve siempre del presente al pasado: en el presente te das cuenta si lo vivido sigue contigo.','Sé honesto. Si no sabes, responde: no sé.']},
+ {t:'p',x:'Antes de empezar, ten presentes las <a href="#indicaciones">Indicaciones generales</a> de Para empezar.'},
  {t:'h',x:'Crear tu guía emocional'},{t:'steps',items:['Siéntate, arrodíllate o acuéstate, como prefieras.','Respira una y otra vez, solo por la nariz.','Siente tu cuerpo, de los pies a la cabeza y de la cabeza a los pies.','Visualiza tu pasado. Respira.','No juzgues ni evalúes.','Ve hasta encontrarte con la mejor versión de ti mismo, feliz, tranquilo y liviano.']},
  {t:'q',k:'desc',l:'Escribe esa versión de ti',big:1},{t:'q',k:'nombre',l:'Dale un nombre',one:1},
  {t:'p',x:'He ahí tu guía emocional. Abrázala.'}]},
