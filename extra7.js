@@ -8,7 +8,7 @@
   const set = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
   const mq = matchMedia('(max-width:899px)');
   const on = () => mq.matches && get('soytejido-paginas') !== '0' && !document.body.classList.contains('night'); // la noche guiada ya va una pregunta a la vez
-  let box, ind, lbl, bar, prev, next, typing = false, page = 0, total = 1;
+  let box, ind, lbl, sr, bar, prev, next, typing = false, page = 0, total = 1;
 
   function build() {
     const hero = document.getElementById('hero'), wrap = document.querySelector('.wrap');
@@ -16,9 +16,9 @@
     box = document.createElement('div'); box.id = 'pgbox'; box.className = 'pgbox';
     hero.parentNode.insertBefore(box, hero); box.appendChild(hero); box.appendChild(wrap);
     ind = document.createElement('div'); ind.className = 'pgind'; ind.setAttribute('aria-hidden', 'false');
-    ind.innerHTML = `<button type="button" class="pgp" aria-label="${LL('Página anterior', 'Previous page')}">‹</button><span class="pgbar"><i></i></span><span class="pgl" aria-live="polite"></span><button type="button" class="pgn" aria-label="${LL('Página siguiente', 'Next page')}">›</button>`;
+    ind.innerHTML = `<button type="button" class="pgp" aria-label="${LL('Página anterior', 'Previous page')}">‹</button><span class="pgbar"><i></i></span><span class="pgl" aria-hidden="true"></span><span class="sr pgsr" aria-live="polite"></span><button type="button" class="pgn" aria-label="${LL('Página siguiente', 'Next page')}">›</button>`;
     document.body.appendChild(ind);
-    lbl = ind.querySelector('.pgl'); bar = ind.querySelector('.pgbar i'); prev = ind.querySelector('.pgp'); next = ind.querySelector('.pgn');
+    lbl = ind.querySelector('.pgl'); sr = ind.querySelector('.pgsr'); bar = ind.querySelector('.pgbar i'); prev = ind.querySelector('.pgp'); next = ind.querySelector('.pgn');
     prev.onclick = () => go(page - 1); next.onclick = () => go(page + 1);
     box.addEventListener('click', e => { if (e.target.closest('[data-pgnext]')) { e.preventDefault(); go(page + 1) } });
     let t = null;
@@ -50,6 +50,7 @@
     if (!box) return;
     const w = W(); total = Math.max(1, Math.round(box.scrollWidth / w)); page = Math.min(total - 1, Math.round(box.scrollLeft / w));
     lbl.textContent = (page + 1) + ' / ' + total;
+    const say = LL('Página', 'Page', 'Página') + ' ' + (page + 1) + ' ' + LL('de', 'of', 'de') + ' ' + total; if (sr.textContent !== say) sr.textContent = say;
     bar.style.width = (100 * (page + 1) / total) + '%';
     prev.disabled = page === 0; next.disabled = page >= total - 1;
     ind.hidden = total < 2;

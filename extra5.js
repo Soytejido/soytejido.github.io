@@ -31,7 +31,7 @@ window.XHOME = window.XHOME || [];
       for (let r = i % 2; r < 6; r += 2) o += `<rect x="${x - 1.5}" y="${r * 16 + 4}" width="${tw + 3}" height="9" rx="4" fill="#3a2f66"/>`;
       o += '</a>';
     });
-    return `<svg viewBox="0 0 ${W} ${H}" class="biostrip" role="img" aria-label="${LL('Un hilo por capítulo', 'One thread per chapter', 'Um fio por capítulo')}">${o}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="biostrip" role="group" aria-label="${LL('Un hilo por capítulo', 'One thread per chapter', 'Um fio por capítulo')}">${o}</svg>`;
   }
 
   XV.biografia = () => {
