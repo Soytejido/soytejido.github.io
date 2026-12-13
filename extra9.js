@@ -1,292 +1,197 @@
 /* © 2026 Adrián Herrera. Todos los derechos reservados. Soy Tejido by Adrián Herrera. Prohibida su copia, modificación o redistribución sin autorización escrita. Ver LICENSE. */
-/* Soy Tejido · Tus patrones (#semana, también #patrones) y Buscar en lo escrito (#buscar).
-   Patrones: resumen de la semana o del mes con lo registrado en Sentir hoy (rueda) y en Claridad:
-   qué se repite, en qué días y a qué hora, y qué te ayudó a pasar de algo difícil a algo más llevadero.
-   Para "qué te ayudó" se anotan las respiraciones terminadas en D.respiro = {list:[{t:'AAAA-MM-DD HH:MM', r:'estilo'}]}
-   ('soytejido:respiro', entra sola en las copias). Todo se calcula en el teléfono. Se carga antes del guion principal. */
+/* Soy Tejido · Recordatorio diario (#recordatorios) y Primeros 3 días guiados (tarjeta en el inicio).
+   Recordatorio: en la app de Android (APK) el aviso lo programa el propio teléfono (soytejido://recordar, ver android/.../RecordatorioActivity.java);
+   en iPhone y en el navegador se usa el calendario (.ics, el manejador [data-ics] está en extra4.js), porque sin servidor una app web no puede avisar con la app cerrada.
+   Preferencia en localStorage 'soytejido-recordar' = {on, h:'HH:MM', via:'app'|'cal'}; 'soytejido-twa'='1' si se abrió desde el APK.
+   Primeros días en 'soytejido-primeros' = {cur, at:{1:'AAAA-MM-DD'}, ok:{1:[...]}, fin, hide, base} (fuera de las copias: es solo una guía).
+   Se carga antes del guion principal. */
 window.XV = window.XV || {};
-window.XHOME = window.XHOME || [];
 (function () {
   const S = () => window.ST;
   const LL = (es, en, pt) => (window.L ? window.L(es, en, pt) : es);
-  const TT = s => (window.LANG && window.LANG !== 'es' && window.T && window.T(s)) || s;
-  const lc = s => TT(s).toLowerCase();
-  const GOOD = ['Alegría', 'Calma', 'Amor'], HARD = ['Miedo', 'Tristeza', 'Rabia', 'Vergüenza'];
-  const pad = n => String(n).padStart(2, '0');
-  const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-  const stamp = () => { const d = new Date(); return ymd(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) };
-  const pd = s => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d) };
-  const ts = s => { const d = pd(s), hm = (s.slice(11, 16) || '12:00').split(':').map(Number); d.setHours(hm[0] || 0, hm[1] || 0); return +d };
-  const top = obj => Object.entries(obj).sort((x, y) => y[1] - x[1]);
-  const count = (arr, f) => arr.reduce((o, x) => { const k = f(x); if (k) o[k] = (o[k] || 0) + 1; return o }, {});
-  const veces = n => n === 1 ? LL('1 vez', 'once', '1 vez') : LL(n + ' veces', n + ' times', n + ' vezes');
-  const ecol = e => S().ECOL[e] || '#999';
-  const evar = e => { const i = S().EMO.findIndex(x => x[0] === e); return i < 0 ? 'var(--ink)' : `var(--e${i})` };
+  const $ = id => document.getElementById(id);
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const today = () => ymd(new Date());
+  const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || '') || d } catch (e) { return d } };
+  const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
 
-  /* ---------- Respiraciones terminadas (para "qué te ayudó") ---------- */
-  const breaths = () => { const D = S().D; if (!D.respiro) { try { D.respiro = JSON.parse(localStorage.getItem('soytejido:respiro') || 'null') } catch (e) {} } D.respiro = D.respiro || {}; D.respiro.list = D.respiro.list || []; return D.respiro.list };
-  let lastStyle = 'diafragma';
-  document.addEventListener('st:breath', e => {
-    const d = e.detail || {}; if (d.r) lastStyle = d.r;
-    if (d.done && window.ST) { breaths().unshift({ t: stamp(), r: lastStyle }); if (breaths().length > 400) breaths().length = 400; S().persist('respiro') }
-  });
-  const BR = { suspiro: ['Suspiro fisiológico', 'Physiological sigh', 'Suspiro fisiológico'], exhala: ['Exhalación prolongada', 'Long exhale', 'Expiração prolongada'], dormir: ['4-7-8', '4-7-8', '4-7-8'],
-    cuadrada: ['Cuadrada', 'Box', 'Quadrada'], coherente: ['Coherente', 'Coherent', 'Coerente'], diafragma: ['Diafragmática', 'Diaphragmatic', 'Diafragmática'], veinte: ['De 1 a 20', 'From 1 to 20', 'De 1 a 20'] };
-  const brName = r => LL(...(BR[r] || BR.diafragma));
+  /* ---------- Dónde corre la app ---------- */
+  try { if (/^android-app:\/\/io\.github\.soytejido\.twa/.test(document.referrer)) localStorage.setItem('soytejido-twa', '1') } catch (e) {}
+  const isApp = () => { try { return localStorage.getItem('soytejido-twa') === '1' } catch (e) { return false } };
+  const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-  /* ---------- Periodo: semana (7 días) o mes (calendario) ---------- */
-  let per = 'w', off = 0;
-  try { per = sessionStorage.getItem('soytejido-per') === 'm' ? 'm' : 'w' } catch (e) {}
-  function range(p, o) {
-    const t = new Date(); t.setHours(0, 0, 0, 0);
-    if (p === 'm') { const a = new Date(t.getFullYear(), t.getMonth() - o, 1), b = new Date(t.getFullYear(), t.getMonth() - o + 1, 0); return [a, b > t ? t : b] }
-    const b = new Date(t); b.setDate(b.getDate() - o * 7); const a = new Date(b); a.setDate(a.getDate() - 6); return [a, b];
-  }
-  const inR = (s, [a, b]) => { if (!s) return false; const d = pd(s); return d >= a && d <= b };
-  const dL = (d, o) => d.toLocaleDateString('es', o || { day: 'numeric', month: 'short' });
-  const WD = () => LL('DLMXJVS', 'SMTWTFS', 'DSTQQSS');
-  const WDN = i => new Date(2026, 10, 1 + i).toLocaleDateString(window.LANG === 'en' ? 'en-US' : window.LANG === 'pt' ? 'pt-BR' : 'es', { weekday: 'long' }); // 1 nov 2026 = domingo
-  const BANDS = [['m', 5, 12], ['t', 12, 19], ['n', 19, 29]];
-  const band = h => { const x = h < 5 ? h + 24 : h; return (BANDS.find(b => x >= b[1] && x < b[2]) || BANDS[2])[0] };
-  const BNAME = { m: ['En la mañana', 'In the morning', 'De manhã'], t: ['En la tarde', 'In the afternoon', 'À tarde'], n: ['En la noche', 'At night', 'À noite'] };
+  /* ---------- 1. Recordatorio diario ---------- */
+  const RK = 'soytejido-recordar';
+  const rget = () => jget(RK, {});
+  const rset = o => jset(RK, Object.assign(rget(), o));
+  const hora = () => (/^\d\d:\d\d$/.test(rget().h || '') ? rget().h : '21:00');
 
-  function data(R) {
-    const st = S(), C = st.checks().filter(c => c.t && inR(c.t, R));
-    const K = (((st.D.claridad || {}).list) || []).filter(m => inR(m.d, R));
-    const N = (((st.D.examen || {}).noches) || []).filter(n => inR(n.d, R));
-    const B = breaths().filter(b => inR(b.t, R));
-    const E = [...C.map(c => ({ e: c.e, d: c.t })), ...K.filter(m => m.e).map(m => ({ e: m.e, d: m.d }))];
-    return { C, K, N, B, E };
-  }
-
-  // Qué te ayudó: de un registro difícil al siguiente más llevadero (en menos de 24 h), y qué hubo entre medio
-  function helped(C) {
-    const all = S().checks().filter(c => c.t).slice().sort((a, b) => ts(a.t) - ts(b.t));
-    const inC = new Set(C), out = [];
-    all.forEach((h, j) => {
-      if (!inC.has(h) || !HARD.includes(h.e)) return;
-      const nx = all[j + 1]; if (!nx || ts(nx.t) - ts(h.t) > 864e5) return;
-      const better = GOOD.includes(nx.e) || (!HARD.includes(nx.e) && (+nx.i || 3) <= (+h.i || 3)) || (nx.e === h.e && (+nx.i || 3) < (+h.i || 3));
-      if (!better) return;
-      const a = ts(h.t), b = ts(nx.t);
-      const br = breaths().filter(x => { const v = ts(x.t); return v >= a && v <= b });
-      const cl = (((S().D.claridad || {}).list) || []).filter(m => m.t && ts(m.t) >= a && ts(m.t) <= b);
-      out.push({ h, nx, br, cl });
-    });
-    return out;
-  }
-
-  XV.semana = () => {
-    const st = S(), esc = st.esc, R = range(per, off), P = range(per, off + 1);
-    const { C, K, N, B, E } = data(R), prev = data(P);
-    const fam = top(count(E, x => x.e)), mx = Math.max(1, ...fam.map(x => x[1]));
-    const good = E.filter(x => GOOD.includes(x.e)).length, hard = E.filter(x => HARD.includes(x.e)).length;
-    const isW = per === 'w', now = off === 0;
-    const thisP = isW ? (now ? LL('Esta semana', 'This week', 'Esta semana') : LL('Esa semana', 'That week', 'Naquela semana')) : (now ? LL('Este mes', 'This month', 'Este mês') : LL('Ese mes', 'That month', 'Naquele mês'));
-
-    let lead;
-    if (!E.length) lead = now ? (isW ? LL('Esta semana todavía no has registrado cómo te sientes.', "You haven't recorded how you feel this week yet.", 'Esta semana você ainda não registrou como se sente.') : LL('Este mes todavía no has registrado cómo te sientes.', "You haven't recorded how you feel this month yet.", 'Este mês você ainda não registrou como se sente.'))
-      : LL('En ese tiempo no hubo registros de emociones.', 'There were no emotion entries in that time.', 'Nesse período não houve registros de emoções.');
-    else if (fam.length > 1) lead = LL(`${thisP} sentiste más ${lc(fam[0][0])} que ${lc(fam[1][0])}.`, `${thisP} you felt more ${lc(fam[0][0])} than ${lc(fam[1][0])}.`, `${thisP} você sentiu mais ${lc(fam[0][0])} do que ${lc(fam[1][0])}.`);
-    else lead = LL(`${thisP} lo que registraste fue ${lc(fam[0][0])}.`, `${thisP} what you recorded was ${lc(fam[0][0])}.`, `${thisP} o que você registrou foi ${lc(fam[0][0])}.`);
-
-    // Lo que se repite
-    const ins = [];
-    if (E.length) {
-      if (good || hard) ins.push(good >= hard ? LL(`Hubo ${good} momentos agradables y ${hard} difíciles.`, `There were ${good} pleasant moments and ${hard} difficult ones.`, `Houve ${good} momentos agradáveis e ${hard} difíceis.`) : LL(`Hubo más momentos difíciles (${hard}) que agradables (${good}). Mirarlo ya es un paso.`, `There were more difficult moments (${hard}) than pleasant ones (${good}). Looking at it is already a step.`, `Houve mais momentos difíceis (${hard}) do que agradáveis (${good}). Olhar para isso já é um passo.`));
-      const byB = {}; C.forEach(c => { const b = band(+c.t.slice(11, 13) || 12); (byB[b] = byB[b] || {})[c.e] = (byB[b][c.e] || 0) + 1 });
-      BANDS.forEach(([b]) => { if (byB[b]) { const x = top(byB[b])[0]; ins.push(LL(...BNAME[b]) + LL(`, lo más frecuente fue ${lc(x[0])} (${veces(x[1])}).`, `, the most frequent was ${lc(x[0])} (${veces(x[1])}).`, `, o mais frequente foi ${lc(x[0])} (${veces(x[1])}).`)) } });
-      const hd = top(count(E.filter(x => HARD.includes(x.e)), x => String(pd(x.d).getDay())));
-      if (hd.length && hd[0][1] > 1) ins.push(LL(`El día de la semana con más emociones difíciles fue el ${WDN(+hd[0][0])}.`, `The weekday with the most difficult emotions was ${cap(WDN(+hd[0][0]))}.`, `O dia da semana com mais emoções difíceis foi ${WDN(+hd[0][0])}.`));
-      const gd = top(count(E.filter(x => GOOD.includes(x.e)), x => String(pd(x.d).getDay())));
-      if (gd.length && gd[0][1] > 1) ins.push(LL(`El día de la semana más agradable fue el ${WDN(+gd[0][0])}.`, `Your most pleasant weekday was ${cap(WDN(+gd[0][0]))}.`, `O dia da semana mais agradável foi ${WDN(+gd[0][0])}.`));
-      const body = top(count(C.flatMap(c => c.b || []), x => x));
-      if (body.length) body[0][0] = TT(body[0][0]);
-      if (body.length) ins.push(LL(`Donde más lo sentiste en el cuerpo: ${lc(body[0][0])}.`, `Where you felt it most in your body: ${lc(body[0][0])}.`, `Onde você mais sentiu no corpo: ${lc(body[0][0])}.`));
-      if (C.length) { const avg = C.reduce((s, c) => s + (+c.i || 3), 0) / C.length; { const k = Math.round(avg) - 1; ins.push(LL('Intensidad promedio: ', 'Average intensity: ', 'Intensidade média: ') + LL(st.INT[k].toLowerCase(), ['very mild', 'mild', 'medium', 'strong', 'very strong'][k], ['muito leve', 'leve', 'média', 'forte', 'muito forte'][k]) + '.') } }
-      if (prev.E.length) { const dl = E.length - prev.E.length, pw = isW ? LL('la semana anterior', 'the previous week', 'na semana anterior') : LL('el mes anterior', 'the previous month', 'no mês anterior'); ins.push(dl > 0 ? LL(`Registraste ${dl} más que ${pw}.`, `You recorded ${dl} more than ${pw}.`, `Você registrou ${dl} a mais que ${pw}.`) : dl < 0 ? LL(`Registraste ${-dl} menos que ${pw}.`, `You recorded ${-dl} fewer than ${pw}.`, `Você registrou ${-dl} a menos que ${pw}.`) : LL(`Registraste lo mismo que ${pw}.`, `You recorded the same as ${pw}.`, `Você registrou o mesmo que ${pw}.`)) }
-    }
-    const acts = [];
-    if (K.length) acts.push(K.length === 1 ? LL('1 momento de claridad', '1 moment of clarity', '1 momento de clareza') : LL(`${K.length} momentos de claridad`, `${K.length} moments of clarity`, `${K.length} momentos de clareza`));
-    if (N.length) acts.push(N.length === 1 ? LL('1 examen nocturno', '1 nightly examination', '1 exame noturno') : LL(`${N.length} exámenes nocturnos`, `${N.length} nightly examinations`, `${N.length} exames noturnos`));
-    if (B.length) acts.push(B.length === 1 ? LL('1 respiración completa', '1 full breathing session', '1 respiração completa') : LL(`${B.length} respiraciones completas`, `${B.length} full breathing sessions`, `${B.length} respirações completas`));
-
-    // Días: semana = un punto por registro; mes = calendario con la emoción que más se repitió cada día
-    const days = []; for (let d = new Date(R[0]); d <= R[1]; d.setDate(d.getDate() + 1)) days.push(new Date(d));
-    const byDay = k => E.filter(x => x.d.startsWith(k));
-    let cal;
-    if (isW) cal = `<div class="strip" style="grid-template-columns:repeat(7,minmax(0,1fr))">${days.map(d => { const es = byDay(ymd(d)); return `<div><span>${WD()[d.getDay()]}</span>${es.slice(0, 6).map(x => `<i style="background:${ecol(x.e)}" title="${esc(TT(x.e))}"></i>`).join('')}</div>` }).join('')}</div>`;
-    else {
-      const lead0 = (R[0].getDay() + 6) % 7, wd = LL('LMXJVSD', 'MTWTFSS', 'STQQSSD');
-      const cells = [...wd].map(w => `<b>${w}</b>`).join('') + '<span></span>'.repeat(lead0) + days.map(d => { const es = byDay(ymd(d)), t = top(count(es, x => x.e)); return `<span${t.length ? ` style="--pc:${ecol(t[0][0])}" class="on" title="${esc(TT(t[0][0]))} · ${es.length}"` : ''}><em>${d.getDate()}</em>${es.length > 1 ? `<small>${es.length}</small>` : ''}</span>` }).join('');
-      cal = `<div class="ptcal">${cells}</div>`;
-      // en qué días de la semana se repite cada cosa
-      const wk = [1, 2, 3, 4, 5, 6, 0].map(i => { const es = E.filter(x => pd(x.d).getDay() === i), t = top(count(es, x => x.e)); return [i, es.length, t[0]] });
-      if (E.length) cal += `<h4 style="margin-top:16px">${LL('Por día de la semana', 'By day of the week', 'Por dia da semana')}</h4><ul class="ptwk">${wk.map(([i, n, t]) => `<li><span>${cap(WDN(i))}</span>${t ? `<i style="background:${ecol(t[0])}"></i><b>${esc(TT(t[0]))}</b><small>${n} ${n === 1 ? LL('registro', 'entry', 'registro') : LL('registros', 'entries', 'registros')}</small>` : `<small>${LL('sin registros', 'no entries', 'sem registros')}</small>`}</li>`).join('')}</ul>`;
-    }
-
-    // Qué te ayudó
-    const H = helped(C), hb = H.filter(x => x.br.length), hc = H.filter(x => x.cl.length);
-    const help = [];
-    if (H.length) {
-      help.push(H.length === 1 ? LL('Una vez pasaste de algo difícil a algo más llevadero.', 'Once you went from something difficult to something lighter.', 'Uma vez você passou de algo difícil para algo mais leve.') : LL(`${H.length} veces pasaste de algo difícil a algo más llevadero.`, `${H.length} times you went from something difficult to something lighter.`, `${H.length} vezes você passou de algo difícil para algo mais leve.`));
-      if (hb.length) { const tb = top(count(hb.flatMap(x => x.br), x => x.r))[0][0]; help.push(LL(`En ${hb.length} de esas veces respiraste antes, sobre todo con «${brName(tb)}».`, `${hb.length} of those times you did a breathing exercise first, mostly «${brName(tb)}».`, `Em ${hb.length} dessas vezes você respirou antes, sobretudo com «${brName(tb)}».`)) }
-      if (hc.length) help.push(LL(`En ${hc.length} anotaste un momento de claridad entre medio.`, `In ${hc.length} you wrote down a moment of clarity in between.`, `Em ${hc.length} você anotou um momento de clareza no meio.`));
-    }
-    const after = B.map(b => { const v = ts(b.t); return st.checks().filter(c => c.t && ts(c.t) >= v && ts(c.t) - v <= 3 * 36e5).sort((x, y) => ts(x.t) - ts(y.t))[0] }).filter(Boolean);
-    if (after.length) { const g = after.filter(c => !HARD.includes(c.e)).length; help.push(LL(`Después de respirar, ${g} de ${after.length} registros fueron agradables o neutros.`, `After breathing, ${g} of ${after.length} entries were pleasant or neutral.`, `Depois de respirar, ${g} de ${after.length} registros foram agradáveis ou neutros.`)) }
-    const notes = H.filter(x => x.nx.n || x.cl.length).slice(-3).reverse();
-    const helpHTML = help.length ? `<ul class="lst">${help.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${notes.length ? `<p class="ql" style="margin-top:12px">${LL('Lo que escribiste en esos momentos', 'What you wrote in those moments', 'O que você escreveu nesses momentos')}</p><ul class="pthelp">${notes.map(x => `<li><small><b style="color:${evar(x.h.e)}">${esc(TT(x.h.e))}</b> → <b style="color:${evar(x.nx.e)}">${esc(TT(x.nx.e))}</b> · ${esc(dL(pd(x.nx.t), { weekday: 'short', day: 'numeric', month: 'short' }))}</small><p data-user>${esc(x.nx.n || x.cl[0].x)}</p></li>`).join('')}</ul>` : ''}`
-      : `<p class="note" style="margin:0">${LL('Cuando registres una emoción difícil y después otra más llevadera, aquí verás qué hiciste entre medio: si respiraste, si anotaste un momento de claridad y lo que escribiste.', 'When you record a difficult emotion and later a lighter one, here you will see what you did in between: whether you breathed, wrote down a moment of clarity, and what you wrote.', 'Quando você registrar uma emoção difícil e depois outra mais leve, aqui verá o que fez no meio: se respirou, se anotou um momento de clareza e o que escreveu.')}</p>`;
-
-    const words = top(count(C.flatMap(c => c.w || []), x => x)).slice(0, 8).map(([w, n]) => [TT(w), n]);
-    const label = isW ? `${dL(R[0])} ${LL('al', 'to', 'a')} ${dL(R[1])}` : cap(dL(R[0], { month: 'long', year: 'numeric' }));
-    const tab = (k, l) => `<label><input type="radio" name="ptper" value="${k}" ${per === k ? 'checked' : ''}>${l}</label>`;
-    return st.head(LL('Lo que se repite en ti', 'What repeats in you', 'O que se repete em você'), LL('Tus patrones', 'Your patterns', 'Seus padrões'), `<span class="chip">${E.length} ${E.length === 1 ? LL('registro', 'entry', 'registro') : LL('registros', 'entries', 'registros')}</span>`, 'var(--d1)', '#93a3ff', 52) +
-      `<div class="body" style="--col:var(--c1)">
-      <div class="chips ptper" role="radiogroup" aria-label="${esc(LL('Periodo', 'Period', 'Período'))}">${tab('w', LL('Semana', 'Week', 'Semana'))}${tab('m', LL('Mes', 'Month', 'Mês'))}</div>
-      <p class="ptnav"><button class="btn" type="button" id="ptPrev" aria-label="${esc(isW ? LL('Semana anterior', 'Previous week', 'Semana anterior') : LL('Mes anterior', 'Previous month', 'Mês anterior'))}">‹</button><b>${esc(label)}</b><button class="btn" type="button" id="ptNext" ${off ? '' : 'disabled'} aria-label="${esc(isW ? LL('Semana siguiente', 'Next week', 'Próxima semana') : LL('Mes siguiente', 'Next month', 'Próximo mês'))}">›</button></p>
-      <div class="card"><p class="ptlead">${esc(lead)}</p>
-      ${ins.length ? `<ul class="lst">${ins.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-      ${acts.length ? `<p class="note">${LL('Además: ', 'Also: ', 'Além disso: ')}${esc(acts.join(' · '))}.</p>` : ''}
-      ${E.length || !now ? '' : `<p class="note">${LL('Cada vez que uses la rueda de Sentir hoy o anotes un momento de claridad con su emoción, aquí verás qué se repite, en qué días y qué te ayuda.', 'Each time you use the Feel today wheel or note a moment of clarity with its emotion, here you will see what repeats, on which days and what helps you.', 'Cada vez que você usar a roda de Sentir hoje ou anotar um momento de clareza com sua emoção, aqui verá o que se repete, em que dias e o que te ajuda.')}</p><a class="btn fill" href="#hoy" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:8px">${LL('Registrar cómo me siento', 'Record how I feel', 'Registrar como me sinto')}</a>`}</div>
-      <h3>${isW ? LL('Día a día', 'Day by day', 'Dia a dia') : LL('Tu mes', 'Your month', 'Seu mês')}</h3><div class="card">${cal}</div>
-      ${fam.length ? `<h3>${LL('Lo que más sentiste', 'What you felt most', 'O que você mais sentiu')}</h3><div class="card bars">${fam.map(([e, v]) => `<div><span>${esc(TT(e))}</span><i style="width:${v / mx * 100}%;background:${ecol(e)}"></i><em>${v}</em></div>`).join('')}${K.some(m => m.e) ? `<p class="note">${LL('Incluye las emociones de tus momentos de claridad.', 'Includes the emotions of your moments of clarity.', 'Inclui as emoções dos seus momentos de clareza.')}</p>` : ''}</div>` : ''}
-      <h3>${LL('Qué te ayudó', 'What helped you', 'O que te ajudou')}</h3><div class="card">${helpHTML}</div>
-      ${words.length ? `<h3>${LL('Tus palabras', 'Your words', 'Suas palavras')}</h3><div class="card"><div class="chips">${words.map(([w, n]) => `<span class="chip2">${esc(w)} · ${n}</span>`).join('')}</div></div>` : ''}
-      <div class="card"><h4>${LL('¿Buscas algo que escribiste?', 'Looking for something you wrote?', 'Procurando algo que você escreveu?')}</h4><a class="btn" href="#buscar" style="display:inline-flex;align-items:center;text-decoration:none">${LL('Buscar en lo escrito', 'Search what I wrote', 'Buscar no que escrevi')}</a></div>
-      <p class="note">${LL('Este resumen se calcula en tu teléfono con lo que registras en Sentir hoy, Claridad, Respirar y el examen nocturno. Nadie más lo ve.', 'This summary is calculated on your phone from what you record in Feel today, Clarity, Breathe and the nightly examination. No one else sees it.', 'Este resumo é calculado no seu telefone com o que você registra em Sentir hoje, Clareza, Respirar e o exame noturno. Ninguém mais vê.')}</p></div>`;
+  XV.recordatorios = () => {
+    const st = S(), esc = st.esc, r = rget(), h = hora(), app = isApp();
+    const chip = r.on ? LL('Activo · ' + h, 'On · ' + h, 'Ativo · ' + h) : LL('Sin activar', 'Not set', 'Não ativado');
+    const tTit = LL('Registro del día', 'Daily check-in', 'Registro do dia'), tTx = LL('¿Cómo te sientes hoy? Nombra tu emoción en Soy Tejido.', 'How do you feel today? Name your emotion in Soy Tejido.', 'Como você se sente hoje? Nomeie sua emoção no Soy Tejido.');
+    const nTit = LL('Examen nocturno', 'Nightly examination', 'Exame noturno'), nTx = LL('Es hora de tu examen de conciencia en Soy Tejido.', 'Time for your examination of conscience in Soy Tejido.', 'Hora do seu exame de consciência no Soy Tejido.');
+    const how = app
+      ? `<div class="row"><button class="btn fill" type="button" data-rn="on">${r.on && r.via === 'app' ? LL('Cambiar la hora', 'Change the time', 'Mudar o horário') : LL('Activar mi recordatorio', 'Turn on my reminder', 'Ativar meu lembrete')}</button>${r.on && r.via === 'app' ? `<button class="btn" type="button" data-rn="off">${LL('Quitar el aviso', 'Remove the alert', 'Remover o aviso')}</button>` : ''}</div>
+        <p class="note">${LL('Soy Tejido te avisará cada día a esa hora, aunque la app esté cerrada y sin internet. La primera vez, Android te pedirá permiso para mostrar avisos: toca <b>Permitir</b>.', 'Soy Tejido will remind you every day at that time, even when the app is closed and offline. The first time, Android will ask permission to show notifications: tap <b>Allow</b>.', 'O Soy Tejido vai te lembrar todo dia nesse horário, mesmo com o app fechado e sem internet. Na primeira vez, o Android vai pedir permissão para mostrar avisos: toque em <b>Permitir</b>.')}
+        ${LL('Si no aparece el mensaje «Recordatorio activado», descarga la versión más nueva de la app.', 'If the message “Reminder on” does not appear, download the newest version of the app.', 'Se a mensagem «Lembrete ativado» não aparecer, baixe a versão mais nova do app.')}</p>`
+      : `<div class="row"><button class="btn fill" type="button" data-ics="dia" data-t="${esc(tTit)}" data-d="${esc(tTx)}" data-h="hoy">${LL('Añadir a mi calendario', 'Add to my calendar', 'Adicionar ao meu calendário')}</button></div>
+        <p class="note">${LL('Tu teléfono te avisará cada día a esa hora, aunque Soy Tejido esté cerrada y sin internet.', 'Your phone will remind you every day at that time, even when Soy Tejido is closed and offline.', 'Seu celular vai te lembrar todo dia nesse horário, mesmo com o Soy Tejido fechado e sem internet.')}
+        ${isIOS() ? LL('Se abre una ventana con el evento: toca <b>Añadir todo</b>.', 'A window opens with the event: tap <b>Add All</b>.', 'Abre uma janela com o evento: toque em <b>Adicionar tudo</b>.') : LL('Si pregunta con qué abrirlo, elige tu calendario y toca <b>Guardar</b>.', 'If asked what to open it with, choose your calendar and tap <b>Save</b>.', 'Se perguntar com o que abrir, escolha seu calendário e toque em <b>Salvar</b>.')}
+        ${LL('Para cambiar la hora, borra el aviso anterior en el calendario.', 'To change the time, delete the previous alert in the calendar.', 'Para mudar o horário, apague o aviso anterior no calendário.')}</p>`;
+    const why = isIOS()
+      ? LL('En iPhone, una app instalada desde Safari solo puede mostrar avisos que le envíe un servidor por internet. Soy Tejido no tiene servidor y nada de lo tuyo sale de tu teléfono, por eso usa el calendario: avisa siempre, aunque no tengas señal.', 'On iPhone, an app installed from Safari can only show alerts sent to it by a server over the internet. Soy Tejido has no server and nothing of yours leaves your phone, so it uses the calendar: it always reminds you, even without signal.', 'No iPhone, um app instalado pelo Safari só pode mostrar avisos enviados por um servidor pela internet. O Soy Tejido não tem servidor e nada seu sai do seu celular, por isso usa o calendário: ele sempre avisa, mesmo sem sinal.')
+      : app ? LL('La app de Android puede programar el aviso por sí misma, sin servidor y sin internet. Nada de lo que escribes sale de tu teléfono.', 'The Android app can schedule the alert by itself, with no server and no internet. Nothing you write leaves your phone.', 'O app de Android pode programar o aviso sozinho, sem servidor e sem internet. Nada do que você escreve sai do seu celular.')
+        : LL('Desde el navegador, una página no puede avisarte con la app cerrada sin un servidor. Soy Tejido no tiene servidor, por eso usa el calendario. Si usas Android, la app que se descarga como APK sí puede avisarte por sí misma.', 'From the browser, a page cannot alert you while closed without a server. Soy Tejido has no server, so it uses the calendar. On Android, the app downloaded as an APK can alert you by itself.', 'Pelo navegador, uma página não consegue avisar com o app fechado sem um servidor. O Soy Tejido não tem servidor, por isso usa o calendário. No Android, o app baixado como APK consegue avisar sozinho.');
+    return st.head(LL('Para crear el hábito', 'To build the habit', 'Para criar o hábito'), LL('Tu recordatorio diario', 'Your daily reminder', 'Seu lembrete diário'), `<span class="chip">${chip}</span>`, 'var(--d0)', '#c6a2f2', 33) +
+      `<div class="body" style="--col:var(--c0)">
+      <div class="card"><label class="q" for="rt-dia">${LL('¿A qué hora quieres que te recuerde?', 'What time should I remind you?', 'A que horas você quer que eu te lembre?')}</label>
+        <p class="note">${LL('Un minuto al día basta para crear el hábito. Elige un momento tranquilo.', 'One minute a day is enough to build the habit. Pick a calm moment.', 'Um minuto por dia basta para criar o hábito. Escolha um momento tranquilo.')}</p>
+        <input type="time" id="rt-dia" class="rtime" value="${h}"><div class="rhow">${how}</div></div>
+      <details class="card rdet"><summary>${LL('También un aviso para el examen nocturno', 'Also an alert for the nightly examination', 'Também um aviso para o exame noturno')}</summary>
+        <label class="q" for="rt-noche">${LL('Hora', 'Time', 'Horário')}</label><input type="time" id="rt-noche" class="rtime" value="21:30">
+        <div class="row"><button class="btn" type="button" data-ics="noche" data-t="${esc(nTit)}" data-d="${esc(nTx)}" data-h="noche">${LL('Añadir a mi calendario', 'Add to my calendar', 'Adicionar ao meu calendário')}</button></div></details>
+      <details class="card rdet"><summary>${LL('¿Por qué funciona así?', 'Why does it work this way?', 'Por que funciona assim?')}</summary><p class="note">${why}</p></details>
+      </div>`;
   };
-  XV.patrones = XV.semana;
-  const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
-  const onPt = () => /^#(semana|patrones)$/.test(location.hash);
+
   document.addEventListener('click', e => {
-    if (!onPt()) return;
-    if (e.target.id === 'ptPrev') { off++; S().show() }
-    if (e.target.id === 'ptNext' && off) { off--; S().show() }
-  });
-  document.addEventListener('change', e => {
-    if (!onPt() || e.target.name !== 'ptper') return;
-    per = e.target.value; off = 0; try { sessionStorage.setItem('soytejido-per', per) } catch (x) {} S().show();
-  });
-  addEventListener('hashchange', () => { if (!onPt()) off = 0 });
-
-  /* ---------- Buscar en lo escrito (#buscar) ---------- */
-  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const vtext = v => Array.isArray(v) ? v.filter(x => typeof x === 'string').join(', ') : typeof v === 'string' ? v : '';
-  // Reúne todo lo escrito: {src, tit, q, x, d (AAAA-MM-DD o ''), e (emoción o ''), href}
-  function corpus() {
-    const st = S(), D = st.D, out = [];
-    st.checks().forEach(c => out.push({ src: 'hoy', tit: LL('Sentir hoy', 'Feel today', 'Sentir hoje'), x: [(c.w || []).map(TT).join(', '), (c.b || []).map(TT).join(', '), c.n || ''].filter(Boolean).join(' · '), d: (c.t || '').slice(0, 10), hm: (c.t || '').slice(11, 16), e: c.e || '', href: 'hoy' }));
-    (((D.claridad || {}).list) || []).forEach(m => out.push({ src: 'claridad', tit: LL('Momento de claridad', 'Moment of clarity', 'Momento de clareza'), x: m.x || '', d: m.d || '', e: m.e || '', href: 'claridad' }));
-    st.A.forEach(a => {
-      const o = D[a.id]; if (!o || typeof o !== 'object') return;
-      (a.b || []).forEach(b => {
-        if ((b.t === 'q' || b.t === 'pick') && vtext(o[b.k]).trim()) out.push({ src: 'act', tit: a.title, q: b.l, x: vtext(o[b.k]), d: '', e: '', href: a.id });
-        if (b.t === 'rep') (o[b.k] || []).forEach(en => { const x = (b.fields || []).map(f => vtext(en[f.k]).trim()).filter(Boolean).join(' · '); if (x) out.push({ src: 'act', tit: a.title, q: b.l, x, d: b.date && en.d ? en.d : '', e: '', href: a.id }) });
-        if (b.t === 'bin' && (o.frases || []).length) out.push({ src: 'act', tit: a.title, q: LL('Frases por soltar', 'Phrases to let go', 'Frases para soltar'), x: o.frases.join(' · '), d: '', e: '', href: a.id });
-      });
-      if (a.close && o.cierre) out.push({ src: 'act', tit: a.title, q: LL('Cierre', 'Closing', 'Fechamento'), x: vtext(o.cierre), d: '', e: '', href: a.id });
-    });
-    ((D.linea || {}).huellas || []).forEach(h => out.push({ src: 'linea', tit: LL('Mi línea de vida', 'My lifeline', 'Minha linha da vida'), x: [h.que, h.cuando, h.int].filter(Boolean).join(' · '), d: '', e: '', href: 'linea' }));
-    return out.filter(r => r.x || r.e);
-  }
-  let bq = '', be = '', bs = '';
-  function snippet(x, q, esc) {
-    const n = norm(x); let i = q ? n.indexOf(q) : -1;
-    // la coincidencia se busca sin tildes; map[] lleva cada letra normalizada a su posición en el texto original
-    if (i >= 0) { const map = []; let k = 0; for (let j = 0; j < x.length; j++) { const m = norm(x[j]); for (let r = 0; r < m.length; r++) map[k++] = j } map[k] = x.length; const a = map[i], b = map[i + q.length] ?? x.length; const s = Math.max(0, a - 60), t = Math.min(x.length, b + 90); return (s ? '…' : '') + esc(x.slice(s, a)) + '<mark>' + esc(x.slice(a, b)) + '</mark>' + esc(x.slice(b, t)) + (t < x.length ? '…' : '') }
-    return esc(x.length > 150 ? x.slice(0, 150) + '…' : x);
-  }
-  function results() {
-    const st = S(), esc = st.esc, q = norm(bq.trim()), en = be ? norm(be) : '', enT = be ? norm(TT(be)) : '';
-    if (!q && !be && !bs) return `<p class="note">${LL('Escribe una palabra o elige una emoción para ver todo lo que escribiste sobre eso.', 'Type a word or choose an emotion to see everything you wrote about it.', 'Escreva uma palavra ou escolha uma emoção para ver tudo o que você escreveu sobre isso.')}</p>`;
-    let R = corpus().filter(r => {
-      if (bs && r.src !== bs && !(bs === 'act' && r.src === 'linea')) return false;
-      const n = norm(r.x) + ' ' + norm(r.q) + ' ' + norm(r.tit);
-      if (be && r.e !== be && !(n.includes(en) || n.includes(enT))) return false;
-      if (q && !(n.includes(q) || norm(TT(r.e)).includes(q) || norm(r.e).includes(q))) return false;
-      return true;
-    });
-    R.sort((a, b) => (b.d || '').localeCompare(a.d || '') || (b.hm || '').localeCompare(a.hm || ''));
-    const total = R.length; R = R.slice(0, 60);
-    if (!total) return `<p class="note">${LL('No encontré nada con eso. Prueba con otra palabra o quita un filtro.', "I didn't find anything with that. Try another word or remove a filter.", 'Não encontrei nada com isso. Tente outra palavra ou tire um filtro.')}</p>`;
-    return `<p class="note" aria-live="polite">${total === 1 ? LL('1 resultado', '1 result', '1 resultado') : LL(`${total} resultados`, `${total} results`, `${total} resultados`)}${total > 60 ? LL(' (se muestran los 60 más recientes)', ' (showing the 60 most recent)', ' (mostrando os 60 mais recentes)') : ''}</p>
-      <ul class="hist bqres">${R.map(r => `<li><i style="background:${r.e ? ecol(r.e) : 'var(--line)'}"></i><div><small>${esc(r.tit)}${r.d ? ' · ' + esc(dL(pd(r.d), { day: 'numeric', month: 'short', year: 'numeric' })) : ''}${r.e ? ` · <b style="color:${evar(r.e)}">${esc(TT(r.e))}</b>` : ''}</small>${r.q ? `<small class="bqq">${esc(r.q)}</small>` : ''}<p data-user>${r.x ? snippet(r.x, q, esc) : ''}</p><a href="#${esc(r.href)}">${LL('Abrir', 'Open', 'Abrir')} ›</a></div></li>`).join('')}</ul>`;
-  }
-  XV.buscar = () => {
-    const st = S(), esc = st.esc;
-    const SRC = [['', LL('Todo', 'Everything', 'Tudo')], ['hoy', LL('Sentir hoy', 'Feel today', 'Sentir hoje')], ['claridad', LL('Claridad', 'Clarity', 'Clareza')], ['act', LL('Ejercicios', 'Exercises', 'Exercícios')]];
-    return st.head(LL('Tu bitácora', 'Your journal', 'Sua bitácora'), LL('Buscar en lo escrito', 'Search what I wrote', 'Buscar no que escrevi'), `<span class="chip">${LL('Solo en tu teléfono', 'Only on your phone', 'Só no seu telefone')}</span>`, 'var(--d1)', '#93a3ff', 71) +
-      `<div class="body" style="--col:var(--c1)"><div class="card">
-      <label class="q" for="bqx">${LL('¿Qué quieres encontrar?', 'What do you want to find?', 'O que você quer encontrar?')}</label>
-      <input type="text" id="bqx" role="searchbox" enterkeyhint="search" autocomplete="off" placeholder="${esc(LL('Una palabra, un nombre, un lugar…', 'A word, a name, a place…', 'Uma palavra, um nome, um lugar…'))}" value="${esc(bq)}">
-      <p class="ql">${LL('Por emoción', 'By emotion', 'Por emoção')}</p>
-      <div class="chips clsm" id="bqe">${st.EMO.map((e, i) => `<label style="--col:var(--e${i})"><input type="checkbox" name="bqe" value="${esc(e[0])}" ${be === e[0] ? 'checked' : ''}><i style="background:${e[1]}"></i>${esc(TT(e[0]))}</label>`).join('')}</div>
-      <p class="ql">${LL('Dónde', 'Where', 'Onde')}</p>
-      <div class="chips clsm" role="radiogroup">${SRC.map(([k, l]) => `<label><input type="radio" name="bqs" value="${k}" ${bs === k ? 'checked' : ''}>${l}</label>`).join('')}</div>
-      </div><div class="card" id="bqres">${results()}</div></div>`;
-  };
-  const onB = () => location.hash === '#buscar';
-  const redraw = () => { const r = document.getElementById('bqres'); if (r) r.innerHTML = results() };
-  let tm;
-  document.addEventListener('input', e => { if (onB() && e.target.id === 'bqx') { bq = e.target.value; clearTimeout(tm); tm = setTimeout(redraw, 160) } });
-  document.addEventListener('change', e => {
-    if (!onB()) return; const t = e.target;
-    if (t.name === 'bqe') { document.querySelectorAll('input[name=bqe]').forEach(i => { if (i !== t) i.checked = false }); be = t.checked ? t.value : ''; redraw() }
-    if (t.name === 'bqs') { bs = t.value; redraw() }
-  });
-  document.addEventListener('keydown', e => { if (onB() && e.target.id === 'bqx' && e.key === 'Enter') { e.preventDefault(); e.target.blur() } });
-  document.addEventListener('st:view', e => {
-    if (e.detail === 'buscar') { const x = document.getElementById('bqx'); if (x && !bq && !matchMedia('(max-width:899px)').matches) x.focus() }
-    // accesos a la búsqueda desde Sentir hoy y Claridad, junto a la lista de lo escrito
-    if (e.detail === 'hoy' || e.detail === 'claridad') {
-      const m = document.getElementById('main'); if (!m || m.querySelector('.bqlink')) return;
-      const h = [...m.querySelectorAll('h3')].pop(); if (!h || !S().checks().length && e.detail === 'hoy') return;
-      if (e.detail === 'claridad' && !(((S().D.claridad || {}).list) || []).length) return;
-      const a = document.createElement('a'); a.className = 'bqlink'; a.href = '#buscar'; a.textContent = LL('Buscar', 'Search', 'Buscar');
-      a.setAttribute('aria-label', LL('Buscar en lo escrito', 'Search what I wrote', 'Buscar no que escrevi'));
-      h.appendChild(a);
+    const c = e.target.closest('[data-ics="dia"]');
+    if (c && $('rt-dia')) { rset({ on: true, h: $('rt-dia').value || '21:00', via: 'cal' }); setTimeout(() => { if (location.hash === '#recordatorios') S().show() }, 1500); return }
+    const b = e.target.closest('[data-rn]'); if (!b) return;
+    const enc = encodeURIComponent, pkg = '#Intent;scheme=soytejido;package=io.github.soytejido.twa;end';
+    if (b.dataset.rn === 'off') {
+      rset({ on: false });
+      location.href = 'intent://quitar?ok=' + enc(LL('Aviso quitado', 'Alert removed', 'Aviso removido')) + pkg;
+    } else {
+      const h = ($('rt-dia') && $('rt-dia').value) || hora(), [hh, mm] = h.split(':');
+      rset({ on: true, h, via: 'app' });
+      location.href = 'intent://recordar?h=' + (+hh) + '&m=' + (+mm) +
+        '&t=' + enc(LL('¿Cómo te sientes hoy?', 'How do you feel today?', 'Como você se sente hoje?')) +
+        '&b=' + enc(LL('Tómate un minuto para nombrar tu emoción.', 'Take a minute to name your emotion.', 'Tire um minuto para nomear sua emoção.')) +
+        '&c=' + enc(LL('Recordatorio diario', 'Daily reminder', 'Lembrete diário')) +
+        '&ok=' + enc(LL('Recordatorio activado a las ', 'Reminder on at ', 'Lembrete ativado às ') + h) +
+        '&no=' + enc(LL('Sin permiso para avisos. Puedes darlo en los ajustes del teléfono.', 'No permission for alerts. You can grant it in your phone settings.', 'Sem permissão para avisos. Você pode concedê-la nos ajustes do celular.')) + pkg;
     }
+    try { window.XT.gc('recordatorio-app-' + b.dataset.rn, 'Recordatorio en la app') } catch (err) {}
+    setTimeout(() => { if (location.hash === '#recordatorios') S().show() }, 1200);
   });
 
-  /* Estilos propios de esta parte */
-  const css = document.createElement('style');
-  css.textContent = `.ptper{margin-top:14px}
-.ptnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0}
-.ptnav b{font:600 17px/1.3 Gelasio,Georgia,serif;text-align:center}
-.ptnav .btn{min-width:48px;font-size:22px;padding:0 12px}
-.ptnav .btn[disabled]{opacity:.35}
-.ptlead{font:600 21px/1.3 Gelasio,Georgia,serif;margin:0 0 4px}
-.ptcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
-.ptcal b{font-size:11px;color:var(--soft);font-weight:700}
-.ptcal span{position:relative;display:block;aspect-ratio:1;border-radius:50%;font-size:13px;line-height:1;color:var(--soft)}
-.ptcal span em{font-style:normal;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.ptcal span.on{background:var(--pc);color:#fff;font-weight:700}
-.ptcal span.on em{text-shadow:0 0 3px rgba(0,0,0,.45)}
-.ptcal small{position:absolute;right:-2px;top:-3px;min-width:15px;height:15px;border-radius:8px;background:var(--card);color:var(--ink);font-size:10px;line-height:15px;box-shadow:0 0 0 1px var(--line)}
-.ptwk{list-style:none;padding:0;margin:4px 0 0}
-.ptwk li{display:block;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
-.ptwk li:first-child{border-top:0}
-.ptwk span{display:inline-block;min-width:6.6em;color:var(--soft)}
-.ptwk i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:0}
-.ptwk small{color:var(--soft);margin-left:6px}
-.pthelp{list-style:none;padding:0;margin:6px 0 0}
-.pthelp li{display:block;padding:10px 0;border-top:1px solid var(--line)}
-.pthelp li:first-child{border-top:0}
-.pthelp p{margin:4px 0 0;font-style:italic}
-.bqres li>div>small{display:block}
-.bqres .bqq{margin-top:2px;font-style:italic}
-.bqres p{margin:4px 0 2px;overflow-wrap:anywhere}
-.bqres a{font-weight:700;color:var(--ink);display:inline-block;min-height:32px;line-height:32px}
-.bqres mark{background:color-mix(in srgb,#f0c24a 55%,transparent);color:inherit;border-radius:3px;padding:0 1px}
-#bqx{width:100%;margin-top:6px}
-.bqlink{float:right;font:700 14px/1 'Nunito Sans',system-ui,sans-serif;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:16px;padding:8px 12px;margin-top:-4px}
-body.paged .ptcal{break-inside:avoid}`;
-  document.head.appendChild(css);
+  /* ---------- 2. Primeros 3 días guiados ---------- */
+  const PK = 'soytejido-primeros';
+  const pget = () => jget(PK, null), pset = v => jset(PK, v);
+  const T = {
+    hoy: [LL('Registra cómo te sientes', 'Record how you feel', 'Registre como você se sente'), '#hoy', LL('nombraste tu emoción', 'you named your emotion', 'você nomeou sua emoção')],
+    resp: [LL('Respira un minuto', 'Breathe for a minute', 'Respire um minuto'), '#respirar', LL('respiraste con calma', 'you breathed calmly', 'você respirou com calma')],
+    rec: [LL('Elige tu recordatorio diario', 'Choose your daily reminder', 'Escolha seu lembrete diário'), '#recordatorios', LL('elegiste tu recordatorio', 'you chose your reminder', 'você escolheu seu lembrete')],
+    clar: [LL('Anota un momento de claridad', 'Write down a moment of clarity', 'Anote um momento de clareza'), '#claridad', LL('anotaste un momento de claridad', 'you wrote down a moment of clarity', 'você anotou um momento de clareza')],
+    noche: [LL('Haz el examen nocturno', 'Do the nightly examination', 'Faça o exame noturno'), '#noche', LL('hiciste tu examen nocturno', 'you did your nightly examination', 'você fez seu exame noturno')],
+    ejer: [LL('Haz un ejercicio de la bitácora', 'Do an exercise from the journal', 'Faça um exercício da bitácora'), '', LL('hiciste un ejercicio', 'you did an exercise', 'você fez um exercício')],
+    sem: [LL('Mira tu semana', 'Look at your week', 'Veja sua semana'), '#semana', LL('miraste tu semana', 'you looked at your week', 'você viu sua semana')]
+  };
+  const DAYS = [
+    { k: ['hoy', 'resp', 'rec'], n: LL('Nombrar', 'Naming', 'Nomear'), d: LL('Hoy empiezas por lo más simple: ponerle nombre a lo que sientes.', 'Today you start with the simplest thing: putting a name to what you feel.', 'Hoje você começa pelo mais simples: dar nome ao que sente.') },
+    { k: ['hoy', 'clar', 'noche'], n: LL('Mirar', 'Looking', 'Olhar'), d: LL('Hoy miras un poco más adentro.', 'Today you look a little further inside.', 'Hoje você olha um pouco mais para dentro.') },
+    { k: ['hoy', 'ejer', 'sem'], n: LL('Tejer', 'Weaving', 'Tecer'), d: LL('Hoy das tu primer paso en la bitácora.', 'Today you take your first step in the journal.', 'Hoje você dá seu primeiro passo na bitácora.') }];
+  let ev = jget('soytejido-primeros-ev', {}); // marcas de hoy que no quedan en los datos: respirar y ver la semana
+  const mark = k => { ev[k] = today(); jset('soytejido-primeros-ev', ev) };
+  const isDone = (k, day, p) => {
+    const st = S(), D = st.D;
+    if (k === 'hoy') return st.checks().some(c => (c.t || '').startsWith(day));
+    if (k === 'resp' || k === 'sem') return ev[k] === day;
+    if (k === 'rec') return !!rget().on;
+    if (k === 'clar') return ((D.claridad || {}).list || []).some(m => (m.t || '').startsWith(day));
+    if (k === 'noche') return ((D.examen || {}).noches || []).some(n => n.d === day);
+    if (k === 'ejer') return st.doneN > (p.base || 0);
+    return false;
+  };
+  let toastQ = null;
+  // Avanza el día y anota los logros. Devuelve el estado o null si la guía no aplica.
+  function step() {
+    const st = S(); if (!st) return null;
+    let p = pget(), t = today();
+    if (!p) { // solo para quien empieza: con más de un día de uso ya conoce la app
+      p = st.activeDays().size > 1 ? { skip: 1 } : { cur: 1, at: { 1: t }, ok: { 1: [] } };
+      pset(p);
+    }
+    if (p.skip || p.fin) return null;
+    if (p.at[p.cur] < t) { // nuevo día en el calendario
+      if (!p.ok[p.cur].length) p.at[p.cur] = t; // si no hizo nada, el mismo día espera sin reproches
+      else if (p.cur < 3) { p.cur++; p.at[p.cur] = t; p.ok[p.cur] = []; if (p.cur === 3) p.base = st.doneN }
+      else { p.fin = 1; pset(p); return null }
+    }
+    const day = DAYS[p.cur - 1], got = [];
+    day.k.forEach(k => { if (!p.ok[p.cur].includes(k) && isDone(k, p.at[p.cur], p)) { p.ok[p.cur].push(k); got.push(k) } });
+    pset(p);
+    if (got.length) {
+      const all = p.ok[p.cur].length === day.k.length;
+      const msg = all ? (p.cur === 3 ? LL('Tus primeros 3 días están tejidos', 'Your first 3 days are woven', 'Seus 3 primeiros dias estão tecidos') : LL('Día ' + p.cur + ' completo. Mañana sigue el día ' + (p.cur + 1), 'Day ' + p.cur + ' complete. Day ' + (p.cur + 1) + ' comes tomorrow', 'Dia ' + p.cur + ' completo. Amanhã vem o dia ' + (p.cur + 1)))
+        : LL('Día ', 'Day ', 'Dia ') + p.cur + ': ' + T[got[0]][2];
+      clearTimeout(toastQ); toastQ = setTimeout(() => { st.toast(msg, '#f0c24a'); st.buzz(all ? [20, 40, 20, 40, 60] : [15, 30, 15]) }, 2700); // después del «Guardado» de la app
+      if (all) try { window.XT.gc('primeros-dia-' + p.cur, 'Completó el día ' + p.cur + ' de los primeros 3') } catch (e) {}
+    }
+    return p;
+  }
+  function card(p) {
+    const st = S(), esc = st.esc, day = DAYS[p.cur - 1], ok = p.ok[p.cur], all = ok.length === day.k.length;
+    const href = k => k === 'ejer' ? '#' + ((st.A.find(a => !st.done(a)) || st.A[0]).id) : T[k][1];
+    const dots = [1, 2, 3].map(i => `<i class="${i < p.cur || (i === p.cur && all) ? 'on' : i === p.cur ? 'now' : ''}"></i>`).join('');
+    const title = all ? (p.cur === 3 ? LL('Tus primeros 3 días están tejidos', 'Your first 3 days are woven', 'Seus 3 primeiros dias estão tecidos') : LL('Día ' + p.cur + ' completo', 'Day ' + p.cur + ' complete', 'Dia ' + p.cur + ' completo'))
+      : LL('Día ' + p.cur + ' de 3', 'Day ' + p.cur + ' of 3', 'Dia ' + p.cur + ' de 3') + ' · ' + day.n;
+    const sub = all ? (p.cur === 3 ? LL('El hábito ya empezó. Vuelve mañana a nombrar lo que sientes.', 'The habit has begun. Come back tomorrow to name what you feel.', 'O hábito já começou. Volte amanhã para nomear o que sente.') : LL('Mañana: ', 'Tomorrow: ', 'Amanhã: ') + DAYS[p.cur].n.toLowerCase() + '. ' + DAYS[p.cur].d) : day.d;
+    return `<section class="p3${all ? ' all' : ''}" aria-label="${esc(LL('Tus primeros 3 días', 'Your first 3 days', 'Seus 3 primeiros dias'))}">
+      <div class="p3h"><span class="p3d" aria-hidden="true">${dots}</span><b>${esc(title)}</b><button type="button" class="p3x" data-p3x aria-label="${esc(LL('Ocultar la guía de los primeros días', 'Hide the first days guide', 'Ocultar o guia dos primeiros dias'))}">×</button></div>
+      <p>${esc(sub)}</p>
+      <ul>${day.k.map(k => { const d = ok.includes(k); return `<li class="${d ? 'ok' : ''}"><a href="${href(k)}"><i aria-hidden="true"></i><span>${esc(T[k][0])}</span><span class="sr">${d ? LL(' (hecho)', ' (done)', ' (feito)') : ''}</span></a></li>` }).join('')}</ul></section>`;
+  }
 
-  // en Más herramientas: patrones primero, búsqueda después
-  const XH = window.XHOME, i = XH.findIndex(x => x[0] === 'semana');
-  if (i >= 0) XH.splice(i, 1);
-  XH.unshift(['semana', LL('Tus patrones', 'Your patterns', 'Seus padrões'), 'var(--c1)'], ['buscar', LL('Buscar en lo escrito', 'Search what I wrote', 'Buscar no que escrevi'), 'var(--c1)']);
+  document.addEventListener('st:breath', e => { if (e.detail && e.detail.done) { mark('resp'); step() } });
+  document.addEventListener('st:view', e => {
+    if (e.detail === 'semana') mark('sem');
+    const p = step();
+    if (e.detail !== 'inicio') return;
+    const r = rget(), h = document.querySelector('#main .homeg');
+    // Hora del recordatorio pasada y sin registro hoy: el botón principal lo dice con suavidad
+    if (h && r.on && hora() <= new Date().toTimeString().slice(0, 5) && !S().checks().some(c => (c.t || '').startsWith(today()))) {
+      const sm = h.querySelector('.hmain small'); if (sm) sm.textContent = LL('Ya es tu hora: nombra tu emoción', 'It\'s your time: name your emotion', 'Chegou sua hora: nomeie sua emoção');
+    }
+    if (!h || !p || p.hide || h.querySelector('.p3')) return;
+    h.querySelector('.hmain').insertAdjacentHTML('afterend', card(p));
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-p3x]')) return;
+    const p = pget(); if (p) { p.hide = 1; pset(p) }
+    const s = e.target.closest('.p3'); if (s) s.remove();
+    S().toast(LL('Listo. Puedes verla otra vez en Ajustes.', 'Done. You can see it again in Settings.', 'Pronto. Você pode vê-lo de novo nos Ajustes.'));
+  });
+  // Ajustes: volver a mostrar la guía si la ocultó
+  document.addEventListener('st:ready', () => {
+    const btn = $('setOnb'); if (!btn) return;
+    const b = document.createElement('button'); b.className = 'xb'; b.type = 'button'; b.id = 'setP3';
+    b.textContent = LL('Ver la guía de los primeros días', 'See the first days guide', 'Ver o guia dos primeiros dias');
+    b.addEventListener('click', () => {
+      const p = pget(); let t = today();
+      pset(p && !p.skip && !p.fin ? Object.assign(p, { hide: 0 }) : { cur: 1, at: { 1: t }, ok: { 1: [] } });
+      const sh = $('sheet'); if (sh) sh.hidden = true; location.hash = 'inicio'; S().show();
+    });
+    btn.insertAdjacentElement('afterend', b);
+  });
+
+  /* ---------- Estilos ---------- */
+  const css = `.p3{background:var(--card);border-radius:18px;padding:14px 16px 10px;margin:12px 0;box-shadow:0 1px 0 rgba(0,0,0,.04),0 6px 18px -12px rgba(34,26,61,.35);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.p3h{display:flex;align-items:center;gap:10px}.p3h b{flex:1;font:600 1.02rem Gelasio,serif;color:var(--ink)}
+.p3d{display:inline-flex;gap:4px}.p3d i{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--ink) 15%,transparent)}.p3d i.now{background:transparent;box-shadow:inset 0 0 0 2px #c6a2f2}.p3d i.on{background:#c6a2f2}
+.p3x{background:none;border:0;color:var(--mut,#777);font-size:1.3rem;line-height:1;padding:4px 6px;cursor:pointer;border-radius:8px}
+.p3>p{margin:6px 0 8px;font-size:.92rem;color:var(--mut,#666)}
+.p3 ul{list-style:none;margin:0;padding:0}.p3 li a{display:flex;align-items:center;gap:10px;padding:8px 0;color:var(--ink);text-decoration:none;border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent);min-height:28px}
+.p3 li a i{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink) 25%,transparent)}
+.p3 li.ok a{color:var(--mut,#777)}.p3 li.ok a span:first-of-type{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.p3 li.ok a i{background:#c6a2f2;box-shadow:none;position:relative}.p3 li.ok a i::after{content:"";position:absolute;left:7px;top:3.5px;width:4px;height:9px;border:solid #221a3d;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.p3.all{border-color:#c6a2f2}.p3 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rtime{font:600 1.5rem 'Nunito Sans',system-ui,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:12px;padding:8px 14px;margin:6px 0 4px;min-height:48px}
+.rhow .row{margin-top:10px}.rhow .note{margin-top:10px}
+.rdet summary{cursor:pointer;font-weight:600}.rdet[open] summary{margin-bottom:8px}`;
+  const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
+
+  window.XREC = { rget, isApp, step };
 })();
