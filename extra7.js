@@ -10,6 +10,105 @@
   const on = () => mq.matches && get('soytejido-paginas') !== '0' && !document.body.classList.contains('night') && !document.body.classList.contains('soltar'); // la noche guiada ya va una pregunta a la vez
   let box, ind, lbl, sr, bar, prev, next, typing = false, page = 0, total = 1;
 
+  /* Deslizar firme: una página por gesto, sin seguir de largo por inercia.
+     El navegador solo deja bajar/subir (touch-action: pan-y); el paso de lado lo lleva este código. */
+  const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function glide(el, x, ms) {
+    cancelAnimationFrame(el._pgA); el._pgBusy = true;
+    const x0 = el.scrollLeft, d = x - x0, t0 = performance.now();
+    if (calm() || Math.abs(d) < 1) { el.scrollLeft = x; el._pgBusy = false; el.dispatchEvent(new Event('pgsettle')); return }
+    const step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.scrollLeft = x0 + d * e; if (k < 1) el._pgA = requestAnimationFrame(step); else { el._pgBusy = false; el.dispatchEvent(new Event('pgsettle')) } };
+    el._pgA = requestAnimationFrame(step);
+  }
+  function swiper(el, active, block) {
+    let sx = 0, sy = 0, sl = 0, t0 = 0, p0 = 0, axis = null, on = false, lx = 0, lt = 0, vx = 0;
+    const w = () => el.clientWidth || innerWidth;
+    const last = () => Math.max(0, Math.round(el.scrollWidth / w()) - 1);
+    // un elemento de dentro que se desplaza de lado por sí mismo conserva su gesto
+    const ownX = t => { for (let n = t; n && n !== el; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 2) { const o = getComputedStyle(n).overflowX; if (o === 'auto' || o === 'scroll') return true } } return false };
+    el.addEventListener('touchstart', e => {
+      on = false; if (!active() || e.touches.length > 1) return;
+      const t = e.target; if ((block && t.closest(block)) || ownX(t)) return;
+      if (t.matches('textarea,input,select') && document.activeElement === t) return;
+      on = true; axis = null; sx = lx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = lt = performance.now(); vx = 0;
+      cancelAnimationFrame(el._pgA); el._pgBusy = true; sl = el.scrollLeft; p0 = Math.round(sl / w());
+    }, { passive: true });
+    el.addEventListener('touchmove', e => {
+      if (!on) return;
+      const x = e.touches[0].clientX, y = e.touches[0].clientY, dx = x - sx, dy = y - sy;
+      if (axis === null) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (axis === 'y') { on = false; el._pgBusy = false; glide(el, p0 * w(), 160); return } }
+      if (e.cancelable) e.preventDefault();
+      const now = performance.now(); if (now > lt) { vx = .7 * vx + .3 * ((x - lx) / (now - lt)); lx = x; lt = now }
+      const ww = w(), f = dx / (innerWidth || ww) * ww; let tx = sl - f;
+      // como mucho una página hacia cada lado; en los extremos, un poco de resistencia
+      const lo = Math.max(0, (p0 - 1) * ww), hi = Math.min(last() * ww, (p0 + 1) * ww);
+      if (tx < lo) tx = lo - (lo - tx) * .25; if (tx > hi) tx = hi + (tx - hi) * .25;
+      el.scrollLeft = Math.max(0, Math.min(last() * ww, tx));
+    }, { passive: false });
+    const end = cancel => {
+      if (!on) return; on = false;
+      const ww = w(); let p = p0;
+      if (!cancel && axis === 'x') { const dx = lx - sx, frac = dx / (innerWidth || ww), va = dx / Math.max(1, lt - t0); if (Math.abs(va) > Math.abs(vx)) vx = va; if (frac < -.18 || (vx < -.35 && dx < -24)) p = p0 + 1; else if (frac > .18 || (vx > .35 && dx > 24)) p = p0 - 1 }
+      p = Math.max(0, Math.min(last(), p));
+      glide(el, p * ww, 240);
+    };
+    el.addEventListener('touchend', () => end(false), { passive: true });
+    el.addEventListener('touchcancel', () => end(true), { passive: true });
+  }
+
+  /* Sin cortes: si una tarjeta, botón o casilla queda partida entre dos páginas o se sale por abajo,
+     se pasa entera a la página siguiente. Se mide en el propio teléfono, con su letra y su tamaño. */
+  const BOXY = 'p,div,section,article,aside,details,ul,ol,form,fieldset';
+  const boxy = n => { const cs = getComputedStyle(n); return cs.borderTopWidth !== '0px' || cs.borderLeftWidth !== '0px' || !/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(cs.backgroundColor) };
+  const ATOM = 'button,a,input,select,textarea,label,li,img,svg,canvas,details>summary,blockquote,.stat,.orb,.breath,.et,.it,.apc,.q,.ql,.row,h3,h4,figure,table,tr,.card';
+  const BLOCKY = /^(block|flex|grid|list-item|table|flow-root)$/;
+  function cuts(el) {
+    if (!el || !el.isConnected) return;
+    el.querySelectorAll('[data-pgbrk]').forEach(n => { n.style.breakBefore = n.style.webkitColumnBreakBefore = n.style.maxHeight = n.style.overflowY = ''; n.removeAttribute('data-pgbrk') });
+    const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+    // la portada (bienvenida) en teléfonos bajos o con letra grande: se compacta por pasos hasta que cabe entera
+    const hero = el.querySelector('#hero');
+    if (hero && !hero.hidden) { hero.classList.remove('hfit1', 'hfit2', 'hfit3', 'hfit4', 'hfit5'); for (let k = 1; k <= 5 && hero.scrollHeight > H + 1; k++) hero.classList.add('hfit' + k) }
+    const tried = new Set(), skip = new Set();
+    for (let pass = 0; pass < 40; pass++) {
+      const br = el.getBoundingClientRect(), sc = br.width / W || 1, sl = el.scrollLeft, cw = W * sc, top = br.top, bot = br.bottom;
+      const col = r => Math.floor((r.left - br.left + sl * sc + 1) / cw);
+      let hit = null;
+      for (const n of el.querySelectorAll(ATOM + ',' + BOXY)) {
+        if (skip.has(n)) continue;
+        if (n.closest('details:not([open]) > :not(summary)') || (n.checkVisibility && !n.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true }))) continue;
+        const rs = [...n.getClientRects()].filter(r => r.width > 1 && r.height > 1); if (!rs.length) continue;
+        const atom = n.matches(ATOM), many = rs.length > 1 && new Set(rs.map(col)).size > 1;
+        let bad = false;
+        if (atom) {
+          // se sale por abajo o por arriba, o queda a caballo entre dos páginas
+          bad = rs.some(r => r.bottom > bot + 1 || r.top < top - 1 || (r.width < cw && col(r) !== Math.floor((r.right - br.left + sl * sc - 1) / cw)));
+          // partido en dos páginas (los textos largos sí pueden seguir en la siguiente, línea por línea)
+          if (!bad && many) bad = /^(BLOCKQUOTE|LI)$/.test(n.tagName) ? boxy(n) : (!/^(A|LABEL|H3|H4)$/.test(n.tagName) || getComputedStyle(n).display !== 'inline');
+        } else if (many) bad = boxy(n);
+        if (bad) { hit = n; break }
+      }
+      if (!hit) return;
+      // subir hasta la caja de bloque más grande que todavía cabe entera en una página
+      let pick = null;
+      for (let n = hit; n && n !== el; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (!BLOCKY.test(cs.display) || cs.position === 'absolute' || cs.position === 'fixed') continue;
+        if (n.scrollHeight > H - 4) break;
+        if (n.parentElement && n.parentElement !== el && /flex|grid/.test(getComputedStyle(n.parentElement).display)) continue;
+        pick = n;
+      }
+      if (!pick || tried.has(pick)) {
+        // más alto que una página: el texto pasa línea por línea; si es de una sola pieza, se le pone tope y se desplaza por dentro
+        if (hit.matches('img,svg,canvas,textarea,table,figure,.orb,.breath') && hit.getBoundingClientRect().height / sc > H) { hit.style.maxHeight = (H - 8) + 'px'; hit.style.overflowY = 'auto'; hit.setAttribute('data-pgbrk', '') }
+        skip.add(hit); continue;
+      }
+      tried.add(pick); pick.style.breakBefore = 'column'; pick.style.webkitColumnBreakBefore = 'always'; pick.setAttribute('data-pgbrk', '');
+    }
+  }
+  let ct = null, fixedAt = 0;
+  const fixCuts = () => { clearTimeout(ct); ct = setTimeout(() => { fixedAt = performance.now(); if (box && document.body.classList.contains('paged') && !typing) { const x = box.scrollLeft, p = Math.round(x / W()); cuts(box); box.scrollLeft = p * W(); upd(); fixedAt = performance.now() } }, 60) };
+
   function build() {
     const hero = document.getElementById('hero'), wrap = document.querySelector('.wrap');
     if (!hero || !wrap || box) return;
@@ -22,11 +121,13 @@
     prev.onclick = () => go(page - 1); next.onclick = () => go(page + 1);
     box.addEventListener('click', e => { if (e.target.closest('[data-pgnext]')) { e.preventDefault(); go(page + 1) } });
     let t = null;
-    box.addEventListener('scroll', () => { upd(); clearTimeout(t); t = setTimeout(snap, 110) }, { passive: true });
+    box.addEventListener('scroll', () => { upd(); clearTimeout(t); if (!box._pgBusy) t = setTimeout(snap, 140) }, { passive: true });
+    swiper(box, () => document.body.classList.contains('paged'), 'input[type=range],.wheel,.pgind');
+    box.addEventListener('toggle', fixCuts, true); box.addEventListener('load', fixCuts, true);
     box.addEventListener('focusin', e => { if (e.target.matches('textarea,input[type=text],input[type=date],select,input:not([type])')) typing = true });
     box.addEventListener('focusout', () => { typing = false; setTimeout(() => { if (!typing) size() }, 250) });
     // si el contenido cambia (abrir un apartado, añadir una entrada), recalcular las páginas
-    if (window.ResizeObserver) { const ro = new ResizeObserver(() => upd()); ro.observe(document.getElementById('main')); const ix = document.getElementById('idx'); if (ix) ro.observe(ix) }
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { upd(); if (performance.now() - fixedAt > 400) fixCuts() }); ro.observe(document.getElementById('main')); const ix = document.getElementById('idx'); if (ix) ro.observe(ix) }
     addEventListener('keydown', e => { if (!document.body.classList.contains('paged') || typing || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') go(page + 1); else if (e.key === 'ArrowLeft') go(page - 1) });
   }
   const W = () => box.clientWidth || innerWidth;
@@ -44,7 +145,7 @@
     document.documentElement.style.setProperty('--pgw', box.clientWidth + 'px');
     document.documentElement.style.setProperty('--pgbot', (bh + 34) / z + 'px');
     document.documentElement.style.setProperty('--pgh', Math.max(260, vh - th - bh - 34) / z + 'px');
-    upd();
+    upd(); fixCuts();
   }
   function upd() {
     if (!box) return;
@@ -55,8 +156,8 @@
     prev.disabled = page === 0; next.disabled = page >= total - 1;
     ind.hidden = total < 2;
   }
-  function snap() { if (!box || typing) return; const w = W(), p = Math.round(box.scrollLeft / w); if (Math.abs(box.scrollLeft - p * w) > 2) box.scrollTo({ left: p * w, behavior: 'smooth' }) }
-  function go(p) { if (!box) return; p = Math.max(0, Math.min(total - 1, p)); box.scrollTo({ left: p * W(), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }) }
+  function snap() { if (!box || typing || box._pgBusy) return; const w = W(), p = Math.round(box.scrollLeft / w); if (Math.abs(box.scrollLeft - p * w) > 2) glide(box, p * w, 200) }
+  function go(p) { if (!box) return; p = Math.max(0, Math.min(total - 1, p)); glide(box, p * W(), 280) }
   function apply() {
     const p = on();
     document.body.classList.toggle('paged', p);
@@ -85,10 +186,16 @@
     if (!lab) { lab = document.createElement('p'); lab.className = 'shpg'; sh.appendChild(lab) }
     const u = () => { const w = pn.clientWidth || 1, n = Math.max(1, Math.round(pn.scrollWidth / w)), k = Math.min(n - 1, Math.round(pn.scrollLeft / w)); lab.textContent = n > 1 ? `${k + 1} / ${n}  ·  ${LL('desliza', 'swipe')} ←` : ''; lab.hidden = n < 2 };
     let t = null, ty = false;
-    pn.addEventListener('scroll', () => { u(); clearTimeout(t); t = setTimeout(() => { if (ty || !document.body.classList.contains('paged')) return; const w = pn.clientWidth, k = Math.round(pn.scrollLeft / w); if (Math.abs(pn.scrollLeft - k * w) > 2) pn.scrollTo({ left: k * w, behavior: 'smooth' }) }, 110) }, { passive: true });
+    pn.addEventListener('scroll', () => { u(); clearTimeout(t); t = setTimeout(() => { if (ty || pn._pgBusy || !document.body.classList.contains('paged')) return; const w = pn.clientWidth, k = Math.round(pn.scrollLeft / w); if (Math.abs(pn.scrollLeft - k * w) > 2) glide(pn, k * w, 200) }, 140) }, { passive: true });
+    swiper(pn, () => document.body.classList.contains('paged') && !sh.hidden, 'input[type=range]');
+    pn.addEventListener('toggle', () => setTimeout(() => { sfix() }, 0), true);
+    // alto de la hoja medido en pantalla (con «tamaño de letra» el vh de CSS crece con el zoom y la hoja se salía por arriba)
+    const sh86 = () => { if (!document.body.classList.contains('paged')) { pn.style.height = ''; return } const z = parseFloat(document.documentElement.style.zoom) || 1, vh = window.visualViewport ? visualViewport.height : innerHeight; pn.style.height = Math.round(vh * .86 / z) + 'px' };
+    let sct = null; const sfix = () => { sh86(); clearTimeout(sct); sct = setTimeout(() => { if (!sh.hidden && document.body.classList.contains('paged')) { sh86(); cuts(pn); u() } }, 80) };
+    addEventListener('resize', () => { if (!sh.hidden) sfix() });
     pn.addEventListener('focusin', e => { if (e.target.matches('input,textarea,select')) ty = true });
     pn.addEventListener('focusout', () => { ty = false });
-    new MutationObserver(() => { if (!sh.hidden) { pn.scrollLeft = 0; requestAnimationFrame(u) } }).observe(sh, { attributes: true, attributeFilter: ['hidden'] });
+    new MutationObserver(() => { if (!sh.hidden) { pn.scrollLeft = 0; requestAnimationFrame(u); sfix() } }).observe(sh, { attributes: true, attributeFilter: ['hidden'] });
     if (window.ResizeObserver) new ResizeObserver(u).observe(pn);
   }
   document.addEventListener('st:ready', sheetPager);
