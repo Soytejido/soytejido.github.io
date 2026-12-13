@@ -31,6 +31,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: soy-tejido-aab-para-play-store, path: android/app/build/outputs/bundle/release/app-release.aab }
       - name: Publicar en Releases
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-prueba
