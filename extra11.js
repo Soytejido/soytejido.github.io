@@ -209,6 +209,24 @@ window.XHOME = window.XHOME || [];
   document.addEventListener('st:view', () => setTimeout(offer, 0));
   document.addEventListener('click', () => setTimeout(offer, 30));
 
+  // más visible: en el inicio, junto a «Seguir con», y arriba en la pestaña Respirar
+  document.addEventListener('st:view', e => {
+    const v = e.detail;
+    if (v === 'inicio') {
+      const h = document.querySelector('.hsec'); if (!h || h.querySelector('.hsoltar')) return;
+      const a = document.createElement('a'); a.className = 'hsoltar'; a.href = '#' + ID; a.style.setProperty('--hc', '#8e88a8');
+      a.innerHTML = `<small>${LL('Si algo te pesa', 'If something weighs on you', 'Se algo pesa')}</small><b>${LL('Dejar ir', 'Letting go', 'Deixar ir')}</b>`;
+      a.addEventListener('click', () => { st = fresh() });
+      h.classList.remove('one'); h.appendChild(a);
+    } else if (v === 'respirar') {
+      const b = document.querySelector('#main .body'); if (!b || b.querySelector('.rsoltar')) return;
+      const a = document.createElement('a'); a.className = 'rsoltar'; a.href = '#' + ID;
+      a.innerHTML = `<span><b>${LL('¿Respirar o dejar ir?', 'Breathe or let go?', 'Respirar ou deixar ir?')}</b><small>${LL('Si la emoción sigue ahí, siéntela y deja que se afloje. 5 min.', 'If the emotion is still there, feel it and let it loosen. 5 min.', 'Se a emoção continua aí, sinta e deixe afrouxar. 5 min.')}</small></span><i aria-hidden="true">›</i>`;
+      a.addEventListener('click', () => { st = fresh() });
+      b.insertBefore(a, b.firstChild);
+    }
+  });
+
   window.XHOME.push([ID, LL('Dejar ir', 'Letting go', 'Deixar ir'), 'var(--c1)']);
 
   const css = document.createElement('style');
@@ -238,6 +256,10 @@ body.soltar main{padding:0}
 .slrow{justify-content:space-between;margin-top:10px}.slrow .btn,.slsm .btn{--col:var(--slm);text-decoration:none;display:inline-flex;align-items:center}
 .slrow .btn.fill{min-width:9em;justify-content:center}
 .slsm{margin-top:0}
+.hsec .hsoltar{border-left-color:var(--hc)}
+.hsec:not(.one)>a:nth-child(3):last-child{grid-column:1/-1}
+.rsoltar{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:12px 16px;border-radius:16px;border:1px solid var(--line);border-left:5px solid #8e88a8;background:var(--card);color:var(--ink);text-decoration:none}
+.rsoltar span{flex:1}.rsoltar b{display:block;font-weight:700}.rsoltar small{display:block;color:var(--soft);font-size:14px;line-height:1.35}.rsoltar i{font-style:normal;font-size:22px;color:var(--soft)}
 .slgo{display:inline-block;margin-top:10px;font-size:15px;color:var(--soft);text-decoration:none;border-bottom:1px dashed currentColor}
 @media(max-height:700px){.slin{padding-top:10px;gap:2px}.slthr{max-height:58px;margin:0}.slp{font-size:17px;margin-bottom:8px}.slq{font-size:24px;margin-bottom:8px}.soltv .chips label{min-height:38px}.soltv .ql{margin:10px 0 6px}.slmini{margin:2px 0}.slsrc{margin-top:8px}.slrow{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){.soltv,.slthr path,.slbar i{transition:none}}`;
