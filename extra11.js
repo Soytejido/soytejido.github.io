@@ -227,6 +227,16 @@ window.XHOME = window.XHOME || [];
     }
   });
 
+  // acceso directo arriba, al lado de Ajustes (como un «respira» siempre a mano)
+  (function topBtn() {
+    const ab = document.getElementById('appBtn'); if (!ab || document.getElementById('slTop')) return;
+    const a = document.createElement('a'); a.id = 'slTop'; a.className = 'mbtn sltop'; a.href = '#' + ID;
+    a.setAttribute('aria-label', LL('Dejar ir: soltar una emoción que pesa', 'Letting go: release a heavy emotion', 'Deixar ir: soltar uma emoção que pesa'));
+    a.innerHTML = `<svg width="20" height="18" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 12c2.5 0 3-6 6-6s2.5 7 5.5 7 3-5 5.5-5 2.5 2 3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>${LL('Dejar ir', 'Let go', 'Deixar ir')}</span>`;
+    a.addEventListener('click', () => { st = fresh() });
+    ab.parentNode.insertBefore(a, ab);
+  })();
+
   window.XHOME.push([ID, LL('Dejar ir', 'Letting go', 'Deixar ir'), 'var(--c1)']);
 
   const css = document.createElement('style');
@@ -260,6 +270,11 @@ body.soltar main{padding:0}
 .hsec:not(.one)>a:nth-child(3):last-child{grid-column:1/-1}
 .rsoltar{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:12px 16px;border-radius:16px;border:1px solid var(--line);border-left:5px solid #8e88a8;background:var(--card);color:var(--ink);text-decoration:none}
 .rsoltar span{flex:1}.rsoltar b{display:block;font-weight:700}.rsoltar small{display:block;color:var(--soft);font-size:14px;line-height:1.35}.rsoltar i{font-style:normal;font-size:22px;color:var(--soft)}
+.top .sltop{text-decoration:none;margin-left:8px}@media(max-width:520px){.top .sltop{margin-left:auto}}.top .sltop+.mbtn{margin-left:8px!important}
+body.soltar .top .sltop{background:#4a3f75;border-color:#8e88a8}
+@media(max-width:520px){.top:has(.sltop) h1{white-space:nowrap}}
+@media(max-width:440px){body:not(:has(main.home)) .top .sltop span{display:none}body:not(:has(main.home)) .top .sltop{padding:0 10px}}
+@media(max-width:360px){.top .sltop span{display:none}.top .sltop{padding:0 10px}}
 .slgo{display:inline-block;margin-top:10px;font-size:15px;color:var(--soft);text-decoration:none;border-bottom:1px dashed currentColor}
 @media(max-height:700px){.slin{padding-top:10px;gap:2px}.slthr{max-height:58px;margin:0}.slp{font-size:17px;margin-bottom:8px}.slq{font-size:24px;margin-bottom:8px}.soltv .chips label{min-height:38px}.soltv .ql{margin:10px 0 6px}.slmini{margin:2px 0}.slsrc{margin-top:8px}.slrow{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){.soltv,.slthr path,.slbar i{transition:none}}`;
