@@ -1,0 +1,245 @@
+/* © 2026 Adrián Herrera. Todos los derechos reservados. Soy Tejido by Adrián Herrera. Prohibida su copia, modificación o redistribución sin autorización escrita. Ver LICENSE. */
+/* Soy Tejido · Dejar ir (#dejarir): ejercicio guiado, una pantalla por paso, para sentir una emoción sin pelear con ella y dejar que se afloje.
+   Inspirado en la idea de "soltar" de David R. Hawkins; todos los textos son propios de Soy Tejido (no copia el libro ni es un método oficial).
+   Un hilo enredado acompaña cada paso y se va soltando según la intensidad que la persona marca.
+   Datos en D.dejarir = {list:[{t:'AAAA-MM-DD HH:MM', e:'Emoción'|'', b:['Pecho'], i0:1-5, i1:0-5, r:rondas, n:'nota'}]} ('soytejido:dejarir', entra en las copias).
+   Se carga antes del guion principal. */
+window.XV = window.XV || {};
+window.XHOME = window.XHOME || [];
+(function () {
+  const S = () => window.ST;
+  const LL = (es, en, pt) => (window.L ? window.L(es, en, pt) : es);
+  const TT = s => (window.T && window.T(s)) || s;
+  const ID = 'dejarir';
+  const list = () => { const D = S().D; D[ID] = D[ID] || {}; D[ID].list = D[ID].list || []; return D[ID].list };
+  const BODY = ['Cabeza', 'Garganta', 'Pecho', 'Estómago', 'Espalda', 'Hombros', 'Manos', 'Piernas', 'Todo el cuerpo'];
+  const INTL = () => [LL('Muy leve', 'Very mild', 'Muito leve'), LL('Leve', 'Mild', 'Leve'), LL('Media', 'Medium', 'Média'), LL('Fuerte', 'Strong', 'Forte'), LL('Muy fuerte', 'Very strong', 'Muito forte')];
+  const SECS = 75; // duración del paso «Deja que se vaya»
+  const fresh = () => ({ s: 0, e: '', b: [], i0: 3, i1: null, r: 1, n: '', amp: 1 });
+  let st = fresh(), timer = null, raf = null, t0 = 0, ampFrom = 1, ampTo = 1;
+
+  /* ---------- pasos (textos propios) ---------- */
+  const STEPS = [
+    { k: 'llega' }, { k: 'nombra' }, { k: 'cuerpo' }, { k: 'historia' }, { k: 'permite' }, { k: 'suelta' }, { k: 'revisa' }, { k: 'cierre' }
+  ];
+  const WAVE = () => [
+    LL('Siente la energía de la emoción, sin ponerle palabras.', 'Feel the energy of the emotion, without putting words to it.', 'Sinta a energia da emoção, sem colocar palavras.'),
+    LL('Si quiere crecer, déjala crecer. No pasa nada.', 'If it wants to grow, let it grow. It is all right.', 'Se ela quiser crescer, deixe crescer. Está tudo bem.'),
+    LL('Es como una ola: sube, llega arriba y baja sola.', 'It is like a wave: it rises, peaks and falls on its own.', 'É como uma onda: sobe, chega ao topo e desce sozinha.'),
+    LL('No la empujes. Solo deja que se vaya gastando.', 'Do not push it. Just let it wear itself out.', 'Não a empurre. Apenas deixe que ela vá se gastando.'),
+    LL('Si te vas a un pensamiento, vuelve al cuerpo, sin regañarte.', 'If you drift into a thought, come back to the body, without scolding yourself.', 'Se você for para um pensamento, volte ao corpo, sem se repreender.')
+  ];
+
+  /* ---------- el hilo ---------- */
+  // amp = 1 enredado … 0 hilo suelto. Se dibuja con puntos para poder pasar de uno a otro suavemente.
+  function threadPath(amp, ph) {
+    const N = 160, W = 320, H = 90, pts = [];
+    for (let j = 0; j <= N; j++) {
+      const t = j / N, env = Math.pow(Math.sin(Math.PI * t), .7) * amp;
+      const x = 14 + (W - 28) * t + 34 * env * Math.sin(2 * Math.PI * 4.5 * t + ph);
+      const y = H / 2 + 26 * env * Math.cos(2 * Math.PI * 4.5 * t + ph) + 4 * Math.sin(2 * Math.PI * t * 1.5 + ph * 2) * (1 - amp * .6);
+      pts.push(x.toFixed(1) + ' ' + y.toFixed(1));
+    }
+    return 'M' + pts.join('L');
+  }
+  const col = () => st.e && S().ECOL[st.e] ? S().ECOL[st.e] : '#9a8fb3';
+  const threadSvg = () => `<svg class="slthr" viewBox="0 0 320 90" aria-hidden="true"><path id="slpath" d="${threadPath(st.amp, 0)}" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const ampFor = i => i <= 0 ? 0 : .12 + .22 * (i - 1); // intensidad 1..5 -> 0.12..1
+  const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function anim(from, to, ms) {
+    cancelAnimationFrame(raf); ampFrom = from; ampTo = to; t0 = performance.now();
+    const tick = now => {
+      const p = document.getElementById('slpath'); if (!p) return;
+      const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      st.amp = ampFrom + (ampTo - ampFrom) * e;
+      p.setAttribute('d', threadPath(st.amp, still() ? 0 : now / 2600)); // el hilo respira despacio
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  }
+
+  /* ---------- pantallas ---------- */
+  const esc = s => S().esc(s);
+  const btn = (id, txt, fill) => `<button class="btn${fill ? ' fill' : ''}" type="button" id="${id}">${txt}</button>`;
+  function screen() {
+    const k = STEPS[st.s].k, IN = INTL(), em = st.e ? `<b>${esc(TT(st.e).toLowerCase())}</b>` : LL('lo que sientes', 'what you feel', 'o que você sente');
+    let q = '', body = '', next = btn('slnext', LL('Siguiente', 'Next', 'Seguinte'), 1), back = st.s ? btn('slback', LL('Atrás', 'Back', 'Voltar')) : `<a class="btn" href="#inicio">${LL('Salir', 'Exit', 'Sair')}</a>`;
+    if (k === 'llega') {
+      const L = list(), n = L.length;
+      q = LL('Dejar ir', 'Letting go', 'Deixar ir');
+      body = `<p class="slp">${LL('Un ejercicio corto para sentir lo que hay sin pelear con ello, y dejar que se afloje solo.', 'A short exercise to feel what is there without fighting it, and let it loosen on its own.', 'Um exercício curto para sentir o que há sem brigar com isso, e deixar que se afrouxe sozinho.')}</p>
+        <p class="sls">${LL('Unos 5 minutos. Busca un lugar tranquilo y respira despacio un par de veces.', 'About 5 minutes. Find a quiet place and breathe slowly a couple of times.', 'Uns 5 minutos. Procure um lugar tranquilo e respire devagar algumas vezes.')}</p>
+        ${n ? `<p class="slmini">${n === 1 ? LL('Lo has hecho 1 vez', 'You have done it once', 'Você fez 1 vez') : LL(`Lo has hecho ${n} veces`, `You have done it ${n} times`, `Você fez ${n} vezes`)} · ${LL('la última', 'last', 'a última')}: ${L[0].e ? esc(TT(L[0].e)) + ', ' : ''}${esc(IN[L[0].i0 - 1] || '')} → ${L[0].i1 ? esc(IN[L[0].i1 - 1]) : LL('ya no estaba', 'it was gone', 'já não estava')}</p>` : ''}
+        <p class="slsrc">${LL('Inspirado en la idea de soltar de David R. Hawkins. Textos propios de Soy Tejido.', 'Inspired by David R. Hawkins’ idea of letting go. Original texts by Soy Tejido.', 'Inspirado na ideia de soltar de David R. Hawkins. Textos próprios de Soy Tejido.')}</p>`;
+      next = btn('slnext', LL('Empezar', 'Start', 'Começar'), 1);
+    } else if (k === 'nombra') {
+      q = LL('¿Qué estás sintiendo ahora?', 'What are you feeling right now?', 'O que você está sentindo agora?');
+      body = `<div class="chips slgrid" role="radiogroup" aria-label="${esc(q)}">${S().EMO.map((e, i) => `<label style="--col:var(--e${i})"><input type="radio" name="sle" value="${esc(e[0])}" ${st.e === e[0] ? 'checked' : ''}>${esc(TT(e[0]))}</label>`).join('')}<label><input type="radio" name="sle" value="" ${st.e ? '' : 'checked'}>${LL('No sé', 'Not sure', 'Não sei')}</label></div>
+        <p class="ql">${LL('¿Qué tan fuerte?', 'How strong?', 'Quão forte?')}</p>
+        <div class="chips slint" role="radiogroup">${IN.map((l, j) => `<label><input type="radio" name="sli0" value="${j + 1}" ${st.i0 === j + 1 ? 'checked' : ''}>${l}</label>`).join('')}</div>`;
+    } else if (k === 'cuerpo') {
+      q = LL('¿Dónde lo notas en el cuerpo?', 'Where do you notice it in your body?', 'Onde você nota isso no corpo?');
+      body = `<p class="sls">${LL('Lleva la atención ahí. No tienes que hacer nada más.', 'Bring your attention there. You do not have to do anything else.', 'Leve a atenção para lá. Você não precisa fazer mais nada.')}</p>
+        <div class="chips slgrid">${BODY.map(w => `<label><input type="checkbox" name="slb" value="${w}" ${st.b.includes(w) ? 'checked' : ''}>${esc(TT(w))}</label>`).join('')}</div>`;
+    } else if (k === 'historia') {
+      q = LL('Deja la historia a un lado', 'Set the story aside', 'Deixe a história de lado');
+      body = `<p class="slp">${LL('Por un momento no busques por qué pasó ni quién tiene la culpa.', 'For a moment, do not look for why it happened or who is to blame.', 'Por um momento, não procure por que aconteceu nem quem tem a culpa.')}</p>
+        <p class="sls">${LL(`Los pensamientos van a seguir llegando. Déjalos pasar y quédate solo con ${em}, tal como se siente.`, `Thoughts will keep coming. Let them pass and stay only with ${em}, just as it feels.`, `Os pensamentos vão continuar chegando. Deixe-os passar e fique só com ${em}, do jeito que se sente.`)}</p>`;
+    } else if (k === 'permite') {
+      q = LL('Déjala estar', 'Let it be', 'Deixe estar');
+      body = `<p class="slp">${LL('No intentes cambiarla, taparla ni hacer que se vaya. Si notas que la resistes, suelta también esa resistencia.', 'Do not try to change it, cover it up or make it leave. If you notice you resist it, let go of that resistance too.', 'Não tente mudá-la, escondê-la ou fazer com que vá embora. Se notar que resiste, solte também essa resistência.')}</p>
+        <p class="slsay">${LL('«Está bien sentir esto ahora.»', '“It is okay to feel this right now.”', '“Está tudo bem sentir isso agora.”')}</p>
+        <p class="sls">${LL('Si aparece un juicio, como «no debería sentir esto», nótalo y déjalo ir también.', 'If a judgment shows up, like “I should not feel this”, notice it and let it go too.', 'Se aparecer um julgamento, como “eu não deveria sentir isso”, perceba e deixe ir também.')}</p>`;
+    } else if (k === 'suelta') {
+      q = LL('Deja que se vaya', 'Let it go', 'Deixe que vá');
+      body = `<p class="slp slwave" id="slwave" aria-live="polite">${WAVE()[0]}</p><div class="slbar" aria-hidden="true"><i id="slbar"></i></div>`;
+      next = btn('slnext', LL('Seguir', 'Continue', 'Seguir'), 1);
+    } else if (k === 'revisa') {
+      q = LL('¿Cómo está ahora?', 'How is it now?', 'Como está agora?');
+      const opts = [[0, LL('Ya no está', 'It is gone', 'Já não está')], ...IN.map((l, j) => [j + 1, l])];
+      body = `<p class="sls">${LL('Antes', 'Before', 'Antes')}: <b>${esc(IN[st.i0 - 1])}</b>${st.r > 1 ? ' · ' + LL(`ronda ${st.r}`, `round ${st.r}`, `rodada ${st.r}`) : ''}</p>
+        <div class="chips slint" role="radiogroup" aria-label="${esc(q)}">${opts.map(([v, l]) => `<label><input type="radio" name="sli1" value="${v}" ${st.i1 === v ? 'checked' : ''}>${l}</label>`).join('')}</div>
+        <div id="slmsg">${msg()}</div>`;
+      next = btn('slnext', LL('Terminar', 'Finish', 'Terminar'), 1);
+    } else if (k === 'cierre') {
+      const IN2 = INTL(), aft = st.i1 ? IN2[st.i1 - 1] : LL('ya no está', 'it is gone', 'já não está');
+      q = LL('Gracias por sentir', 'Thank you for feeling', 'Gratidão por sentir');
+      body = `<p class="slp">${st.e ? esc(TT(st.e)) + ': ' : ''}<b>${esc(IN2[st.i0 - 1])}</b> → <b>${esc(aft)}</b></p>
+        <label class="ql" for="sln">${LL('¿Qué notaste?', 'What did you notice?', 'O que você notou?')} <small class="opt">${LL('(opcional)', '(optional)', '(opcional)')}</small></label>
+        <textarea id="sln" data-user placeholder="${esc(LL('Me di cuenta de que…', 'I noticed that…', 'Percebi que…'))}">${esc(st.n)}</textarea>`;
+      back = btn('slback', LL('Atrás', 'Back', 'Voltar'));
+      next = btn('slsave', LL('Guardar', 'Save', 'Guardar'), 1);
+    }
+    return `<div class="slin"><div class="dots" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i <= st.s ? 'on' : ''}"></i>`).join('')}</div>
+      ${threadSvg()}
+      <div class="slmid"><h2 class="slq" tabindex="-1">${q}</h2>${body}</div>
+      <div class="row slrow">${back}${next}</div></div>`;
+  }
+  function msg() {
+    if (st.i1 == null) return '';
+    const more = btn('slagain', LL('Otra ronda', 'Another round', 'Outra rodada'));
+    if (st.i1 === 0) return `<p class="sls">${LL('Se soltó. Quédate un momento con esa calma.', 'It let go. Stay a moment with that calm.', 'Soltou. Fique um momento com essa calma.')}</p>`;
+    if (st.i1 > st.i0) return `<p class="sls">${LL('A veces sube antes de bajar. Si se siente demasiado, respira primero o pide ayuda.', 'Sometimes it rises before it falls. If it feels like too much, breathe first or ask for help.', 'Às vezes sobe antes de descer. Se for demais, respire primeiro ou peça ajuda.')}</p><div class="row slsm"><a class="btn" href="#respirar-suspiro">${LL('Respirar', 'Breathe', 'Respirar')}</a><a class="btn" href="#ayuda">${LL('Ayuda ahora', 'Help now', 'Ajuda agora')}</a>${more}</div>`;
+    return `<p class="sls">${st.i1 < st.i0 ? LL('Se aflojó un poco. Es normal que quede algo: cada ronda suelta un poco más.', 'It loosened a little. It is normal for some to remain: each round lets go a bit more.', 'Afrouxou um pouco. É normal que reste algo: cada rodada solta um pouco mais.') : LL('Sigue igual, y está bien. Puedes hacer otra ronda o dejarlo por hoy.', 'It is the same, and that is okay. You can do another round or leave it for today.', 'Continua igual, e está tudo bem. Você pode fazer outra rodada ou deixar por hoje.')}</p><div class="row slsm">${more}</div>`;
+  }
+
+  /* ---------- movimiento entre pasos ---------- */
+  function paint(focus) {
+    const v = document.getElementById('slv'); if (!v) return;
+    clearInterval(timer); v.innerHTML = screen(); v.style.setProperty('--sl', col());
+    const k = STEPS[st.s].k;
+    const target = k === 'llega' ? 1 : k === 'nombra' || k === 'cuerpo' || k === 'historia' || k === 'permite' ? ampFor(st.i0) : k === 'revisa' || k === 'cierre' ? (st.i1 == null ? st.amp : ampFor(st.i1)) : st.amp;
+    if (k === 'suelta') runWave(); else anim(st.amp, target, 900);
+    if (focus) { const h = v.querySelector('.slq'); if (h) h.focus({ preventScroll: true }) }
+  }
+  function runWave() {
+    const W = WAVE(), start = Date.now(), a0 = st.amp;
+    anim(a0, Math.max(.08, a0 * .4), SECS * 1000); // el hilo se va soltando durante todo el paso
+    timer = setInterval(() => {
+      const el = Math.min(SECS, (Date.now() - start) / 1000), b = document.getElementById('slbar'), w = document.getElementById('slwave');
+      if (!b || !w) { clearInterval(timer); return }
+      b.style.width = (100 * el / SECS) + '%';
+      const line = W[Math.min(W.length - 1, Math.floor(el / (SECS / W.length)))]; if (w.textContent !== line) w.textContent = line;
+      if (el >= SECS) { clearInterval(timer); S().buzz([15, 60, 15]); w.textContent = LL('Cuando quieras, sigue.', 'Whenever you are ready, continue.', 'Quando quiser, siga.') }
+    }, 500);
+  }
+  function go(d) {
+    const k = STEPS[st.s].k;
+    if (d > 0 && k === 'revisa' && st.i1 == null) { S().toast(LL('Marca cómo está ahora', 'Mark how it is now', 'Marque como está agora'), '#9a8fb3'); return }
+    st.s = Math.max(0, Math.min(STEPS.length - 1, st.s + d)); paint(true);
+  }
+  function save() {
+    const now = new Date(), p = n => String(n).padStart(2, '0');
+    const t = now.getFullYear() + '-' + p(now.getMonth() + 1) + '-' + p(now.getDate()) + ' ' + p(now.getHours()) + ':' + p(now.getMinutes());
+    const L = list(); L.unshift({ t, e: st.e, b: st.b.slice(), i0: st.i0, i1: st.i1 || 0, r: st.r, n: (st.n || '').trim() });
+    if (L.length > 400) L.length = 400;
+    S().persist(ID); S().buzz([15, 30, 15]);
+    window.XT && XT.gc && XT.gc('dejarir', 'Terminó Dejar ir');
+    S().toast(LL('Guardado. Bien hecho.', 'Saved. Well done.', 'Guardado. Muito bem.'), col());
+    st = fresh(); location.hash = 'inicio';
+  }
+
+  XV[ID] = () => {
+    try { const e = sessionStorage.getItem('soytejido-soltar-e'); if (e != null) { sessionStorage.removeItem('soytejido-soltar-e'); st = fresh(); st.e = e; st.s = 1 } } catch (x) {}
+    document.body.classList.add('soltar');
+    setTimeout(() => paint(false), 0);
+    return `<div class="soltv" id="slv" style="--sl:${col()}">${screen()}</div>`;
+  };
+
+  /* ---------- eventos ---------- */
+  const here = () => location.hash.slice(1) === ID;
+  const mark = () => { document.body.classList.toggle('soltar', here()); if (!here()) { clearInterval(timer); cancelAnimationFrame(raf) } };
+  addEventListener('hashchange', mark); mark(); // antes de que el modo páginas mire la pantalla
+  document.addEventListener('change', e => {
+    if (!here()) return; const t = e.target;
+    if (t.name === 'sle') { st.e = t.value; const v = document.getElementById('slv'); v && v.style.setProperty('--sl', col()) }
+    if (t.name === 'sli0') { st.i0 = +t.value; anim(st.amp, ampFor(st.i0), 700) }
+    if (t.name === 'slb') st.b = [...document.querySelectorAll('input[name=slb]:checked')].map(i => i.value);
+    if (t.name === 'sli1') { st.i1 = +t.value; anim(st.amp, ampFor(st.i1), 900); const m = document.getElementById('slmsg'); if (m) m.innerHTML = msg() }
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'sln') st.n = e.target.value });
+  document.addEventListener('click', e => {
+    if (!here()) return; const id = e.target.id;
+    if (id === 'slnext') go(1); else if (id === 'slback') go(-1); else if (id === 'slsave') save();
+    else if (id === 'slagain') { st.i0 = st.i1 || 1; st.i1 = null; st.r++; st.s = STEPS.findIndex(x => x.k === 'permite'); paint(true) }
+    else if (e.target.closest('a[href="#inicio"]')) st = fresh();
+  });
+  // deslizar: de derecha a izquierda avanza, de izquierda a derecha vuelve
+  let sx = 0, sy = 0, ok = false;
+  document.addEventListener('touchstart', e => { ok = here() && !e.target.closest('textarea,input[type=range]'); if (ok) { sx = e.touches[0].clientX; sy = e.touches[0].clientY } }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!ok || !here()) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0 && STEPS[st.s].k !== 'cierre') go(1); else if (dx > 0 && st.s > 0) go(-1);
+  }, { passive: true });
+
+  // desde «Sentir hoy»: si eligió una emoción difícil, ofrecer dejarla ir
+  const HARD = ['Miedo', 'Tristeza', 'Rabia', 'Vergüenza'];
+  function offer() {
+    if (location.hash.slice(1) !== 'hoy') return;
+    const p = document.querySelector('.picked'), b = p && p.querySelector('b');
+    if (!p || !b || p.querySelector('.slgo')) return;
+    const e = S().EMO.map(x => x[0]).find(n => b.textContent.trim() === n || b.textContent.trim() === TT(n));
+    if (!e || !HARD.includes(e)) return;
+    const a = document.createElement('a'); a.className = 'slgo'; a.href = '#' + ID;
+    a.innerHTML = `${LL('¿Te pesa? Prueba', 'Feeling heavy? Try', 'Está pesando? Experimente')} <b>${LL('Dejar ir', 'Letting go', 'Deixar ir')}</b> ›`;
+    a.addEventListener('click', () => { try { sessionStorage.setItem('soytejido-soltar-e', e) } catch (x) {} st = fresh() });
+    p.appendChild(a);
+  }
+  document.addEventListener('st:view', () => setTimeout(offer, 0));
+  document.addEventListener('click', () => setTimeout(offer, 30));
+
+  window.XHOME.push([ID, LL('Dejar ir', 'Letting go', 'Deixar ir'), 'var(--c1)']);
+
+  const css = document.createElement('style');
+  css.textContent = `
+body.soltar #tabs,body.soltar .pgind{display:none!important}
+body.soltar main{padding:0}
+.soltv{--sl:#9a8fb3;--slm:color-mix(in srgb,var(--sl) 55%,#8e8a96);min-height:calc(100svh - 64px);display:flex;background:radial-gradient(120% 70% at 50% 0,color-mix(in srgb,var(--slm) 14%,transparent),transparent 70%),var(--bg);transition:background .8s}
+.slin{flex:1;display:flex;flex-direction:column;gap:6px;max-width:560px;margin:0 auto;width:100%;padding:16px max(20px,5vw) max(18px,env(safe-area-inset-bottom))}
+.slin .dots i{background:color-mix(in srgb,var(--ink) 12%,transparent)}.slin .dots i.on{background:var(--slm)}
+.slthr{display:block;width:100%;height:auto;max-height:92px;margin:6px 0 0}
+.slthr path{stroke:var(--slm);transition:stroke .8s}
+.slmid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.slq{font:500 clamp(24px,7vw,30px)/1.2 Gelasio,Georgia,serif;margin:0 0 10px;outline:none}
+.slp{font-size:18px;line-height:1.55;margin:0 0 10px}
+.sls{color:var(--soft);margin:0 0 10px}
+.slsay{font:italic 500 20px/1.4 Gelasio,Georgia,serif;color:var(--slm);margin:4px 0 14px}
+.slmini{font-size:14px;color:var(--soft);margin:6px 0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--slm) 9%,transparent)}
+.slsrc{font-size:12.5px;color:var(--soft);opacity:.85;margin:14px 0 0}
+.soltv .chips{gap:7px}.soltv .chips label{--col:var(--slm);min-height:40px;padding:5px 12px;font-size:15px}
+.soltv .chips label:has(input:checked){background:color-mix(in srgb,var(--col) 62%,#8a8792);border-color:transparent}
+.slgrid{display:grid!important;grid-template-columns:repeat(3,1fr)}.slgrid label{justify-content:center;text-align:center;padding:5px 6px!important}.slgrid input{display:none}
+.slint input{display:none}
+.soltv .ql{margin:14px 0 8px;font-weight:700;display:block}
+.soltv textarea{min-height:110px}
+.slwave{min-height:3.2em;transition:opacity .6s}
+.slbar{height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin-top:8px}.slbar i{display:block;height:100%;width:0;background:var(--slm);transition:width .5s linear}
+.slrow{justify-content:space-between;margin-top:10px}.slrow .btn,.slsm .btn{--col:var(--slm);text-decoration:none;display:inline-flex;align-items:center}
+.slrow .btn.fill{min-width:9em;justify-content:center}
+.slsm{margin-top:0}
+.slgo{display:inline-block;margin-top:10px;font-size:15px;color:var(--soft);text-decoration:none;border-bottom:1px dashed currentColor}
+@media(max-height:700px){.slin{padding-top:10px;gap:2px}.slthr{max-height:58px;margin:0}.slp{font-size:17px;margin-bottom:8px}.slq{font-size:24px;margin-bottom:8px}.soltv .chips label{min-height:38px}.soltv .ql{margin:10px 0 6px}.slmini{margin:2px 0}.slsrc{margin-top:8px}.slrow{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.soltv,.slthr path,.slbar i{transition:none}}`;
+  document.head.appendChild(css);
+})();
