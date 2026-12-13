@@ -233,7 +233,10 @@ body.paged #sheet>div>.row{margin-left:0;margin-right:0}
 .shpg{margin:0;position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:13px;font-weight:700;color:var(--soft);pointer-events:none;z-index:21}
 body:not(.paged) .shpg{display:none}
 /* donde el navegador lo permite, el propio teléfono ajusta cada página */
-@supports selector(::column){body.paged .pgbox{scroll-snap-type:x mandatory}body.paged .pgbox::column{scroll-snap-align:start}}
+/* deslizar firme: el gesto de lado lo lleva extra7.js (una página por gesto, sin inercia) */
+body.paged .pgbox,body.paged #sheet>div{touch-action:pan-y pinch-zoom;scroll-snap-type:none}
+/* sin cortes: si una caja con fondo pasa de una página a otra, cada trozo se ve completo */
+body.paged .pgbox *,body.paged #sheet>div *{-webkit-box-decoration-break:clone;box-decoration-break:clone}
 /* Firma del autor en la bienvenida (teléfono) */
 .hsign{display:none}
 @media(max-width:899px){
@@ -307,3 +310,32 @@ input[type=time]{min-height:44px;font:16px/1.5 "Nunito Sans",sans-serif;color:va
 .ahead[style*="--d3"] .chip,.ahead[style*="8c5c00"] .chip{background:rgba(0,0,0,.14)}
 h2[tabindex="-1"]:focus{outline:none}
 .wheel path[role=button]:focus-visible{outline:none;stroke:var(--ink);stroke-width:4}
+/* la lista de apartados en modo páginas: bloque normal para que Safari la reparta entre páginas sin cortarla */
+body.paged nav.idx{display:block}
+/* portada compacta cuando no cabe (iPhone SE, letra grande) */
+body.paged .hero.hfit1{padding-top:2px}
+body.paged .hero.hfit1 .hsign b{font-size:28px}
+body.paged .hero.hfit1 .hsign+.hhi{margin-top:8px}
+body.paged .hero.hfit1 .hhi{margin:6px 0 10px;font-size:13px}
+body.paged .hero.hfit1 h2{font-size:27px}
+body.paged .hero.hfit1 .hfrase{margin:8px 0 10px;font-size:15px;line-height:1.4}
+body.paged .hero.hfit1 .hcover{margin-top:14px}
+body.paged .hero.hfit2 .fig{display:none}
+body.paged .hero.hfit2 .legend{margin-top:4px}
+body.paged .hero.hfit3 .hfrase,body.paged .hero.hfit3 .legend{display:none}
+/* modo páginas: los botones Anterior / Siguiente no se comen la página (máximo 2 líneas de título) */
+body.paged .pager a{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;min-height:44px;max-height:54px;padding-top:6px;padding-bottom:0;font-size:13px;line-height:1.25}
+body.paged .pager a small{display:block;font-size:12px}
+/* barra de arriba: el nombre nunca queda tapado por los botones; si no cabe, se acorta con «…» */
+.top .home{min-width:0;flex:0 1 auto;overflow:hidden}
+.top .home h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .home h1 small{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:400px){html[data-letra=grande] body.hasback .top h1{font-size:17px}html[data-letra=grande] body.hasback .top h1 small{display:none}html[data-letra=muy-grande] body.hasback .top .home{display:none}html[data-letra=muy-grande] body.hasback .top .sltop{margin-left:auto}}
+/* en modo páginas una caja de escribir nunca es más alta que la página (se desplaza por dentro) */
+body.paged .pgbox textarea{max-height:calc(var(--pgh,500px) - 110px)}
+/* palabras largas con letra grande: se parten en vez de montarse sobre la etiqueta */
+.it span{min-width:0;overflow-wrap:break-word}
+.it em{flex:none}
+@media(max-width:430px){html[data-letra=grande] .it,html[data-letra=muy-grande] .it{flex-wrap:wrap;row-gap:0}html[data-letra=grande] .it span,html[data-letra=muy-grande] .it span{flex:1 1 calc(100% - 50px)}html[data-letra=grande] .it em,html[data-letra=muy-grande] .it em{margin-left:42px}}
+body.paged .hero.hfit4 .hhi{display:none}
+body.paged .hero.hfit5 .hwel{display:none}
