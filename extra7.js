@@ -7,7 +7,7 @@
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const set = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
   const mq = matchMedia('(max-width:899px)');
-  const on = () => mq.matches && get('soytejido-paginas') !== '0' && !document.body.classList.contains('night'); // la noche guiada ya va una pregunta a la vez
+  const on = () => mq.matches && get('soytejido-paginas') !== '0' && !document.body.classList.contains('night') && !document.body.classList.contains('soltar'); // la noche guiada ya va una pregunta a la vez
   let box, ind, lbl, sr, bar, prev, next, typing = false, page = 0, total = 1;
 
   function build() {

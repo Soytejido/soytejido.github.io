@@ -386,6 +386,7 @@ body.night main{--col:#c6a2f2;padding:0}
 <script src="extra8.js"></script>
 <script src="extra9.js"></script>
 <script src="extra10.js"></script>
+<script src="extra11.js"></script>
 <script src="extra-accesible.js"></script>
 <script>
 {
@@ -683,7 +684,7 @@ const $=id=>document.getElementById(id);
 let db=null,col=null;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmt=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
-const EXTRA=['checkin','linea','claridad'];
+const EXTRA=['checkin','linea','claridad','dejarir'];
 try{[...A.map(a=>a.id),...EXTRA].forEach(k=>{const v=localStorage.getItem(LS+k);if(v)D[k]=JSON.parse(v)})}catch(e){}
 const filled=v=>v==null?false:Array.isArray(v)?v.some(filled):typeof v==='object'?Object.values(v).some(filled):String(v).trim()!=='';
 const done=a=>a.close?filled((D[a.id]||{}).cierre):filled(D[a.id]);
