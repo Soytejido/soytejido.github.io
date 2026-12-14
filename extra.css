@@ -330,3 +330,4 @@ body.paged .hero.hfit4 .hhi{display:none}
 body.paged .hero.hfit5 .hwel{display:none}
 /* Índice en un rectángulo: en el teléfono el rectángulo puede seguir en la página siguiente si un apartado abierto es largo */
 body.paged .apacc{overflow:visible}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
