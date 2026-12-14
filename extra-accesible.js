@@ -14,8 +14,8 @@ window.XHOME = window.XHOME || [];
   const $ = id => document.getElementById(id);
 
   /* ---------- Configuración de «Cuéntanos» (el autor la completa) ---------- */
-  const FORM = '';  // enlace para compartir del formulario de Google (forms.gle/… o docs.google.com/forms/…)
-  const MAIL = '';  // correo para mensajes libres (opcional)
+  const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScOh1o8t1a9izjulHpQS4xen5UFfTLTg3MHUKYKN4qHbbDo3g/viewform';  // enlace para compartir del formulario de Google (forms.gle/… o docs.google.com/forms/…)
+  const MAIL = 'adriancamiloh@gmail.com';  // correo para mensajes libres (opcional)
 
   /* ---------- 1. Accesibilidad ---------- */
   let byHash = false, lastSel = null;
