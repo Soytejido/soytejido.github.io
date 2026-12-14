@@ -8,6 +8,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://soytejido.goatcounter.com; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Soy Tejido by Adrián Herrera</title>
 <meta name="description" content="Bitácora emocional interactiva: lecturas, ejercicios, rueda de emociones, respiración guiada y examen nocturno.">
@@ -1022,7 +1024,7 @@ function show(){
  if(br.on&&id!=='respirar')brStop();
  cur=a||null;renderIdx(a&&a.id);
  const m=$('main'),idx=$('idx'),pg=$('pager'),tabs=$('tabs');
- const view=a?'act':['hoy','respirar','noche','linea'].includes(id)||(window.XV&&XV[id])?id:'inicio';
+ const view=a?'act':['hoy','respirar','noche','linea'].includes(id)||(window.XV&&Object.prototype.hasOwnProperty.call(XV,id)&&typeof XV[id]==='function')?id:'inicio';
  if(speaking)stopListen();tlObs.disconnect();document.body.classList.toggle('night',view==='noche');
  tabs.querySelectorAll('a').forEach(t=>t.classList.toggle('on',t.dataset.tab===view));
  m.classList.toggle('home',view==='inicio');
@@ -1166,20 +1168,18 @@ show();drawLoom();$('save').textContent='Guardado en este teléfono';
 }
 </script>
 <script>
-/* Contador anónimo de visitas (GoatCounter): sin cookies, sin nombres y sin nada de lo que la persona escribe. */
-window.goatcounter={no_onload:true};
+/* Contador anónimo de visitas (GoatCounter): sin cookies, sin nombres y sin nada de lo que la persona escribe.
+   Se avisa al contador con una imagen invisible: no se carga código de otra página, así nada externo puede leer la bitácora. */
 {
- const ok=()=>window.goatcounter&&typeof goatcounter.count==='function';
- const q=[];const send=o=>{if(ok())try{goatcounter.count(o)}catch(e){}else q.push(o)};
+ const GC='https://soytejido.goatcounter.com/count';
+ const count=o=>{try{if(!o||!o.path||navigator.webdriver)return;const u=new URLSearchParams({p:o.path,t:o.title||'',rnd:Math.random().toString(36).slice(2)});if(o.event)u.set('e','true');else{if(document.referrer&&!document.referrer.startsWith(location.origin))u.set('r',document.referrer);u.set('s',screen.width+','+screen.height+','+(devicePixelRatio||1))}const i=new Image();i.referrerPolicy='no-referrer';i.src=GC+'?'+u}catch(e){}};
+ window.goatcounter={count};
  const page=()=>{const h=(location.hash||'').replace('#','').toLowerCase();return '/'+(/^[a-z0-9-]{1,40}$/.test(h)?h:'')};
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
- const ev=(name,title)=>send({path:name,title:title,event:true});
- const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://soytejido.goatcounter.com/count';
- s.onload=()=>{q.splice(0).forEach(o=>{try{goatcounter.count(o)}catch(e){}})};
- document.body.appendChild(s);
- send({path:page()});
+ const ev=(name,title)=>count({path:name,title:title,event:true});
+ count({path:page()});
  ev(standalone?'abre-app-instalada':'abre-en-navegador',standalone?'Abre la app instalada':'Abre en el navegador');
- addEventListener('hashchange',()=>send({path:page()}));
+ addEventListener('hashchange',()=>count({path:page()}));
  addEventListener('appinstalled',()=>ev('instalada','Instaló la app'));
  const b=document.getElementById('doExport');if(b)b.addEventListener('click',()=>ev('copia-guardada','Guardó una copia'));
 }

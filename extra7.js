@@ -124,7 +124,7 @@
     box.addEventListener('click', e => { if (e.target.closest('[data-pgnext]')) { e.preventDefault(); go(page + 1) } });
     let t = null;
     box.addEventListener('scroll', () => { upd(); clearTimeout(t); if (!box._pgBusy) t = setTimeout(snap, 140) }, { passive: true });
-    swiper(box, () => document.body.classList.contains('paged'), 'input[type=range],.wheel,.pgind');
+    swiper(box, () => document.body.classList.contains('paged'), 'input[type=range],.pgind');
     box.addEventListener('toggle', fixCuts, true); box.addEventListener('load', fixCuts, true);
     box.addEventListener('focusin', e => { if (e.target.matches('textarea,input[type=text],input[type=date],select,input:not([type])')) typing = true });
     box.addEventListener('focusout', () => { typing = false; setTimeout(() => { if (!typing) size() }, 250) });

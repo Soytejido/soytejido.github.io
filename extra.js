@@ -125,13 +125,22 @@ window.XV = window.XV || {};
     addEventListener('keydown', e => { if (o.hidden) return; if (/^[0-9]$/.test(e.key)) press(e.key); if (e.key === 'Backspace') press('del') });
     return o;
   }
+  const TRYK = 'soytejido-lockwait';           // también fuera de las copias
+  const waitLeft = () => { const t = +lsGet(TRYK) || 0, l = Math.ceil((t - Date.now()) / 1000); return l > 0 && l <= 30 ? l : 0 };
   function dots() { $('pins').querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < entry.length)) }
   function bad(msg) { const p = $('pins'); p.classList.remove('bad'); void p.offsetWidth; p.classList.add('bad'); S() && S().buzz([30, 40, 30]); entry = ''; dots(); if (msg) $('lkP').textContent = msg }
   async function press(k) {
     if (k === 'del') { entry = entry.slice(0, -1); dots(); return }
     if (entry.length >= 4) return; entry += k; dots(); if (entry.length < 4) return;
     const pin = entry;
-    if (mode === 'unlock') { const c = lockCfg(); if (c && await hash(pin, c.salt) === c.hash) unlock(); else bad('PIN incorrecto. Intenta de nuevo.'); return }
+    if (mode === 'unlock') {
+      // después de 5 intentos fallidos hay que esperar 30 segundos (sigue valiendo aunque se cierre la app)
+      const w = waitLeft(); if (w) { bad('Demasiados intentos. Espera ' + w + ' segundos.'); return }
+      const c = lockCfg(); if (c && await hash(pin, c.salt) === c.hash) { lsSet(TRYK, null); lsSet(TRYK + '-n', null); unlock(); return }
+      const n = (+lsGet(TRYK + '-n') || 0) + 1; lsSet(TRYK + '-n', String(n));
+      if (n >= 5) { lsSet(TRYK + '-n', null); lsSet(TRYK, String(Date.now() + 30000)); bad('Demasiados intentos. Espera 30 segundos.') } else bad('PIN incorrecto. Intenta de nuevo.');
+      return
+    }
     if (mode === 'set1') { first = pin; entry = ''; mode = 'set2'; setTimeout(() => { dots(); $('lkP').textContent = 'Escríbelo otra vez para confirmar' }, 150); return }
     if (mode === 'set2') {
       if (pin !== first) { mode = 'set1'; bad('No coinciden. Escribe un PIN nuevo de 4 números.'); return }

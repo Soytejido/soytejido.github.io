@@ -17,3 +17,5 @@ Object.assign(window.PT.ui,{"Desliza para empezar":"Deslize para começar"});
 Object.assign(window.PT.ui,{"Versión de la app":"Versão do app","Buscar la versión más nueva":"Buscar a versão mais nova","instalada":"instalado","en el navegador":"no navegador","Actualizando…":"Atualizando…"});
 /* Momentos de claridad (traducción preliminar de Claude). */
 Object.assign(window.PT.ui,{"Claridad":"Clareza","Momentos de claridad":"Momentos de clareza"});
+/* Bloqueo: espera tras 5 intentos (traducción preliminar de Claude). */
+Object.assign(window.PT.ui,{"Demasiados intentos. Espera # segundos":"Muitas tentativas. Aguarde # segundos"});
