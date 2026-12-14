@@ -96,7 +96,8 @@ nav.idx{padding:16px max(16px,4vw) 48px;display:grid;gap:18px}
 .apt{flex:1;min-width:0}
 .apt b{display:block;font:600 18px/1.15 Gelasio,Georgia,serif}
 .apt .apn{display:block;font-weight:700;font-size:14px;color:var(--soft)}
-.apk{display:flex;align-items:center;gap:10px;margin-top:3px;max-width:260px}
+.apsub{display:flex;align-items:center;flex-wrap:wrap;column-gap:12px;row-gap:2px;margin-top:2px}
+.apk{flex:1 1 110px;display:flex;align-items:center;gap:8px;max-width:220px}
 .apk small{font-size:13px;color:var(--soft);white-space:nowrap}
 .apbar{display:block;flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--col) 22%,var(--bg));overflow:hidden}
 .apbar i{display:block;height:100%;background:var(--col);border-radius:3px}
@@ -105,6 +106,17 @@ nav.idx{padding:16px max(16px,4vw) 48px;display:grid;gap:18px}
 .apg.open .apt .apn{color:var(--ink)}
 .apl{padding:0 12px 12px}
 .apl>.et:first-child{margin-top:4px}
+.aptools{margin:6px;border:0!important;border-radius:18px;background:var(--night);color:#fff;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c0) 60%,transparent)}
+.aptools .aprow{color:#fff;padding-left:8px;padding-right:8px}
+.aptools .num{background:linear-gradient(135deg,#a63d5a,#6d4fc2);color:#fff}
+.aptools .apt .apn,.aptools.open .apt .apn{color:#cfc6ea;font-weight:600}
+.aptools .apchev,.aptools.open .apchev{color:#cfc6ea}
+.aptools.open{background:var(--night)}
+.aptools .apl{padding:0 6px 8px}
+.aptools .apl .it{background:#2c2350;box-shadow:none;color:#fff}
+.aptools .apl .it span{display:flex;flex-direction:column;gap:2px}
+.aptools .apl .it small{font-weight:400;font-size:14px;color:#cfc6ea;line-height:1.3}
+.aptools .apl .it i{flex:none;width:12px;height:12px;margin:0 9px;transform:rotate(45deg);border-radius:2px;background:var(--hc,var(--c0))}
 @media(min-width:900px){.fig{height:110px}}
 .hero .hhi{margin:8px 0 18px;font-size:14px;font-weight:700;letter-spacing:.02em;color:#bdb3e0}
 .hero .hhi:empty{display:none}
@@ -738,21 +750,26 @@ function apList(gi){
  return inner;
 }
 function apSelect(gi){
- const G=apGroups();gi=gi==null||gi<0||!G[gi]?-1:gi;
- apSel=gi;try{sessionStorage.setItem('soytejido-ap2',gi)}catch(e){}
- $('idx').querySelectorAll('.apg').forEach(g=>{const k=+g.dataset.ap,on=k===gi,b=g.querySelector('.aprow'),l=g.querySelector('.apl');
+ const ks=[...$('idx').querySelectorAll('.apg')].map(g=>g.dataset.ap);gi=gi==null?'-1':String(gi);if(!ks.includes(gi))gi='-1';
+ apSel=gi==='-1'?-1:gi==='t'?'t':+gi;try{sessionStorage.setItem('soytejido-ap2',gi)}catch(e){}
+ $('idx').querySelectorAll('.apg').forEach(g=>{const k=g.dataset.ap,on=k===gi,b=g.querySelector('.aprow'),l=g.querySelector('.apl');
   g.classList.toggle('open',on);b.setAttribute('aria-expanded',on);
-  if(on){if(!l.innerHTML)l.innerHTML=apList(k);l.hidden=false}else{l.hidden=true;l.innerHTML=''}});
+  if(on){if(!l.innerHTML)l.innerHTML=k==='t'?apTools():apList(+k);l.hidden=false}else{l.hidden=true;l.innerHTML=''}});
 }
+/* «Más herramientas» como un apartado más, destacado; extra.js publica window.XTOOLS() con su contenido */
+const apTools=()=>{const T=window.XTOOLS&&XTOOLS();return T?T.html:''};
 function renderIdx(cur){
  idxCur=cur||null;const G=apGroups();
- if(apSel==null){apSel=-1;try{const v=sessionStorage.getItem('soytejido-ap2');if(v!==null&&v!==''&&G[+v])apSel=+v}catch(e){}}
+ if(apSel==null){apSel=-1;try{const v=sessionStorage.getItem('soytejido-ap2');if(v==='t')apSel='t';else if(v!==null&&v!==''&&G[+v])apSel=+v}catch(e){}}
  const ca=cur&&A.find(a=>a.id===cur);if(ca)apSel=ca.ap;
  const rows=G.map((g,gi)=>{const it=A.filter(a=>a.ap===gi),k=it.filter(done).length,on=gi===apSel;
-  return `<div class="apg${on?' open':''}" data-ap="${gi}" style="--col:${g.col};--dk:${g.dk}"><button type="button" class="aprow" id="apH${gi}" data-ap="${gi}" aria-expanded="${on}" aria-controls="apL${gi}"><span class="num">${gi||'✦'}</span><span class="apt"><b>${gi?'Apartado '+gi:'Para empezar'}</b>${gi?`<span class="apn">${g.name}</span>`:''}<span class="apk"><span class="apbar"><i style="width:${Math.round(100*k/Math.max(1,it.length))}%"></i></span><small>${k} de ${it.length}</small></span></span><svg class="apchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="apl" id="apL${gi}" role="region" aria-labelledby="apH${gi}"${on?'':' hidden'}>${on?apList(gi):''}</div></div>`}).join('');
- $('idx').innerHTML=`<h3 class="idxh">Tu bitácora<small>Toca un apartado para ver sus actividades</small></h3><div class="apacc" id="apAcc">${rows}</div>`;
- $('apAcc').addEventListener('click',e=>{const b=e.target.closest('.aprow');if(!b)return;const gi=+b.dataset.ap;apSelect(gi===apSel?-1:gi);
-  if(apSel>=0&&!document.body.classList.contains('paged')){const r=b.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.6)window.scrollTo({top:scrollY+r.top-80,behavior:'smooth'})}});
+  return `<div class="apg${on?' open':''}" data-ap="${gi}" style="--col:${g.col};--dk:${g.dk}"><button type="button" class="aprow" id="apH${gi}" data-ap="${gi}" aria-expanded="${on}" aria-controls="apL${gi}"><span class="num">${gi||'✦'}</span><span class="apt"><b>${gi?'Apartado '+gi:'Para empezar'}</b><span class="apsub">${gi?`<span class="apn">${g.name}</span>`:''}<span class="apk"><span class="apbar"><i style="width:${Math.round(100*k/Math.max(1,it.length))}%"></i></span><small>${k} de ${it.length}</small></span></span></span><svg class="apchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="apl" id="apL${gi}" role="region" aria-labelledby="apH${gi}"${on?'':' hidden'}>${on?apList(gi):''}</div></div>`}).join('');
+ const T=window.XTOOLS&&XTOOLS(),tOn=apSel==='t'&&T;
+ const tools=T?`<div class="apg aptools${tOn?' open':''}" data-ap="t"><button type="button" class="aprow" id="apHt" data-ap="t" aria-expanded="${!!tOn}" aria-controls="apLt"><span class="num" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="currentColor"/></svg></span><span class="apt"><b>${T.title}</b><span class="apn">${T.sub}</span></span><svg class="apchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="apl" id="apLt" role="region" aria-labelledby="apHt"${tOn?'':' hidden'}>${tOn?T.html:''}</div></div>`:'';
+ if(apSel==='t'&&!T)apSel=-1;
+ $('idx').innerHTML=`<h3 class="idxh">Tu bitácora<small>Toca un apartado para ver sus actividades</small></h3><div class="apacc" id="apAcc">${rows}${tools}</div>`;
+ $('apAcc').addEventListener('click',e=>{const b=e.target.closest('.aprow');if(!b)return;const gi=b.dataset.ap;apSelect(gi===String(apSel)?-1:gi);
+  if(apSel!==-1&&!document.body.classList.contains('paged')){const r=b.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.6)window.scrollTo({top:scrollY+r.top-80,behavior:'smooth'})}});
 }
 
 const val=(a,k)=>(D[a.id]||{})[k];

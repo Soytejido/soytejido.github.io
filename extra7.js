@@ -75,7 +75,7 @@
       const col = r => Math.floor((r.left - br.left + sl * sc + 1) / cw);
       let hit = null;
       for (const n of el.querySelectorAll(ATOM + ',' + BOXY)) {
-        if (skip.has(n) || n.matches('.apacc,.apg,.apl')) continue;
+        if (skip.has(n) || n.matches('.apg,.apl')) continue;
         if (n.closest('details:not([open]) > :not(summary)') || (n.checkVisibility && !n.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true }))) continue;
         const rs = [...n.getClientRects()].filter(r => r.width > 1 && r.height > 1); if (!rs.length) continue;
         const atom = n.matches(ATOM), many = rs.length > 1 && new Set(rs.map(col)).size > 1;
@@ -103,6 +103,8 @@
         if (hit.matches('img,svg,canvas,textarea,table,figure,.orb,.breath') && hit.getBoundingClientRect().height / sc > H) { hit.style.maxHeight = (H - 8) + 'px'; hit.style.overflowY = 'auto'; hit.setAttribute('data-pgbrk', '') }
         skip.add(hit); continue;
       }
+      // un título no se queda solo al final de la página: pasa junto con lo que encabeza
+      for (let pv = pick.previousElementSibling; pv && pv.matches('h2,h3,h4,.idxh,.et') && pick.getBoundingClientRect().bottom - pv.getBoundingClientRect().top <= (H - 4) * sc; pv = pick.previousElementSibling) pick = pv;
       tried.add(pick); pick.style.breakBefore = 'column'; pick.style.webkitColumnBreakBefore = 'always'; pick.setAttribute('data-pgbrk', '');
     }
   }
