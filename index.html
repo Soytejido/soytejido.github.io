@@ -84,24 +84,28 @@ nav.idx{padding:16px max(16px,4vw) 48px;display:grid;gap:18px}
 .hstats b{color:var(--ink)}
 .idxh{font:600 22px/1.2 Gelasio,Georgia,serif;margin:6px 0 0}
 .idxh small{display:block;font:400 14px "Nunito Sans",sans-serif;color:var(--soft);margin-top:2px}
-.apcar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*max(16px,4vw));padding:2px max(16px,4vw) 4px;scroll-padding:0 max(16px,4vw)}
-.apcar::-webkit-scrollbar{display:none}
-.apc{flex:0 0 82%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:150px;padding:16px;border-radius:24px;border:2px solid transparent;background:color-mix(in srgb,var(--col) 13%,var(--bg));color:var(--ink);text-align:left;font:inherit;position:relative;overflow:hidden;cursor:pointer}
-.apc.sel{border-color:var(--col)}
-.apc>svg.deco{position:absolute;right:-24px;top:-24px;width:120px;height:120px;pointer-events:none}
-.apc .num{width:40px;height:40px;font-size:20px}
-.apt b{display:block;font:600 20px/1.15 Gelasio,Georgia,serif}
-.apt .apn{display:block;font-weight:700;font-size:15px}
-.apt small{display:block;font-size:13px;color:var(--soft);line-height:1.3;margin-top:2px}
-.apk{display:flex;align-items:center;gap:10px;width:100%;margin-top:auto}
+.apacc{margin:12px 0 0;border-radius:24px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.apg{border-top:1px solid var(--line)}
+.apg:first-child{border-top:0}
+.apg.open{background:color-mix(in srgb,var(--col) 11%,var(--bg));margin:6px;border-radius:18px;border-top:0}
+.apg.open+.apg{border-top:0}
+.apg.open .aprow{padding-left:8px;padding-right:8px}
+.apg.open .apl{padding:0 6px 8px}
+.aprow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.aprow .num{width:36px;height:36px;font-size:17px}
+.apt{flex:1;min-width:0}
+.apt b{display:block;font:600 18px/1.15 Gelasio,Georgia,serif}
+.apt .apn{display:block;font-weight:700;font-size:14px;color:var(--soft)}
+.apk{display:flex;align-items:center;gap:10px;margin-top:3px;max-width:260px}
 .apk small{font-size:13px;color:var(--soft);white-space:nowrap}
-.apbar{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--col) 22%,var(--bg));overflow:hidden}
+.apbar{display:block;flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--col) 22%,var(--bg));overflow:hidden}
 .apbar i{display:block;height:100%;background:var(--col);border-radius:3px}
-.apdots{display:flex;justify-content:center;gap:6px;margin:-6px 0 0}
-.apdots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .2s,width .2s}
-.apdots i.on{width:20px;border-radius:4px;background:var(--ink)}
-#apPanel{padding:8px 14px 12px}
-@media(min-width:900px){.fig{height:110px}.apc{flex-basis:88%}.apcar{margin:0;padding:2px 0 4px;scroll-padding:0}}
+.apchev{flex:none;width:20px;height:20px;color:var(--soft);transition:transform .2s}
+.apg.open .apchev{transform:rotate(180deg);color:var(--col)}
+.apg.open .apt .apn{color:var(--ink)}
+.apl{padding:0 12px 12px}
+.apl>.et:first-child{margin-top:4px}
+@media(min-width:900px){.fig{height:110px}}
 .hero .hhi{margin:8px 0 18px;font-size:14px;font-weight:700;letter-spacing:.02em;color:#bdb3e0}
 .hero .hhi:empty{display:none}
 .hero .hwel{margin:0;font:italic 500 17px/1.3 Gelasio,Georgia,serif;color:#cfc6ea}
@@ -109,7 +113,7 @@ nav.idx{padding:16px max(16px,4vw) 48px;display:grid;gap:18px}
 .hfrase{margin:14px 0 18px;padding:0;font:italic 500 17px/1.5 Gelasio,Georgia,serif;color:#e9e3ff;opacity:.88;max-width:40ch}
 .hfrase:empty{display:none}
 @media(max-width:899px){.hero{padding:4px max(20px,6vw) 18px;background:radial-gradient(120% 90% at 85% 0%,#3a2d6b 0%,var(--night) 60%)}.hero h2{font-size:32px;margin:2px 0 0}.hero>.hdesc{display:none}.fig{height:34px;opacity:.9}.legend{padding-top:8px;font-size:13px}.legend>span:not(#count){display:none}}
-@media(prefers-reduced-motion:reduce){.hmain,.apdots i{transition:none}}
+@media(prefers-reduced-motion:reduce){.hmain,.apchev{transition:none}}
 
 .num{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--dk);color:#fff;font:600 26px Gelasio,Georgia,serif}
 .aph b{display:block;font:600 23px/1.1 Gelasio,Georgia,serif}
@@ -722,7 +726,7 @@ function deco(seed,w,h,lc){
 }
 const loomObs=new ResizeObserver(drawLoom);loomObs.observe($('loom'));
 
-/* Índice por capas: los apartados se pasan de izquierda a derecha y debajo se ve solo la lista del elegido */
+/* Índice en un solo rectángulo: Para empezar y los tres apartados juntos, sin deslizar; al tocar uno se despliegan sus actividades (acordeón) */
 let apSel=null,idxCur=null;
 const apGroups=()=>[AP0,...AP];
 function apList(gi){
@@ -733,29 +737,22 @@ function apList(gi){
  if(gi===3)inner+=`<a class="it" href="#linea">${shape('Escritura','var(--c3)',false)}<span>Mi línea de vida</span><em>Mapa</em></a>`+`<a class="it" href="#biografia">${shape('Escritura','var(--c3)',false)}<span>Mi biografía por capítulos</span><em>PDF</em></a>`;
  return inner;
 }
-function apSelect(gi,scroll){
- const G=apGroups();gi=Math.max(0,Math.min(G.length-1,gi));if(gi===apSel&&!scroll&&$('apPanel').dataset.ap==gi)return;
- apSel=gi;try{sessionStorage.setItem('soytejido-ap',gi)}catch(e){}
- const g=G[gi],p=$('apPanel');p.dataset.ap=gi;p.style.setProperty('--col',g.col);p.style.setProperty('--dk',g.dk);p.innerHTML=apList(gi);
- $('idx').querySelectorAll('.apc').forEach(c=>{const on=+c.dataset.ap===gi;c.classList.toggle('sel',on);c.setAttribute('aria-selected',on)});
- $('idx').querySelectorAll('.apdots i').forEach((d,k)=>d.classList.toggle('on',k===gi));
- if(scroll){const car=$('apCar'),c=car.children[gi];car.scrollTo({left:c.offsetLeft-car.offsetLeft-(car.clientWidth-c.clientWidth)/2,behavior:scroll==='now'?'auto':'smooth'})}
+function apSelect(gi){
+ const G=apGroups();gi=gi==null||gi<0||!G[gi]?-1:gi;
+ apSel=gi;try{sessionStorage.setItem('soytejido-ap2',gi)}catch(e){}
+ $('idx').querySelectorAll('.apg').forEach(g=>{const k=+g.dataset.ap,on=k===gi,b=g.querySelector('.aprow'),l=g.querySelector('.apl');
+  g.classList.toggle('open',on);b.setAttribute('aria-expanded',on);
+  if(on){if(!l.innerHTML)l.innerHTML=apList(k);l.hidden=false}else{l.hidden=true;l.innerHTML=''}});
 }
 function renderIdx(cur){
  idxCur=cur||null;const G=apGroups();
- if(apSel==null){try{const v=sessionStorage.getItem('soytejido-ap');if(v!==null&&v!=='')apSel=+v}catch(e){}
-  if(apSel==null||!G[apSel]){const L=lastId(),f=(L&&A.find(a=>a.id===L))||A.find(a=>!done(a))||A[0];apSel=f.ap}}
+ if(apSel==null){apSel=-1;try{const v=sessionStorage.getItem('soytejido-ap2');if(v!==null&&v!==''&&G[+v])apSel=+v}catch(e){}}
  const ca=cur&&A.find(a=>a.id===cur);if(ca)apSel=ca.ap;
- const cards=G.map((g,gi)=>{const it=A.filter(a=>a.ap===gi),k=it.filter(done).length;
-  return `<button type="button" class="apc" role="tab" data-ap="${gi}" style="--col:${g.col};--dk:${g.dk}"><svg class="deco" viewBox="0 0 150 150" aria-hidden="true"><path d="M75 10l55 55-55 55-55-55z" fill="${g.col}" opacity=".16"/><path d="M75 40l25 25-25 25-25-25z" fill="${g.col}" opacity=".3"/></svg><span class="num">${gi||'✦'}</span><span class="apt"><b>${gi?'Apartado '+gi:'Para empezar'}</b>${gi?`<span class="apn">${g.name}</span>`:''}<small>${g.sub}</small></span><span class="apk"><span class="apbar"><i style="width:${Math.round(100*k/Math.max(1,it.length))}%"></i></span><small>${k} de ${it.length}</small></span></button>`}).join('');
- $('idx').innerHTML=`<h3 class="idxh">Tu bitácora<small>Desliza para ver los apartados</small></h3><div class="apcar" id="apCar" role="tablist" aria-label="Apartados">${cards}</div><div class="apdots" aria-hidden="true">${G.map(()=>'<i></i>').join('')}</div><section class="apb" id="apPanel" role="tabpanel"></section>`;
- const car=$('apCar');
- car.addEventListener('click',e=>{const c=e.target.closest('.apc');if(c)apSelect(+c.dataset.ap,true)});
- let st=null;car.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const mid=car.scrollLeft+car.clientWidth/2;let best=0,bd=1e9;[...car.children].forEach((c,k)=>{const d=Math.abs(c.offsetLeft-car.offsetLeft+c.clientWidth/2-mid);if(d<bd){bd=d;best=k}});if(best!==apSel)apSelect(best)},90)},{passive:true});
- const p=$('apPanel');let tx=0,ty=0;
- p.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
- p.addEventListener('touchend',e=>{if(document.body.classList.contains('paged'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dy)<45)apSelect(apSel+(dx<0?1:-1),true)},{passive:true});
- const s=apSel;apSel=null;apSelect(s,false);requestAnimationFrame(()=>apSelect(apSel,'now'));
+ const rows=G.map((g,gi)=>{const it=A.filter(a=>a.ap===gi),k=it.filter(done).length,on=gi===apSel;
+  return `<div class="apg${on?' open':''}" data-ap="${gi}" style="--col:${g.col};--dk:${g.dk}"><button type="button" class="aprow" id="apH${gi}" data-ap="${gi}" aria-expanded="${on}" aria-controls="apL${gi}"><span class="num">${gi||'✦'}</span><span class="apt"><b>${gi?'Apartado '+gi:'Para empezar'}</b>${gi?`<span class="apn">${g.name}</span>`:''}<span class="apk"><span class="apbar"><i style="width:${Math.round(100*k/Math.max(1,it.length))}%"></i></span><small>${k} de ${it.length}</small></span></span><svg class="apchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="apl" id="apL${gi}" role="region" aria-labelledby="apH${gi}"${on?'':' hidden'}>${on?apList(gi):''}</div></div>`}).join('');
+ $('idx').innerHTML=`<h3 class="idxh">Tu bitácora<small>Toca un apartado para ver sus actividades</small></h3><div class="apacc" id="apAcc">${rows}</div>`;
+ $('apAcc').addEventListener('click',e=>{const b=e.target.closest('.aprow');if(!b)return;const gi=+b.dataset.ap;apSelect(gi===apSel?-1:gi);
+  if(apSel>=0&&!document.body.classList.contains('paged')){const r=b.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.6)window.scrollTo({top:scrollY+r.top-80,behavior:'smooth'})}});
 }
 
 const val=(a,k)=>(D[a.id]||{})[k];

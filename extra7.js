@@ -60,7 +60,7 @@
      se pasa entera a la página siguiente. Se mide en el propio teléfono, con su letra y su tamaño. */
   const BOXY = 'p,div,section,article,aside,details,ul,ol,form,fieldset';
   const boxy = n => { const cs = getComputedStyle(n); return cs.borderTopWidth !== '0px' || cs.borderLeftWidth !== '0px' || !/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(cs.backgroundColor) };
-  const ATOM = 'button,a,input,select,textarea,label,li,img,svg,canvas,details>summary,blockquote,.stat,.orb,.breath,.et,.it,.apc,.q,.ql,.row,h3,h4,figure,table,tr,.card';
+  const ATOM = 'button,a,input,select,textarea,label,li,img,svg,canvas,details>summary,blockquote,.stat,.orb,.breath,.et,.it,.aprow,.q,.ql,.row,h3,h4,figure,table,tr,.card';
   const BLOCKY = /^(block|flex|grid|list-item|table|flow-root)$/;
   function cuts(el) {
     if (!el || !el.isConnected) return;
@@ -75,7 +75,7 @@
       const col = r => Math.floor((r.left - br.left + sl * sc + 1) / cw);
       let hit = null;
       for (const n of el.querySelectorAll(ATOM + ',' + BOXY)) {
-        if (skip.has(n)) continue;
+        if (skip.has(n) || n.matches('.apacc,.apg,.apl')) continue;
         if (n.closest('details:not([open]) > :not(summary)') || (n.checkVisibility && !n.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true }))) continue;
         const rs = [...n.getClientRects()].filter(r => r.width > 1 && r.height > 1); if (!rs.length) continue;
         const atom = n.matches(ATOM), many = rs.length > 1 && new Set(rs.map(col)).size > 1;
