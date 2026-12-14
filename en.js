@@ -14,3 +14,5 @@ Object.assign(window.EN.ui,{"Te doy la bienvenida a tu":"Welcome to your"});
 Object.assign(window.EN.ui,{"Desliza para empezar":"Swipe to begin"});
 /* Momentos de claridad (traducción preliminar de Claude). */
 Object.assign(window.EN.ui,{"Claridad":"Clarity","Momentos de claridad":"Moments of clarity"});
+/* Bloqueo: espera tras 5 intentos (traducción preliminar de Claude). */
+Object.assign(window.EN.ui,{"Demasiados intentos. Espera # segundos":"Too many attempts. Wait # seconds"});
