@@ -111,6 +111,32 @@
   let ct = null, fixedAt = 0;
   const fixCuts = () => { clearTimeout(ct); ct = setTimeout(() => { fixedAt = performance.now(); if (box && document.body.classList.contains('paged') && !typing) { const x = box.scrollLeft, p = Math.round(x / W()); cuts(box); box.scrollLeft = p * W(); upd(); fixedAt = performance.now() } }, 60) };
 
+
+  /* Color y formas: detrás de cada página, un fondo suave del color de una emoción (--e0..--e7)
+     y un hilo que la cruza, como en el icono. Es una capa fija que se mueve junto con las páginas;
+     no toca el contenido ni el gesto de deslizar. */
+  const ORD = [4, 1, 0, 2, 3, 6, 5, 7];
+  const SHAPES = [
+    // hilo ondulado arriba a la derecha y abajo un nudo
+    `<svg class="pgt pgtr" viewBox="0 0 160 120" aria-hidden="true"><path d="M2 30 C40 4 60 64 96 36 S140 8 158 46"/><path class="pg2" d="M20 58 C56 36 80 92 118 64 S150 44 160 70"/><circle cx="96" cy="36" r="5"/></svg><svg class="pgt pgbl" viewBox="0 0 160 120" aria-hidden="true"><path d="M0 96 C30 60 54 118 84 88 C104 68 92 46 76 54 C60 62 70 92 100 96 S150 80 160 98"/></svg>`,
+    // tela redonda arriba a la izquierda y un hilo abajo
+    `<svg class="pgt pgtl" viewBox="0 0 160 120" aria-hidden="true"><circle class="pgf" cx="44" cy="34" r="30"/><path d="M14 34 H74 M44 4 V64 M23 13 L65 55 M65 13 L23 55"/></svg><svg class="pgt pgbr" viewBox="0 0 160 120" aria-hidden="true"><path d="M0 70 C40 110 70 40 110 80 S150 100 160 84"/><path class="pg2" d="M10 104 C50 80 90 120 160 100"/></svg>`,
+    // dos hilos que se cruzan arriba (tejido) y puntos abajo
+    `<svg class="pgt pgtr" viewBox="0 0 160 120" aria-hidden="true"><path d="M0 14 C50 70 100 0 160 54"/><path class="pg2" d="M0 60 C60 4 104 74 160 18"/></svg><svg class="pgt pgbl" viewBox="0 0 160 120" aria-hidden="true"><circle class="pgf" cx="30" cy="88" r="22"/><circle cx="72" cy="98" r="6"/><circle cx="96" cy="86" r="4"/><circle cx="116" cy="96" r="3"/></svg>`,
+    // espiral (ovillo) arriba y onda abajo
+    `<svg class="pgt pgtr" viewBox="0 0 160 120" aria-hidden="true"><path d="M112 40 m0 0 a6 6 0 1 1 12 0 a12 12 0 1 1 -24 0 a18 18 0 1 1 36 0 a24 24 0 1 1 -48 0 C76 70 40 74 0 60"/></svg><svg class="pgt pgbr" viewBox="0 0 160 120" aria-hidden="true"><path d="M0 92 Q20 72 40 92 T80 92 T120 92 T160 92"/><path class="pg2" d="M0 108 Q20 88 40 108 T80 108 T120 108 T160 108"/></svg>`
+  ];
+  let deco = null, decoN = 0, decoK = '', off = 0;
+  function decoBuild() {
+    if (!deco) { deco = document.createElement('div'); deco.className = 'pgdeco'; deco.setAttribute('aria-hidden', 'true'); document.body.insertBefore(deco, document.body.firstChild) }
+    const k = total + '|' + off; if (k === decoK) return; decoK = k; decoN = total;
+    let h = '';
+    for (let i = 0; i < total; i++) { const e = ORD[(i + off) % 8]; h += `<div class="pgpane" style="--pc:var(--e${e})"><i></i>${SHAPES[(i + off) % SHAPES.length]}</div>` }
+    deco.innerHTML = h;
+  }
+  function decoMove() { if (deco && box) deco.style.transform = `translate3d(${-box.scrollLeft}px,0,0)` }
+  const pageColor = i => `var(--e${ORD[(i + off) % 8]})`;
+
   function build() {
     const hero = document.getElementById('hero'), wrap = document.querySelector('.wrap');
     if (!hero || !wrap || box) return;
@@ -123,7 +149,7 @@
     prev.onclick = () => go(page - 1); next.onclick = () => go(page + 1);
     box.addEventListener('click', e => { if (e.target.closest('[data-pgnext]')) { e.preventDefault(); go(page + 1) } });
     let t = null;
-    box.addEventListener('scroll', () => { upd(); clearTimeout(t); if (!box._pgBusy) t = setTimeout(snap, 140) }, { passive: true });
+    box.addEventListener('scroll', () => { decoMove(); upd(); clearTimeout(t); if (!box._pgBusy) t = setTimeout(snap, 140) }, { passive: true });
     swiper(box, () => document.body.classList.contains('paged'), 'input[type=range],.pgind');
     box.addEventListener('toggle', fixCuts, true); box.addEventListener('load', fixCuts, true);
     box.addEventListener('focusin', e => { if (e.target.matches('textarea,input[type=text],input[type=date],select,input:not([type])')) typing = true });
@@ -157,10 +183,13 @@
     bar.style.width = (100 * (page + 1) / total) + '%';
     prev.disabled = page === 0; next.disabled = page >= total - 1;
     ind.hidden = total < 2;
+    if (document.body.classList.contains('paged')) { decoBuild(); decoMove(); bar.style.background = pageColor(page) }
   }
   function snap() { if (!box || typing || box._pgBusy) return; const w = W(), p = Math.round(box.scrollLeft / w); if (Math.abs(box.scrollLeft - p * w) > 2) glide(box, p * w, 200) }
   function go(p) { if (!box) return; p = Math.max(0, Math.min(total - 1, p)); glide(box, p * W(), 280) }
+  const setOff = () => { const h = (location.hash || '#inicio').replace(/^#/, '').split('/')[0]; let n = 0; for (const c of h) n = (n * 31 + c.charCodeAt(0)) >>> 0; off = n % 8 };
   function apply() {
+    setOff();
     const p = on();
     document.body.classList.toggle('paged', p);
     order(p);
@@ -176,7 +205,7 @@
   window.SoyPaginas = { apply, go, size, set: v => { set('soytejido-paginas', v ? '1' : '0'); apply() }, on };
 
   document.addEventListener('st:ready', apply);
-  document.addEventListener('st:view', () => { document.body.classList.toggle('paged', on()); order(on()); if (!on()) { if (ind) ind.hidden = true; return } build(); requestAnimationFrame(() => { size(); box.scrollLeft = 0; upd(); setTimeout(() => { size() }, 350) }) });
+  document.addEventListener('st:view', () => { setOff(); document.body.classList.toggle('paged', on()); order(on()); if (!on()) { if (ind) ind.hidden = true; return } build(); requestAnimationFrame(() => { size(); box.scrollLeft = 0; upd(); setTimeout(() => { size() }, 350) }) });
   addEventListener('resize', () => { if (on()) size() });
   mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (on()) size() });
