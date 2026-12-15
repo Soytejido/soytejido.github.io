@@ -271,6 +271,14 @@ main.enter.l{animation-name:enterL}
 .rgrp+.rgrp{margin-top:12px}.rf{margin:0 0 6px;font-weight:700;font-size:15px}.rsel .chips label span small{margin-left:6px;opacity:.75;font-size:13px}
 .orb small{position:absolute;bottom:-34px;font-size:15px;color:var(--soft)}
 .ahead .go{position:relative;display:inline-flex;margin-left:8px;color:#fff;font-size:14px;font-weight:700;text-decoration:underline;min-height:44px;align-items:center}
+.ahead .gobr{vertical-align:middle;gap:6px;min-height:34px;padding:2px 14px 2px 6px;border:1.5px solid rgba(255,255,255,.6);border-radius:20px;text-decoration:none;line-height:1.2;transition:background .2s}
+.ahead .gobr::after{content:"";position:absolute;inset:-6px -2px}
+.ahead .gobr:hover,.ahead .gobr:focus-visible{background:rgba(255,255,255,.18)}
+.ahead .gobr svg{width:30px;height:26px;flex:none;overflow:visible}
+.gbr-ring{transform-origin:13px 13px;animation:gbr 8s ease-in-out infinite}
+@keyframes gbr{0%,100%{transform:scale(.82);opacity:.7}50%{transform:scale(1.08);opacity:1}}
+.ahead .chip{vertical-align:middle}
+@media(prefers-reduced-motion:reduce){.gbr-ring{animation:none}}
 @media(max-width:899px){.wrap{display:flex;flex-direction:column}main{order:-1}main.home{padding-bottom:0}nav.idx{padding-bottom:110px}}
 @media(min-width:900px){main.home{padding-top:0}.homeg{padding:16px 0 0 24px}.pager{margin-bottom:90px}}
 @media(prefers-reduced-motion:reduce){main.enter{animation:none}.orb::before{transition:none}.tile,.toast2{transition:none}}
@@ -1037,7 +1045,7 @@ function show(){
  idx.hidden=true;pg.hidden=false;tabs.hidden=matchMedia('(max-width:899px)').matches;$('hero').hidden=true;
  m.style.setProperty('--col',a.col);m.style.setProperty('--dk',a.dk);
  const isEx=a.kind!=='Lectura';
- m.innerHTML=head((a.ap?'Apartado '+a.ap+' · ':'')+a.et,a.title,`<span class="chip">${shape(a.kind,'#fff',true)}${a.kind}${done(a)?' · tejido':''}</span>${isEx?'<a class="go" href="#respirar">Respirar antes</a>':''}${!isEx&&canListen()?'<button class="go listen" type="button" id="listen">Escuchar</button>':''}`,a.dk,a.lc,a.i+1)+`<div class="body">`+a.b.map(b=>block(a,b)).join('')+'</div>';
+ m.innerHTML=head((a.ap?'Apartado '+a.ap+' · ':'')+a.et,a.title,`<span class="chip">${shape(a.kind,'#fff',true)}${a.kind}${done(a)?' · tejido':''}</span>${isEx?'<a class="go gobr" href="#respirar"><svg viewBox="0 0 30 26" aria-hidden="true"><circle class="gbr-ring" cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.6 2.6" stroke-linecap="round"/><circle cx="13" cy="13" r="5.6" fill="currentColor"/><path d="M10.4 8.6c2.9.9 5.1 3.3 6 6.4M8.4 11.4c2.6.7 4.5 2.6 5.3 5.4M14.6 7.9c-2.3 1.4-3.9 3.8-4.4 6.6" fill="none" stroke="var(--dk)" stroke-width="1.2" stroke-linecap="round"/><path class="gbr-tail" d="M18 17.4c1.8 2.4 3.6 3.6 5.6 2.6s2.6-3 4.4-2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Respirar antes</a>':''}${!isEx&&canListen()?'<button class="go listen" type="button" id="listen">Escuchar</button>':''}`,a.dk,a.lc,a.i+1)+`<div class="body">`+a.b.map(b=>block(a,b)).join('')+'</div>';
  const p=A[a.i-1],n=A[a.i+1];
  $('pv').hidden=!p;$('nx').hidden=!n;
  if(p){$('pv').href='#'+p.id;$('pv').innerHTML=`<small>Anterior</small>${esc(p.title)}`}
