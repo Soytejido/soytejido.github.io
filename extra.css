@@ -345,4 +345,4 @@ body.paged .pgt circle:not(.pgf){fill:var(--pc)}
 :root[data-theme=dark] body.paged .pgdeco{--pgo:.3;--pgs:.5}
 body.night .pgdeco,body.soltar .pgdeco{display:none}
 body.paged .pgbox{--card:light-dark(rgba(255,255,255,.8),rgba(30,26,41,.8))}
-body.paged .wheel{width:min(100%,250px)}
+body.paged .wheel{width:min(100%,300px)}
