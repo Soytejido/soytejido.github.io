@@ -20,7 +20,15 @@ window.XHOME = window.XHOME || [];
 
   /* ---------- pasos (textos propios) ---------- */
   const STEPS = [
-    { k: 'llega' }, { k: 'nombra' }, { k: 'cuerpo' }, { k: 'historia' }, { k: 'permite' }, { k: 'suelta' }, { k: 'revisa' }, { k: 'cierre' }
+    { k: 'llega' }, { k: 'nombra', p: 1 }, { k: 'cuerpo', p: 1 }, { k: 'permite', p: 2 }, { k: 'sinmiedo', p: 3 }, { k: 'historia', p: 4 }, { k: 'suelta', p: 5 }, { k: 'revisa' }, { k: 'cierre' }
+  ];
+  // la técnica «cómo se suelta un sentimiento», en 5 pasos (idea del libro, palabras propias)
+  const TEC = () => [
+    [LL('Notarlo', 'Notice it', 'Perceber'), LL('Reconoce qué sientes y dónde, aquí y ahora.', 'Recognize what you feel and where, here and now.', 'Reconheça o que sente e onde, aqui e agora.')],
+    [LL('Dejar que esté', 'Let it be', 'Deixar que esteja'), LL('Sin pelear con él, juzgarlo ni querer cambiarlo.', 'Without fighting it, judging it or trying to change it.', 'Sem brigar com ele, julgá-lo nem querer mudá-lo.')],
+    [LL('Sin miedo ni culpa', 'No fear or guilt', 'Sem medo nem culpa'), LL('Suelta primero el miedo o la culpa por estar sintiéndolo.', 'First let go of the fear or guilt about feeling it.', 'Solte primeiro o medo ou a culpa por estar sentindo.')],
+    [LL('Dejar los pensamientos', 'Set thoughts aside', 'Deixar os pensamentos'), LL('No sigas la historia; quédate con la sensación en sí.', 'Do not follow the story; stay with the sensation itself.', 'Não siga a história; fique com a sensação em si.')],
+    [LL('Quedarte hasta que pase', 'Stay until it passes', 'Ficar até passar'), LL('Su energía se gasta sola si no la sostienes ni la empujas.', 'Its energy wears out on its own if you neither hold it nor push it.', 'Sua energia se gasta sozinha se você não a segura nem a empurra.')]
   ];
   const WAVE = () => [
     LL('Siente la energía de la emoción, sin ponerle palabras.', 'Feel the energy of the emotion, without putting words to it.', 'Sinta a energia da emoção, sem colocar palavras.'),
@@ -78,6 +86,9 @@ window.XHOME = window.XHOME || [];
       body = `<p class="slp">${LL('Un ejercicio corto para sentir lo que hay sin pelear con ello, y dejar que se afloje solo.', 'A short exercise to feel what is there without fighting it, and let it loosen on its own.', 'Um exercício curto para sentir o que há sem brigar com isso, e deixar que se afrouxe sozinho.')}</p>
         <p class="sls">${LL('Unos 5 minutos. Busca un lugar tranquilo y respira despacio un par de veces.', 'About 5 minutes. Find a quiet place and breathe slowly a couple of times.', 'Uns 5 minutos. Procure um lugar tranquilo e respire devagar algumas vezes.')}</p>
         ${n ? `<p class="slmini">${n === 1 ? LL('Lo has hecho 1 vez', 'You have done it once', 'Você fez 1 vez') : LL(`Lo has hecho ${n} veces`, `You have done it ${n} times`, `Você fez ${n} vezes`)} · ${LL('la última', 'last', 'a última')}: ${L[0].e ? esc(TT(L[0].e)) + ', ' : ''}${esc(IN[L[0].i0 - 1] || '')} → ${L[0].i1 ? esc(IN[L[0].i1 - 1]) : LL('ya no estaba', 'it was gone', 'já não estava')}</p>` : ''}
+        <details class="sltec"><summary>${LL('Cómo se suelta un sentimiento', 'How a feeling is released', 'Como se solta um sentimento')}</summary>
+          <ol>${TEC().map(([t, d]) => `<li><b>${t}.</b> ${d}</li>`).join('')}</ol>
+          <p class="sls">${LL('El ejercicio te lleva por estos 5 pasos, uno por pantalla.', 'The exercise takes you through these 5 steps, one per screen.', 'O exercício te leva por estes 5 passos, um por tela.')}</p></details>
         ${n ? `<p class="slmini"><a href="#soltado">${LL('Ver lo que he soltado', 'See what I have let go', 'Ver o que já soltei')} ›</a></p>` : ''}
         <p class="slsrc">${LL('Inspirado en la idea de soltar de David R. Hawkins. Textos propios de Soy Tejido.', 'Inspired by David R. Hawkins’ idea of letting go. Original texts by Soy Tejido.', 'Inspirado na ideia de soltar de David R. Hawkins. Textos próprios de Soy Tejido.')}</p>`;
       next = btn('slnext', LL('Empezar', 'Start', 'Começar'), 1);
@@ -96,10 +107,12 @@ window.XHOME = window.XHOME || [];
         <p class="sls">${LL(`Los pensamientos van a seguir llegando. Déjalos pasar y quédate solo con ${em}, tal como se siente.`, `Thoughts will keep coming. Let them pass and stay only with ${em}, just as it feels.`, `Os pensamentos vão continuar chegando. Deixe-os passar e fique só com ${em}, do jeito que se sente.`)}</p>`;
     } else if (k === 'permite') {
       q = LL('Déjala estar', 'Let it be', 'Deixe estar');
+      body = `<p class="slp">${LL('No intentes cambiarla, taparla ni hacer que se vaya. Si notas que la resistes, suelta también esa resistencia.', 'Do not try to change it, cover it up or make it leave. If you notice you resist it, let go of that resistance too.', 'Não tente mudá-la, escondê-la ou fazer com que vá embora. Se notar que resiste, solte também essa resistência.')}</p>
+        <p class="slsay">${LL('«Está bien sentir esto ahora.»', '“It is okay to feel this right now.”', '“Está tudo bem sentir isso agora.”')}</p>`;
+    } else if (k === 'sinmiedo') {
+      q = LL('Sin miedo ni culpa por sentirlo', 'No fear or guilt for feeling it', 'Sem medo nem culpa por sentir');
       const h = HINT()[st.e];
-      body = `<p class="sls">${LL('Primero suelta el miedo o la culpa por estar sintiendo esto. Sentir no es un error.', 'First let go of the fear or guilt about feeling this. Feeling is not a mistake.', 'Primeiro solte o medo ou a culpa por estar sentindo isso. Sentir não é um erro.')}</p>
-        <p class="slp">${LL('No intentes cambiarla, taparla ni hacer que se vaya. Si notas que la resistes, suelta también esa resistencia.', 'Do not try to change it, cover it up or make it leave. If you notice you resist it, let go of that resistance too.', 'Não tente mudá-la, escondê-la ou fazer com que vá embora. Se notar que resiste, solte também essa resistência.')}</p>
-        <p class="slsay">${LL('«Está bien sentir esto ahora.»', '“It is okay to feel this right now.”', '“Está tudo bem sentir isso agora.”')}</p>
+      body = `<p class="slp">${LL('Suelta el miedo o la culpa por estar sintiendo esto. Sentir no es un error ni dice nada malo de ti.', 'Let go of the fear or guilt about feeling this. Feeling is not a mistake and says nothing bad about you.', 'Solte o medo ou a culpa por estar sentindo isso. Sentir não é um erro nem diz nada de ruim sobre você.')}</p>
         <p class="sls">${LL('Si aparece un juicio, como «no debería sentir esto», nótalo y déjalo ir también.', 'If a judgment shows up, like “I should not feel this”, notice it and let it go too.', 'Se aparecer um julgamento, como “eu não deveria sentir isso”, perceba e deixe ir também.')}</p>
         ${h ? `<p class="slhint"><b>${esc(TT(st.e))}</b>${h}</p>` : ''}`;
     } else if (k === 'suelta') {
@@ -126,7 +139,7 @@ window.XHOME = window.XHOME || [];
     }
     return `<div class="slin"><div class="dots" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i <= st.s ? 'on' : ''}"></i>`).join('')}</div>
       ${threadSvg()}
-      <div class="slmid"><h2 class="slq" tabindex="-1">${q}</h2>${body}</div>
+      <div class="slmid">${STEPS[st.s].p ? `<p class="slstep">${LL(`Paso ${STEPS[st.s].p} de 5`, `Step ${STEPS[st.s].p} of 5`, `Passo ${STEPS[st.s].p} de 5`)} · ${TEC()[STEPS[st.s].p - 1][0]}</p>` : ''}<h2 class="slq" tabindex="-1">${q}</h2>${body}</div>
       <div class="row slrow">${back}${next}</div></div>`;
   }
   function msg() {
@@ -142,7 +155,7 @@ window.XHOME = window.XHOME || [];
     const v = document.getElementById('slv'); if (!v) return;
     clearInterval(timer); v.innerHTML = screen(); v.style.setProperty('--sl', col());
     const k = STEPS[st.s].k;
-    const target = k === 'llega' ? 1 : k === 'nombra' || k === 'cuerpo' || k === 'historia' || k === 'permite' ? ampFor(st.i0) : k === 'revisa' || k === 'cierre' ? (st.i1 == null ? st.amp : ampFor(st.i1)) : st.amp;
+    const target = k === 'llega' ? 1 : k === 'nombra' || k === 'cuerpo' || k === 'historia' || k === 'permite' || k === 'sinmiedo' ? ampFor(st.i0) : k === 'revisa' || k === 'cierre' ? (st.i1 == null ? st.amp : ampFor(st.i1)) : st.amp;
     if (k === 'suelta') runWave(); else anim(st.amp, target, 900);
     if (focus) { const h = v.querySelector('.slq'); if (h) h.focus({ preventScroll: true }) }
   }
@@ -295,6 +308,8 @@ body.soltar main{padding:0}
 .slsay{font:italic 500 20px/1.4 Gelasio,Georgia,serif;color:var(--slm);margin:4px 0 14px}
 .slmini{font-size:14px;color:var(--soft);margin:6px 0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--slm) 9%,transparent)}
 .slhint{font-size:15.5px;line-height:1.5;margin:4px 0 8px;padding:10px 14px;border-radius:14px;border-left:3px solid var(--slm);background:color-mix(in srgb,var(--slm) 10%,transparent)}.slhint b{display:block;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--slm);margin-bottom:2px}
+.slstep{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--slm);margin:0 0 4px}
+.sltec{margin:4px 0 8px;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--slm) 8%,transparent)}.sltec summary{cursor:pointer;font-weight:600;color:var(--slm)}.sltec ol{margin:8px 0 6px;padding-left:20px;line-height:1.45}.sltec li{margin:0 0 5px}.sltec .sls{font-size:14px;margin:0}
 .slmini a{color:inherit;font-weight:600}
 .slsrc{font-size:12.5px;color:var(--soft);opacity:.85;margin:14px 0 0}
 .soltv .chips{gap:7px}.soltv .chips label{--col:var(--slm);min-height:40px;padding:5px 12px;font-size:15px}
