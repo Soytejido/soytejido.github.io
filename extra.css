@@ -129,8 +129,8 @@
 .codebox p{font:800 28px/1.2 'Nunito Sans',sans-serif;letter-spacing:.08em;margin:6px 0}
 .codebox .row{margin-top:10px}
 .codebox .btn{background:#fff;color:var(--night);border-color:#fff}
-.picked{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--col,var(--c0)) 12%,var(--card))}
-.picked p{margin:0 0 10px}
+.picked{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:12px 0 0;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--col,var(--c0)) 12%,var(--card))}
+.picked p{margin:0;flex:1 1 120px}.picked .slgo{flex-basis:100%}
 .opt{font:400 14px "Nunito Sans",system-ui,sans-serif;color:var(--soft)}
 .sw[hidden]{display:none}
 .ov input[type=password]{display:block;width:100%;min-height:48px;margin-top:6px;border-radius:14px;border:1px solid var(--line);padding:0 14px;font-size:17px;background:var(--card);color:var(--ink)}
@@ -345,3 +345,4 @@ body.paged .pgt circle:not(.pgf){fill:var(--pc)}
 :root[data-theme=dark] body.paged .pgdeco{--pgo:.3;--pgs:.5}
 body.night .pgdeco,body.soltar .pgdeco{display:none}
 body.paged .pgbox{--card:light-dark(rgba(255,255,255,.8),rgba(30,26,41,.8))}
+body.paged .wheel{width:min(100%,250px)}
