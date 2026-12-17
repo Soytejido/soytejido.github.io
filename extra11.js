@@ -51,9 +51,9 @@ window.XHOME = window.XHOME || [];
     { k: 'Orgullo', e: '', w: 'Alegría', n: LL('Orgullo', 'Pride', 'Orgulho'), h: LL('Nota si necesitas tener la razón o ser especial. Cambia «mi opinión» por «una opinión» y deja que la gratitud ocupe ese lugar.', 'Notice if you need to be right or to be special. Swap “my opinion” for “an opinion” and let gratitude take that place.', 'Perceba se você precisa ter razão ou ser especial. Troque “minha opinião” por “uma opinião” e deixe a gratidão ocupar esse lugar.') },
     { k: 'Coraje', e: 'Alegría', up: 1, n: LL('Coraje', 'Courage', 'Coragem'), h: LL('Mirar lo que sientes ya pide coraje. Cuando todo va bien, no dejes la práctica: es cuando más fácil se olvida.', 'Looking at what you feel already takes courage. When things go well, do not drop the practice: that is when it is easiest to forget.', 'Olhar o que você sente já pede coragem. Quando tudo vai bem, não deixe a prática: é quando mais fácil se esquece.') },
     { k: 'Neutralidad', e: 'Calma', up: 1, n: LL('Neutralidad', 'Neutrality', 'Neutralidade'), h: LL('Las cosas pasan y no te arrastran. Disfruta esa calma sin aferrarte a ella: también va y viene.', 'Things happen and do not drag you along. Enjoy that calm without clinging to it: it also comes and goes.', 'As coisas acontecem e não te arrastam. Aproveite essa calma sem se agarrar a ela: ela também vai e vem.') },
-    { k: 'Voluntad', e: 'Alegría', up: 1, n: LL('Buena voluntad', 'Willingness', 'Boa vontade'), h: LL('Haces las cosas por gusto y no por obligación. Deja que esa intención te guíe aunque el ánimo cambie.', 'You do things because you want to, not because you must. Let that intention guide you even when your mood shifts.', 'Você faz as coisas por gosto e não por obrigação. Deixe essa intenção te guiar mesmo quando o ânimo mudar.') },
+    { k: 'Voluntad', e: 'Alegría', up: 1, n: LL('Buena voluntad', 'Willingness', 'Boa vontade'), s: LL('Voluntad', 'Willingness', 'Vontade'), h: LL('Haces las cosas por gusto y no por obligación. Deja que esa intención te guíe aunque el ánimo cambie.', 'You do things because you want to, not because you must. Let that intention guide you even when your mood shifts.', 'Você faz as coisas por gosto e não por obrigação. Deixe essa intenção te guiar mesmo quando o ânimo mudar.') },
     { k: 'Aceptación', e: 'Calma', up: 1, n: LL('Aceptación', 'Acceptance', 'Aceitação'), h: LL('No hace falta culpar a nadie. Cada persona hace lo mejor que puede con lo que sabe, y tú también.', 'There is no need to blame anyone. Everyone does the best they can with what they know, and so do you.', 'Não é preciso culpar ninguém. Cada pessoa faz o melhor que pode com o que sabe, e você também.') },
-    { k: 'Razón', e: '', w: 'Calma', up: 1, n: LL('Claridad mental', 'Reason', 'Clareza mental'), h: LL('Pensar con claridad ayuda. Cuida que el pensar no tape el sentir: vuelve un momento al cuerpo.', 'Thinking clearly helps. Make sure thinking does not cover up feeling: come back to your body for a moment.', 'Pensar com clareza ajuda. Cuide para que o pensar não cubra o sentir: volte um momento ao corpo.') },
+    { k: 'Razón', e: '', w: 'Calma', up: 1, n: LL('Claridad mental', 'Reason', 'Clareza mental'), s: LL('Razón', 'Reason', 'Razão'), h: LL('Pensar con claridad ayuda. Cuida que el pensar no tape el sentir: vuelve un momento al cuerpo.', 'Thinking clearly helps. Make sure thinking does not cover up feeling: come back to your body for a moment.', 'Pensar com clareza ajuda. Cuide para que o pensar não cubra o sentir: volte um momento ao corpo.') },
     { k: 'Amor', e: 'Amor', up: 1, n: LL('Amor', 'Love', 'Amor'), h: LL('Deja que este cariño se extienda, empezando por ti. No hace falta retenerlo: lo que das, vuelve.', 'Let this warmth spread, starting with yourself. No need to hold on to it: what you give comes back.', 'Deixe esse carinho se espalhar, começando por você. Não é preciso retê-lo: o que você dá, volta.') },
     { k: 'Alegría', e: 'Alegría', up: 1, n: LL('Alegría', 'Joy', 'Alegria'), h: LL('Recíbela con gratitud. Hasta lo bonito se disfruta más cuando no lo agarras.', 'Receive it with gratitude. Even beautiful things are enjoyed more when you do not grab them.', 'Receba com gratidão. Até o que é bonito se aproveita mais quando você não o agarra.') },
     { k: 'Paz', e: 'Calma', up: 1, n: LL('Paz', 'Peace', 'Paz'), h: LL('Quédate en este silencio. Ahora no hay nada que arreglar.', 'Stay in this silence. There is nothing to fix right now.', 'Fique neste silêncio. Agora não há nada para consertar.') }
@@ -61,16 +61,37 @@ window.XHOME = window.XHOME || [];
   const HWof = k => HW().find(x => x.k === k);
   // también en «¿Cómo te sientes hoy?»: w = emoción de la rueda que se marca al elegirla
   window.XHW = () => HW().map(x => ({ ...x, w: x.w || x.e }));
-  window.XHWN = ck => { const w = XHW().find(x => x.w === ck.e && (ck.w || []).includes(x.k)); return w && w.k !== ck.e ? ' · ' + S().esc(w.n) : '' };
+  window.XHWN = ck => { const w = XHW().find(x => x.w === ck.e && (ck.w || []).includes(x.k)); return w ? S().esc(w.n) : '' }; // nombre de Hawkins elegido
+  // la rueda de «¿Cómo te sientes hoy?» con las emociones de Hawkins: abajo lo que pesa, arriba lo que se abre.
+  // Cada porción se pinta con el color de la emoción de la rueda más cercana (paleta de la app); al tocarla se guarda
+  // e = esa emoción (patrones, colores, PDF) y w = [clave de Hawkins].
+  const LIGHT = ['Alegría', 'Calma', 'Amor', 'Sorpresa'];
+  window.XWHEEL = ck => {
+    const esc = S().esc, all = XHW(), n = all.length, C = 150, R = 146, r = 50;
+    const cur = all.find(x => ck.e === x.w && (ck.w || []).includes(x.k));
+    const P = (rad, a) => [(C + rad * Math.cos(a)).toFixed(1), (C + rad * Math.sin(a)).toFixed(1)];
+    let o = '', prev = '';
+    all.forEach((x, i) => {
+      const a0 = i / n * 2 * Math.PI + .012, a1 = (i + 1) / n * 2 * Math.PI - .012, am = (a0 + a1) / 2;
+      const [x0, y0] = P(R, a0), [x1, y1] = P(R, a1), [x2, y2] = P(r, a1), [x3, y3] = P(r, a0), [tx, ty] = P((R + r) / 2 + 2, am);
+      const sel = cur && cur.k === x.k, dim = cur && !sel, base = S().ECOL[x.w] || '#9a8fb3';
+      const fill = prev === x.w ? `color-mix(in srgb,${base} 78%,#fff)` : base; prev = x.w; // la segunda del mismo color, un poco más clara
+      let deg = am * 180 / Math.PI; if (deg > 90 && deg < 270) deg -= 180; // texto siempre legible
+      const off = sel ? `transform="translate(${(7 * Math.cos(am)).toFixed(1)} ${(7 * Math.sin(am)).toFixed(1)})"` : '';
+      const lbl = x.s || x.n;
+      o += `<g ${off}><path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z" style="fill:${fill}" data-hw="${esc(x.k)}" class="${dim ? 'dim' : ''}" role="button" tabindex="0" aria-label="${esc(x.n)}" aria-pressed="${!!sel}"/><text x="${tx}" y="${ty}" transform="rotate(${deg.toFixed(1)} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" class="hwt ${dim ? 'dim' : LIGHT.includes(x.w) ? 'lt' : ''}">${esc(lbl)}</text></g>`;
+    });
+    const mid = cur ? `<text x="${C}" y="${C}" text-anchor="middle" dominant-baseline="middle" class="hwc0">${esc(cur.s || cur.n)}</text>`
+      : `<text x="${C}" y="${C - 8}" text-anchor="middle" class="hwc1">${LL('¿Qué', 'What do', 'O que')}</text><text x="${C}" y="${C + 12}" text-anchor="middle" class="hwc1">${LL('sientes?', 'you feel?', 'você sente?')}</text>`;
+    o += `<circle cx="${C}" cy="${C}" r="${r - 6}" fill="var(--card)"/>${mid}`;
+    return `<svg class="wheel hwheel" viewBox="0 0 300 300" role="group" aria-label="${esc(LL('Emociones de Hawkins', 'Hawkins’ emotions', 'Emoções de Hawkins'))}">${o}</svg>`;
+  };
+  // debajo de la rueda: la pista de la emoción elegida y, si pesa, el acceso a Dejar ir
   window.XHOY = ck => {
-    const esc = S().esc, all = XHW(), cur = all.find(x => ck.e === x.w && (ck.w || []).includes(x.k));
-    const chip = x => `<button type="button" class="hwc${cur && cur.k === x.k ? ' on' : ''}" data-hw="${esc(x.k)}" aria-pressed="${!!(cur && cur.k === x.k)}" style="--col:${COLOF({ h: x.k })}"><i style="background:${DOTOF({ h: x.k })}"></i>${esc(x.n)}</button>`;
-    return `<details class="card hwbox" ${cur ? 'open' : ''}><summary><h4>${LL('Nómbralo con las emociones de Hawkins', 'Name it with Hawkins’ emotions', 'Nomeie com as emoções de Hawkins')} <small class="opt">${LL('(opcional)', '(optional)', '(opcional)')}</small></h4></summary>
-      <p class="note">${LL('Del libro «Dejar ir» de David R. Hawkins. Al elegir una, la rueda marca la emoción más cercana.', 'From David R. Hawkins’ book “Letting Go”. When you pick one, the wheel marks the closest emotion.', 'Do livro “Deixar ir” de David R. Hawkins. Ao escolher uma, a roda marca a emoção mais próxima.')}</p>
-      <p class="slgl">${LL('Lo que pesa', 'What weighs', 'O que pesa')}</p><div class="hwchips">${all.filter(x => !x.up).map(chip).join('')}</div>
-      <p class="slgl">${LL('Lo que se abre', 'What opens up', 'O que se abre')}</p><div class="hwchips">${all.filter(x => x.up).map(chip).join('')}</div>
-      ${cur ? `<p class="slhint" style="--slm:${COLOF({ h: cur.k })}"><b>${esc(cur.n)}</b>${cur.h}</p>` : ''}
-      ${cur && !cur.up ? `<a class="btn" href="#${ID}" data-hwgo="${esc(cur.k)}">${LL('Dejar ir', 'Let go', 'Deixar ir')} ›</a>` : ''}</details>`;
+    const esc = S().esc, cur = XHW().find(x => ck.e === x.w && (ck.w || []).includes(x.k));
+    if (!cur) return '';
+    return `<div class="card hwbox"><p class="slhint" style="--slm:${COLOF({ h: cur.k })}"><b>${esc(cur.n)}</b>${cur.h}</p>
+      ${!cur.up ? `<a class="btn" href="#${ID}" data-hwgo="${esc(cur.k)}">${LL('Dejar ir', 'Let go', 'Deixar ir')} ›</a>` : ''}</div>`;
   };
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-hwgo]'); if (!a) return;
@@ -355,7 +376,7 @@ body.soltar main{padding:0}
 .sltec{margin:4px 0 8px;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--slm) 8%,transparent)}.sltec summary{cursor:pointer;font-weight:600;color:var(--slm)}.sltec ol{margin:8px 0 6px;padding-left:20px;line-height:1.45}.sltec li{margin:0 0 5px}.sltec .sls{font-size:14px;margin:0}
 .slgl{font-size:13px;font-weight:700;color:var(--soft);margin:0 0 6px}.slup{margin:10px 0 4px}.slup summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--soft);margin-bottom:6px}.slup summary small{font-weight:400}
 .hwbox summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}.hwbox summary::-webkit-details-marker{display:none}.hwbox summary h4{margin:0;flex:1}.hwbox summary::after{content:'';flex:none;width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0;transition:transform .2s}.hwbox[open] summary::after{transform:rotate(-135deg);margin-top:4px}.hwbox .note{margin:8px 0}.hwbox .slgl{margin:12px 0 6px}.hwchips{display:flex;flex-wrap:wrap;gap:7px}
-.hwc{font:inherit;font-size:15px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:22px;border:1.5px solid color-mix(in srgb,var(--col) 30%,var(--line));background:var(--bg);color:var(--ink);cursor:pointer}.hwc i{width:10px;height:10px;border-radius:50%;flex:none}.hwc.on{background:var(--col);border-color:var(--col);color:var(--bg);font-weight:700}.hwc.on i{background:var(--bg)!important}.hwbox .slhint{margin-top:12px}.hwbox .btn{margin-top:4px}
+.hwc{font:inherit;font-size:15px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:22px;border:1.5px solid color-mix(in srgb,var(--col) 30%,var(--line));background:var(--bg);color:var(--ink);cursor:pointer}.hwc i{width:10px;height:10px;border-radius:50%;flex:none}.hwc.on{background:var(--col);border-color:var(--col);color:var(--bg);font-weight:700}.hwc.on i{background:var(--bg)!important}.hwbox .slhint{margin:0 0 10px}.hwheel path{outline:none}.hwheel text.hwt{font:700 10.5px 'Nunito Sans',sans-serif}.hwheel .hwc0{fill:var(--ink);font:600 15px Gelasio,serif}.hwheel .hwc1{fill:var(--ink);font:600 14px Gelasio,serif}.hwbox .btn{margin-top:4px}
 .sldot{width:8px;height:8px;border-radius:50%;flex:none;margin-right:-2px}
 .slmini a{color:inherit;font-weight:600}
 .slsrc{font-size:12.5px;color:var(--soft);opacity:.85;margin:14px 0 0}
