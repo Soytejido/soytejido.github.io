@@ -15,20 +15,54 @@ window.XHOME = window.XHOME || [];
   const BODY = ['Cabeza', 'Garganta', 'Pecho', 'Estómago', 'Espalda', 'Hombros', 'Manos', 'Piernas', 'Todo el cuerpo'];
   const INTL = () => [LL('Muy leve', 'Very mild', 'Muito leve'), LL('Leve', 'Mild', 'Leve'), LL('Media', 'Medium', 'Média'), LL('Fuerte', 'Strong', 'Forte'), LL('Muy fuerte', 'Very strong', 'Muito forte')];
   const SECS = 75; // duración del paso «Deja que se vaya»
-  const fresh = () => ({ s: 0, e: '', b: [], i0: 3, i1: null, r: 1, n: '', amp: 1 });
+  const fresh = () => ({ s: 0, e: '', h: '', b: [], i0: 3, i1: null, r: 1, n: '', amp: 1 });
   let st = fresh(), timer = null, raf = null, t0 = 0, ampFrom = 1, ampTo = 1;
 
   /* ---------- pasos (textos propios) ---------- */
   const STEPS = [
-    { k: 'llega' }, { k: 'nombra' }, { k: 'cuerpo' }, { k: 'historia' }, { k: 'permite' }, { k: 'suelta' }, { k: 'revisa' }, { k: 'cierre' }
+    { k: 'llega' }, { k: 'nombra', p: 1 }, { k: 'cuerpo', p: 1 }, { k: 'permite', p: 2 }, { k: 'sinmiedo', p: 3 }, { k: 'historia', p: 4 }, { k: 'suelta', p: 5 }, { k: 'revisa' }, { k: 'cierre' }
+  ];
+  // la técnica «cómo se suelta un sentimiento», en 5 pasos (idea del libro, palabras propias)
+  const TEC = () => [
+    [LL('Notarlo', 'Notice it', 'Perceber'), LL('Reconoce qué sientes y dónde, aquí y ahora.', 'Recognize what you feel and where, here and now.', 'Reconheça o que sente e onde, aqui e agora.')],
+    [LL('Dejar que esté', 'Let it be', 'Deixar que esteja'), LL('Sin pelear con él, juzgarlo ni querer cambiarlo.', 'Without fighting it, judging it or trying to change it.', 'Sem brigar com ele, julgá-lo nem querer mudá-lo.')],
+    [LL('Sin miedo ni culpa', 'No fear or guilt', 'Sem medo nem culpa'), LL('Suelta primero el miedo o la culpa por estar sintiéndolo.', 'First let go of the fear or guilt about feeling it.', 'Solte primeiro o medo ou a culpa por estar sentindo.')],
+    [LL('Dejar los pensamientos', 'Set thoughts aside', 'Deixar os pensamentos'), LL('No sigas la historia; quédate con la sensación en sí.', 'Do not follow the story; stay with the sensation itself.', 'Não siga a história; fique com a sensação em si.')],
+    [LL('Quedarte hasta que pase', 'Stay until it passes', 'Ficar até passar'), LL('Su energía se gasta sola si no la sostienes ni la empujas.', 'Its energy wears out on its own if you neither hold it nor push it.', 'Sua energia se gasta sozinha se você não a segura nem a empurra.')]
   ];
   const WAVE = () => [
     LL('Siente la energía de la emoción, sin ponerle palabras.', 'Feel the energy of the emotion, without putting words to it.', 'Sinta a energia da emoção, sem colocar palavras.'),
     LL('Si quiere crecer, déjala crecer. No pasa nada.', 'If it wants to grow, let it grow. It is all right.', 'Se ela quiser crescer, deixe crescer. Está tudo bem.'),
     LL('Es como una ola: sube, llega arriba y baja sola.', 'It is like a wave: it rises, peaks and falls on its own.', 'É como uma onda: sobe, chega ao topo e desce sozinha.'),
     LL('No la empujes. Solo deja que se vaya gastando.', 'Do not push it. Just let it wear itself out.', 'Não a empurre. Apenas deixe que ela vá se gastando.'),
-    LL('Si te vas a un pensamiento, vuelve al cuerpo, sin regañarte.', 'If you drift into a thought, come back to the body, without scolding yourself.', 'Se você for para um pensamento, volte ao corpo, sem se repreender.')
+    LL('Si te vas a un pensamiento, vuelve al cuerpo, sin regañarte.', 'If you drift into a thought, come back to the body, without scolding yourself.', 'Se você for para um pensamento, volte ao corpo, sem se repreender.'),
+    LL('Tú no eres la emoción: eres quien la mira pasar.', 'You are not the emotion: you are the one watching it pass.', 'Você não é a emoção: é quem a observa passar.')
   ];
+  // las emociones del Mapa de la Conciencia de Hawkins (sin números), cada una con una pista en palabras propias.
+  // k = clave guardada, e = emoción de la app (color y patrones), c = color si no hay emoción de la app, up = «lo que se abre»
+  const HW = () => [
+    { k: 'Vergüenza', e: 'Vergüenza', n: LL('Vergüenza', 'Shame', 'Vergonha'), h: LL('La vergüenza se aprende; no dice quién eres. Mírate con la inocencia de alguien a quien nadie le enseñó otra cosa.', 'Shame is learned; it does not say who you are. Look at yourself with the innocence of someone nobody taught any differently.', 'A vergonha se aprende; não diz quem você é. Olhe para si com a inocência de alguém a quem ninguém ensinou outra coisa.') },
+    { k: 'Culpa', e: 'Vergüenza', n: LL('Culpa', 'Guilt', 'Culpa'), h: LL('La culpa casi siempre exagera. Cada «debería» que aparezca, suéltalo como lo que es: algo que te enseñaron. ¿Y si te cuidaras por cariño y no por castigo?', 'Guilt nearly always exaggerates. Each “should” that shows up, let it go as what it is: something you were taught. What if you looked after yourself out of love, not punishment?', 'A culpa quase sempre exagera. Cada “deveria” que aparecer, solte como o que é: algo que te ensinaram. E se você se cuidasse por carinho e não por castigo?') },
+    { k: 'Apatía', e: 'Tristeza', c: '#6f7a8a', n: LL('Apatía', 'Apathy', 'Apatia'), h: LL('Si aparece «no puedo», pregúntate con suavidad: ¿no puedo, o no quiero ahora? La apatía también es una forma de pedir ayuda, y está bien buscarla.', 'If “I can’t” shows up, gently ask: can’t I, or don’t I want to right now? Apathy is also a way of asking for help, and it is okay to look for it.', 'Se aparecer “não consigo”, pergunte com suavidade: não consigo, ou não quero agora? A apatia também é uma forma de pedir ajuda, e está tudo bem buscá-la.') },
+    { k: 'Pena', e: 'Tristeza', n: LL('Pena', 'Grief', 'Pesar'), h: LL('La pena llega en olas. Si no la frenas, cada ola pasa, a veces en 10 o 20 minutos, y la siguiente llega más suave.', 'Grief comes in waves. If you do not hold it back, each wave passes, sometimes in 10 or 20 minutes, and the next one comes softer.', 'O pesar chega em ondas. Se você não o segura, cada onda passa, às vezes em 10 ou 20 minutos, e a próxima chega mais suave.') },
+    { k: 'Miedo', e: 'Miedo', n: LL('Miedo', 'Fear', 'Medo'), h: LL('Suelta primero el miedo a sentir miedo. Si te atreves, mira de frente lo peor que imaginas y deja ir también eso.', 'First let go of being afraid of the fear. If you dare, look straight at the worst you imagine and let that go too.', 'Solte primeiro o medo de sentir medo. Se tiver coragem, olhe de frente o pior que imagina e deixe isso ir também.') },
+    { k: 'Deseo', e: '', c: '#b8733a', n: LL('Deseo', 'Desire', 'Desejo'), h: LL('Pregúntate «¿para qué lo quiero?» una y otra vez, hasta llegar al sentimiento de fondo. Puedes seguir queriéndolo sin necesitarlo para estar bien.', 'Ask yourself “what do I want it for?” again and again, until you reach the feeling underneath. You can keep wanting it without needing it to be okay.', 'Pergunte-se “para que eu quero isso?” de novo e de novo, até chegar ao sentimento de fundo. Você pode continuar querendo sem precisar disso para ficar bem.') },
+    { k: 'Ira', e: 'Rabia', n: LL('Ira', 'Anger', 'Raiva'), h: LL('Prueba a soltar las ganas de tener la razón. Esa fuerza, ya más tranquila, puede servirte después para algo útil.', 'Try letting go of the need to be right. That strength, once calmer, can later serve you for something useful.', 'Experimente soltar a vontade de ter razão. Essa força, já mais calma, pode servir depois para algo útil.') },
+    { k: 'Orgullo', e: '', c: '#8a6d9e', n: LL('Orgullo', 'Pride', 'Orgulho'), h: LL('Nota si necesitas tener la razón o ser especial. Cambia «mi opinión» por «una opinión» y deja que la gratitud ocupe ese lugar.', 'Notice if you need to be right or to be special. Swap “my opinion” for “an opinion” and let gratitude take that place.', 'Perceba se você precisa ter razão ou ser especial. Troque “minha opinião” por “uma opinião” e deixe a gratidão ocupar esse lugar.') },
+    { k: 'Coraje', e: 'Alegría', up: 1, n: LL('Coraje', 'Courage', 'Coragem'), h: LL('Mirar lo que sientes ya pide coraje. Cuando todo va bien, no dejes la práctica: es cuando más fácil se olvida.', 'Looking at what you feel already takes courage. When things go well, do not drop the practice: that is when it is easiest to forget.', 'Olhar o que você sente já pede coragem. Quando tudo vai bem, não deixe a prática: é quando mais fácil se esquece.') },
+    { k: 'Neutralidad', e: 'Calma', up: 1, n: LL('Neutralidad', 'Neutrality', 'Neutralidade'), h: LL('Las cosas pasan y no te arrastran. Disfruta esa calma sin aferrarte a ella: también va y viene.', 'Things happen and do not drag you along. Enjoy that calm without clinging to it: it also comes and goes.', 'As coisas acontecem e não te arrastam. Aproveite essa calma sem se agarrar a ela: ela também vai e vem.') },
+    { k: 'Voluntad', e: 'Alegría', up: 1, n: LL('Buena voluntad', 'Willingness', 'Boa vontade'), h: LL('Haces las cosas por gusto y no por obligación. Deja que esa intención te guíe aunque el ánimo cambie.', 'You do things because you want to, not because you must. Let that intention guide you even when your mood shifts.', 'Você faz as coisas por gosto e não por obrigação. Deixe essa intenção te guiar mesmo quando o ânimo mudar.') },
+    { k: 'Aceptación', e: 'Calma', up: 1, n: LL('Aceptación', 'Acceptance', 'Aceitação'), h: LL('No hace falta culpar a nadie. Cada persona hace lo mejor que puede con lo que sabe, y tú también.', 'There is no need to blame anyone. Everyone does the best they can with what they know, and so do you.', 'Não é preciso culpar ninguém. Cada pessoa faz o melhor que pode com o que sabe, e você também.') },
+    { k: 'Razón', e: '', c: '#4f7f8c', up: 1, n: LL('Claridad mental', 'Reason', 'Clareza mental'), h: LL('Pensar con claridad ayuda. Cuida que el pensar no tape el sentir: vuelve un momento al cuerpo.', 'Thinking clearly helps. Make sure thinking does not cover up feeling: come back to your body for a moment.', 'Pensar com clareza ajuda. Cuide para que o pensar não cubra o sentir: volte um momento ao corpo.') },
+    { k: 'Amor', e: 'Amor', up: 1, n: LL('Amor', 'Love', 'Amor'), h: LL('Deja que este cariño se extienda, empezando por ti. No hace falta retenerlo: lo que das, vuelve.', 'Let this warmth spread, starting with yourself. No need to hold on to it: what you give comes back.', 'Deixe esse carinho se espalhar, começando por você. Não é preciso retê-lo: o que você dá, volta.') },
+    { k: 'Alegría', e: 'Alegría', up: 1, n: LL('Alegría', 'Joy', 'Alegria'), h: LL('Recíbela con gratitud. Hasta lo bonito se disfruta más cuando no lo agarras.', 'Receive it with gratitude. Even beautiful things are enjoyed more when you do not grab them.', 'Receba com gratidão. Até o que é bonito se aproveita mais quando você não o agarra.') },
+    { k: 'Paz', e: 'Calma', up: 1, n: LL('Paz', 'Peace', 'Paz'), h: LL('Quédate en este silencio. Ahora no hay nada que arreglar.', 'Stay in this silence. There is nothing to fix right now.', 'Fique neste silêncio. Agora não há nada para consertar.') }
+  ];
+  const HWof = k => HW().find(x => x.k === k);
+  const FROM = { Miedo: 'Miedo', Tristeza: 'Pena', Rabia: 'Ira', 'Vergüenza': 'Vergüenza' }; // desde «Sentir hoy»
+  // nombre visible de un registro: la emoción de Hawkins si la hay, si no la de la app (registros antiguos)
+  const NAME = x => { const w = x.h && HWof(x.h); return w ? w.n : x.e ? TT(x.e) : '' };
+  const COLOF = x => { const w = x.h && HWof(x.h), e = w ? w.e : x.e; return e && S().ECOL[e] ? S().ECOL[e] : w && w.c ? w.c : '#9a8fb3' };
 
   /* ---------- el hilo ---------- */
   // amp = 1 enredado … 0 hilo suelto. Se dibuja con puntos para poder pasar de uno a otro suavemente.
@@ -42,7 +76,7 @@ window.XHOME = window.XHOME || [];
     }
     return 'M' + pts.join('L');
   }
-  const col = () => st.e && S().ECOL[st.e] ? S().ECOL[st.e] : '#9a8fb3';
+  const col = () => COLOF(st);
   const threadSvg = () => `<svg class="slthr" viewBox="0 0 320 90" aria-hidden="true"><path id="slpath" d="${threadPath(st.amp, 0)}" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const ampFor = i => i <= 0 ? 0 : .12 + .22 * (i - 1); // intensidad 1..5 -> 0.12..1
   const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -62,19 +96,27 @@ window.XHOME = window.XHOME || [];
   const esc = s => S().esc(s);
   const btn = (id, txt, fill) => `<button class="btn${fill ? ' fill' : ''}" type="button" id="${id}">${txt}</button>`;
   function screen() {
-    const k = STEPS[st.s].k, IN = INTL(), em = st.e ? `<b>${esc(TT(st.e).toLowerCase())}</b>` : LL('lo que sientes', 'what you feel', 'o que você sente');
+    const k = STEPS[st.s].k, IN = INTL(), em = NAME(st) ? `<b>${esc(NAME(st).toLowerCase())}</b>` : LL('lo que sientes', 'what you feel', 'o que você sente');
     let q = '', body = '', next = btn('slnext', LL('Siguiente', 'Next', 'Seguinte'), 1), back = st.s ? btn('slback', LL('Atrás', 'Back', 'Voltar')) : `<a class="btn" href="#inicio">${LL('Salir', 'Exit', 'Sair')}</a>`;
     if (k === 'llega') {
       const L = list(), n = L.length;
       q = LL('Dejar ir', 'Letting go', 'Deixar ir');
       body = `<p class="slp">${LL('Un ejercicio corto para sentir lo que hay sin pelear con ello, y dejar que se afloje solo.', 'A short exercise to feel what is there without fighting it, and let it loosen on its own.', 'Um exercício curto para sentir o que há sem brigar com isso, e deixar que se afrouxe sozinho.')}</p>
         <p class="sls">${LL('Unos 5 minutos. Busca un lugar tranquilo y respira despacio un par de veces.', 'About 5 minutes. Find a quiet place and breathe slowly a couple of times.', 'Uns 5 minutos. Procure um lugar tranquilo e respire devagar algumas vezes.')}</p>
-        ${n ? `<p class="slmini">${n === 1 ? LL('Lo has hecho 1 vez', 'You have done it once', 'Você fez 1 vez') : LL(`Lo has hecho ${n} veces`, `You have done it ${n} times`, `Você fez ${n} vezes`)} · ${LL('la última', 'last', 'a última')}: ${L[0].e ? esc(TT(L[0].e)) + ', ' : ''}${esc(IN[L[0].i0 - 1] || '')} → ${L[0].i1 ? esc(IN[L[0].i1 - 1]) : LL('ya no estaba', 'it was gone', 'já não estava')}</p>` : ''}
+        ${n ? `<p class="slmini">${n === 1 ? LL('Lo has hecho 1 vez', 'You have done it once', 'Você fez 1 vez') : LL(`Lo has hecho ${n} veces`, `You have done it ${n} times`, `Você fez ${n} vezes`)} · ${LL('la última', 'last', 'a última')}: ${NAME(L[0]) ? esc(NAME(L[0])) + ', ' : ''}${esc(IN[L[0].i0 - 1] || '')} → ${L[0].i1 ? esc(IN[L[0].i1 - 1]) : LL('ya no estaba', 'it was gone', 'já não estava')}</p>` : ''}
+        <details class="sltec"><summary>${LL('Cómo se suelta un sentimiento', 'How a feeling is released', 'Como se solta um sentimento')}</summary>
+          <ol>${TEC().map(([t, d]) => `<li><b>${t}.</b> ${d}</li>`).join('')}</ol>
+          <p class="sls">${LL('El ejercicio te lleva por estos 5 pasos, uno por pantalla.', 'The exercise takes you through these 5 steps, one per screen.', 'O exercício te leva por estes 5 passos, um por tela.')}</p></details>
+        ${n ? `<p class="slmini"><a href="#soltado">${LL('Ver lo que he soltado', 'See what I have let go', 'Ver o que já soltei')} ›</a></p>` : ''}
         <p class="slsrc">${LL('Inspirado en la idea de soltar de David R. Hawkins. Textos propios de Soy Tejido.', 'Inspired by David R. Hawkins’ idea of letting go. Original texts by Soy Tejido.', 'Inspirado na ideia de soltar de David R. Hawkins. Textos próprios de Soy Tejido.')}</p>`;
       next = btn('slnext', LL('Empezar', 'Start', 'Começar'), 1);
     } else if (k === 'nombra') {
       q = LL('¿Qué estás sintiendo ahora?', 'What are you feeling right now?', 'O que você está sentindo agora?');
-      body = `<div class="chips slgrid" role="radiogroup" aria-label="${esc(q)}">${S().EMO.map((e, i) => `<label style="--col:var(--e${i})"><input type="radio" name="sle" value="${esc(e[0])}" ${st.e === e[0] ? 'checked' : ''}>${esc(TT(e[0]))}</label>`).join('')}<label><input type="radio" name="sle" value="" ${st.e ? '' : 'checked'}>${LL('No sé', 'Not sure', 'Não sei')}</label></div>
+      const chip = w => `<label style="--col:${COLOF({ h: w.k })}"><input type="radio" name="sle" value="${esc(w.k)}" ${st.h === w.k ? 'checked' : ''}>${esc(w.n)}</label>`, all = HW(), upSel = all.some(w => w.up && w.k === st.h);
+      body = `<div role="radiogroup" aria-label="${esc(q)}"><p class="slgl">${LL('Lo que pesa', 'What weighs', 'O que pesa')}</p>
+        <div class="chips slgrid">${all.filter(w => !w.up).map(chip).join('')}<label><input type="radio" name="sle" value="" ${st.h ? '' : 'checked'}>${LL('No sé', 'Not sure', 'Não sei')}</label></div>
+        <details class="slup" ${upSel ? 'open' : ''}><summary>${LL('Lo que se abre', 'What opens up', 'O que se abre')} <small>${LL('(también se suelta el apego a lo agradable)', '(you can also let go of clinging to what feels good)', '(também se solta o apego ao que é agradável)')}</small></summary>
+        <div class="chips slgrid">${all.filter(w => w.up).map(chip).join('')}</div></details></div>
         <p class="ql">${LL('¿Qué tan fuerte?', 'How strong?', 'Quão forte?')}</p>
         <div class="chips slint" role="radiogroup">${IN.map((l, j) => `<label><input type="radio" name="sli0" value="${j + 1}" ${st.i0 === j + 1 ? 'checked' : ''}>${l}</label>`).join('')}</div>`;
     } else if (k === 'cuerpo') {
@@ -88,8 +130,13 @@ window.XHOME = window.XHOME || [];
     } else if (k === 'permite') {
       q = LL('Déjala estar', 'Let it be', 'Deixe estar');
       body = `<p class="slp">${LL('No intentes cambiarla, taparla ni hacer que se vaya. Si notas que la resistes, suelta también esa resistencia.', 'Do not try to change it, cover it up or make it leave. If you notice you resist it, let go of that resistance too.', 'Não tente mudá-la, escondê-la ou fazer com que vá embora. Se notar que resiste, solte também essa resistência.')}</p>
-        <p class="slsay">${LL('«Está bien sentir esto ahora.»', '“It is okay to feel this right now.”', '“Está tudo bem sentir isso agora.”')}</p>
-        <p class="sls">${LL('Si aparece un juicio, como «no debería sentir esto», nótalo y déjalo ir también.', 'If a judgment shows up, like “I should not feel this”, notice it and let it go too.', 'Se aparecer um julgamento, como “eu não deveria sentir isso”, perceba e deixe ir também.')}</p>`;
+        <p class="slsay">${LL('«Está bien sentir esto ahora.»', '“It is okay to feel this right now.”', '“Está tudo bem sentir isso agora.”')}</p>`;
+    } else if (k === 'sinmiedo') {
+      q = LL('Sin miedo ni culpa por sentirlo', 'No fear or guilt for feeling it', 'Sem medo nem culpa por sentir');
+      const w = HWof(st.h), h = w && w.h;
+      body = `<p class="slp">${LL('Suelta el miedo o la culpa por estar sintiendo esto. Sentir no es un error ni dice nada malo de ti.', 'Let go of the fear or guilt about feeling this. Feeling is not a mistake and says nothing bad about you.', 'Solte o medo ou a culpa por estar sentindo isso. Sentir não é um erro nem diz nada de ruim sobre você.')}</p>
+        <p class="sls">${LL('Si aparece un juicio, como «no debería sentir esto», nótalo y déjalo ir también.', 'If a judgment shows up, like “I should not feel this”, notice it and let it go too.', 'Se aparecer um julgamento, como “eu não deveria sentir isso”, perceba e deixe ir também.')}</p>
+        ${h ? `<p class="slhint"><b>${esc(w.n)}</b>${h}</p>` : ''}`;
     } else if (k === 'suelta') {
       q = LL('Deja que se vaya', 'Let it go', 'Deixe que vá');
       body = `<p class="slp slwave" id="slwave" aria-live="polite">${WAVE()[0]}</p><div class="slbar" aria-hidden="true"><i id="slbar"></i></div>`;
@@ -104,7 +151,9 @@ window.XHOME = window.XHOME || [];
     } else if (k === 'cierre') {
       const IN2 = INTL(), aft = st.i1 ? IN2[st.i1 - 1] : LL('ya no está', 'it is gone', 'já não está');
       q = LL('Gracias por sentir', 'Thank you for feeling', 'Gratidão por sentir');
-      body = `<p class="slp">${st.e ? esc(TT(st.e)) + ': ' : ''}<b>${esc(IN2[st.i0 - 1])}</b> → <b>${esc(aft)}</b></p>
+      body = `<p class="slp">${NAME(st) ? esc(NAME(st)) + ': ' : ''}<b>${esc(IN2[st.i0 - 1])}</b> → <b>${esc(aft)}</b></p>
+        <p class="sls">${LL('Una señal de que algo se soltó: poder decir, sin apretar', 'A sign that something let go: being able to say, without clenching', 'Um sinal de que algo se soltou: poder dizer, sem apertar')}</p>
+        <p class="slsay">${LL('«Puede pasar o no pasar, y voy a estar bien.»', '“It may happen or not, and I will be okay.”', '“Pode acontecer ou não, e eu vou ficar bem.”')}</p>
         <label class="ql" for="sln">${LL('¿Qué notaste?', 'What did you notice?', 'O que você notou?')} <small class="opt">${LL('(opcional)', '(optional)', '(opcional)')}</small></label>
         <textarea id="sln" data-user placeholder="${esc(LL('Me di cuenta de que…', 'I noticed that…', 'Percebi que…'))}">${esc(st.n)}</textarea>`;
       back = btn('slback', LL('Atrás', 'Back', 'Voltar'));
@@ -112,7 +161,7 @@ window.XHOME = window.XHOME || [];
     }
     return `<div class="slin"><div class="dots" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i <= st.s ? 'on' : ''}"></i>`).join('')}</div>
       ${threadSvg()}
-      <div class="slmid"><h2 class="slq" tabindex="-1">${q}</h2>${body}</div>
+      <div class="slmid">${STEPS[st.s].p ? `<p class="slstep">${LL(`Paso ${STEPS[st.s].p} de 5`, `Step ${STEPS[st.s].p} of 5`, `Passo ${STEPS[st.s].p} de 5`)} · ${TEC()[STEPS[st.s].p - 1][0]}</p>` : ''}<h2 class="slq" tabindex="-1">${q}</h2>${body}</div>
       <div class="row slrow">${back}${next}</div></div>`;
   }
   function msg() {
@@ -128,7 +177,7 @@ window.XHOME = window.XHOME || [];
     const v = document.getElementById('slv'); if (!v) return;
     clearInterval(timer); v.innerHTML = screen(); v.style.setProperty('--sl', col());
     const k = STEPS[st.s].k;
-    const target = k === 'llega' ? 1 : k === 'nombra' || k === 'cuerpo' || k === 'historia' || k === 'permite' ? ampFor(st.i0) : k === 'revisa' || k === 'cierre' ? (st.i1 == null ? st.amp : ampFor(st.i1)) : st.amp;
+    const target = k === 'llega' ? 1 : k === 'nombra' || k === 'cuerpo' || k === 'historia' || k === 'permite' || k === 'sinmiedo' ? ampFor(st.i0) : k === 'revisa' || k === 'cierre' ? (st.i1 == null ? st.amp : ampFor(st.i1)) : st.amp;
     if (k === 'suelta') runWave(); else anim(st.amp, target, 900);
     if (focus) { const h = v.querySelector('.slq'); if (h) h.focus({ preventScroll: true }) }
   }
@@ -151,7 +200,7 @@ window.XHOME = window.XHOME || [];
   function save() {
     const now = new Date(), p = n => String(n).padStart(2, '0');
     const t = now.getFullYear() + '-' + p(now.getMonth() + 1) + '-' + p(now.getDate()) + ' ' + p(now.getHours()) + ':' + p(now.getMinutes());
-    const L = list(); L.unshift({ t, e: st.e, b: st.b.slice(), i0: st.i0, i1: st.i1 || 0, r: st.r, n: (st.n || '').trim() });
+    const L = list(); L.unshift({ t, e: st.e, h: st.h, b: st.b.slice(), i0: st.i0, i1: st.i1 || 0, r: st.r, n: (st.n || '').trim() });
     if (L.length > 400) L.length = 400;
     S().persist(ID); S().buzz([15, 30, 15]);
     window.XT && XT.gc && XT.gc('dejarir', 'Terminó Dejar ir');
@@ -160,11 +209,37 @@ window.XHOME = window.XHOME || [];
   }
 
   XV[ID] = () => {
-    try { const e = sessionStorage.getItem('soytejido-soltar-e'); if (e != null) { sessionStorage.removeItem('soytejido-soltar-e'); st = fresh(); st.e = e; st.s = 1 } } catch (x) {}
+    try { const e = sessionStorage.getItem('soytejido-soltar-e'); if (e != null) { sessionStorage.removeItem('soytejido-soltar-e'); st = fresh(); st.e = e; st.h = FROM[e] || ''; st.s = 1 } } catch (x) {}
     document.body.classList.add('soltar');
     setTimeout(() => paint(false), 0);
     return `<div class="soltv" id="slv" style="--sl:${col()}">${screen()}</div>`;
   };
+
+  /* ---------- lo que he soltado (#soltado) ---------- */
+  XV.soltado = () => {
+    const st = S(), esc = st.esc, L = list(), n = L.length, IN = INTL();
+    const down = L.filter(x => x.i1 < x.i0).length;
+    const items = L.map((x, j) => {
+      const c = COLOF(x), d = (x.t || '').slice(0, 10);
+      const aft = x.i1 ? IN[x.i1 - 1] : LL('ya no estaba', 'it was gone', 'já não estava');
+      return `<li><i style="background:${c}"></i><div class="clx"><small>${esc(st.fmt(d))} · ${esc((x.t || '').slice(11))}</small>
+        <p>${NAME(x) ? '<b>' + esc(NAME(x)) + '</b> · ' : ''}${esc(IN[x.i0 - 1] || '')} → ${esc(aft)}${x.r > 1 ? ' · ' + LL(`${x.r} rondas`, `${x.r} rounds`, `${x.r} rodadas`) : ''}</p>
+        ${x.b && x.b.length ? `<small>${x.b.map(w => esc(TT(w))).join(', ')}</small>` : ''}
+        ${x.n ? `<p data-user>${esc(x.n)}</p>` : ''}</div><button class="del" type="button" data-sldel="${j}">${LL('Borrar', 'Delete', 'Apagar')}</button></li>`;
+    }).join('');
+    return st.head(LL('Dejar ir', 'Letting go', 'Deixar ir'), LL('Lo que he soltado', 'What I have let go', 'O que já soltei'),
+      `<span class="chip">${n === 1 ? LL('1 vez', 'once', '1 vez') : LL(n + ' veces', n + ' times', n + ' vezes')}</span>`, 'var(--d0)', '#9a8fb3', 71) +
+      `<div class="body" style="--col:var(--c1)">
+      <div class="card"><p class="note" style="margin:0">${LL('Lo que se suelta deja de doler, y por eso se olvida rápido. Esta lista te recuerda lo que ya no cargas.', 'What is released stops hurting, and that is why it is quickly forgotten. This list reminds you of what you no longer carry.', 'O que se solta deixa de doer, e por isso se esquece rápido. Esta lista te lembra o que você já não carrega.')}
+      ${n ? '<br><b>' + LL(`En ${down} de ${n} veces bajó la intensidad.`, `In ${down} of ${n} times the intensity went down.`, `Em ${down} de ${n} vezes a intensidade baixou.`) + '</b>' : ''}</p>
+      <div class="row"><a class="btn fill" href="#${ID}">${LL('Dejar ir ahora', 'Let go now', 'Deixar ir agora')}</a></div></div>
+      ${n ? `<div class="card"><ul class="hist cll">${items}</ul></div>` : ''}
+      </div>`;
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-sldel]'); if (!b || location.hash.slice(1) !== 'soltado') return;
+    if (b.dataset.sure) { list().splice(+b.dataset.sldel, 1); S().persist(ID); S().show() } else { b.dataset.sure = 1; b.textContent = LL('¿Seguro?', 'Sure?', 'Certeza?') }
+  });
 
   /* ---------- eventos ---------- */
   const here = () => location.hash.slice(1) === ID;
@@ -172,7 +247,7 @@ window.XHOME = window.XHOME || [];
   addEventListener('hashchange', mark); mark(); // antes de que el modo páginas mire la pantalla
   document.addEventListener('change', e => {
     if (!here()) return; const t = e.target;
-    if (t.name === 'sle') { st.e = t.value; const v = document.getElementById('slv'); v && v.style.setProperty('--sl', col()) }
+    if (t.name === 'sle') { const w = HWof(t.value); st.h = t.value; st.e = w ? w.e : ''; const v = document.getElementById('slv'); v && v.style.setProperty('--sl', col()) }
     if (t.name === 'sli0') { st.i0 = +t.value; anim(st.amp, ampFor(st.i0), 700) }
     if (t.name === 'slb') st.b = [...document.querySelectorAll('input[name=slb]:checked')].map(i => i.value);
     if (t.name === 'sli1') { st.i1 = +t.value; anim(st.amp, ampFor(st.i1), 900); const m = document.getElementById('slmsg'); if (m) m.innerHTML = msg() }
@@ -254,6 +329,11 @@ body.soltar main{padding:0}
 .sls{color:var(--soft);margin:0 0 10px}
 .slsay{font:italic 500 20px/1.4 Gelasio,Georgia,serif;color:var(--slm);margin:4px 0 14px}
 .slmini{font-size:14px;color:var(--soft);margin:6px 0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--slm) 9%,transparent)}
+.slhint{font-size:15.5px;line-height:1.5;margin:4px 0 8px;padding:10px 14px;border-radius:14px;border-left:3px solid var(--slm);background:color-mix(in srgb,var(--slm) 10%,transparent)}.slhint b{display:block;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--slm);margin-bottom:2px}
+.slstep{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--slm);margin:0 0 4px}
+.sltec{margin:4px 0 8px;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--slm) 8%,transparent)}.sltec summary{cursor:pointer;font-weight:600;color:var(--slm)}.sltec ol{margin:8px 0 6px;padding-left:20px;line-height:1.45}.sltec li{margin:0 0 5px}.sltec .sls{font-size:14px;margin:0}
+.slgl{font-size:13px;font-weight:700;color:var(--soft);margin:0 0 6px}.slup{margin:10px 0 4px}.slup summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--soft);margin-bottom:6px}.slup summary small{font-weight:400}
+.slmini a{color:inherit;font-weight:600}
 .slsrc{font-size:12.5px;color:var(--soft);opacity:.85;margin:14px 0 0}
 .soltv .chips{gap:7px}.soltv .chips label{--col:var(--slm);min-height:40px;padding:5px 12px;font-size:15px}
 .soltv .chips label:has(input:checked){background:color-mix(in srgb,var(--col) 62%,#8a8792);border-color:transparent}
